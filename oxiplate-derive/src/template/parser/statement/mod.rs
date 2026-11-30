@@ -8,10 +8,12 @@ mod r#if;
 mod include;
 mod r#let;
 mod r#match;
+mod plaintext;
 
 pub(crate) use self::escaper::DefaultEscaper;
 use self::filter::FilterBlock;
 use self::r#let::Let;
+use self::plaintext::PlainText;
 use super::expression::Identifier;
 use super::item::tag_end;
 use super::r#static::StaticType;
@@ -54,6 +56,9 @@ pub(crate) enum StatementKind<'a> {
     Filter(FilterBlock<'a>),
     EndFilter,
 
+    PlainText(PlainText<'a>),
+    EndPlainText,
+
     Let(Let<'a>),
 }
 
@@ -74,7 +79,8 @@ impl StatementKind<'_> {
             | Self::EndFor
             | Self::Case(_)
             | Self::EndMatch
-            | Self::EndFilter => false,
+            | Self::EndFilter
+            | Self::EndPlainText => false,
 
             Self::Block(_)
             | Self::Include(_)
@@ -84,6 +90,7 @@ impl StatementKind<'_> {
             | Self::Break(_)
             | Self::Match(_)
             | Self::Filter(_)
+            | Self::PlainText(_)
             | Self::Let(_) => true,
         }
     }
@@ -110,8 +117,10 @@ impl<'a> Statement<'a> {
             For(statement) => statement.is_ended,
             Match(statement) => statement.is_ended(),
             Filter(statement) => statement.is_ended(),
+            PlainText(statement) => statement.is_ended(),
             DefaultEscaper(_) | Parent | EndBlock(_) | Include(_) | ElseIf(_) | Else | EndIf
-            | Continue(_) | Break(_) | EndFor | Case(_) | EndMatch | Let(_) | EndFilter => true,
+            | Continue(_) | Break(_) | EndFor | Case(_) | EndMatch | Let(_) | EndFilter
+            | EndPlainText => true,
         }
     }
 
@@ -131,8 +140,10 @@ impl<'a> Statement<'a> {
             For(statement) => statement.add_item(item),
             Match(statement) => statement.add_item(item),
             Filter(statement) => statement.add_item(item),
+            PlainText(statement) => statement.add_item(item),
             DefaultEscaper(_) | Parent | EndBlock(_) | Include(_) | ElseIf(_) | Else | EndIf
-            | Continue(_) | Break(_) | EndFor | Case(_) | EndMatch | Let(_) | EndFilter => {
+            | Continue(_) | Break(_) | EndFor | Case(_) | EndMatch | Let(_) | EndFilter
+            | EndPlainText => {
                 unreachable!("add_item() should not be called for this kind of statement")
             }
         }
@@ -183,6 +194,8 @@ impl<'a> Statement<'a> {
             StatementKind::EndMatch => unexpected!("endmatch"),
             StatementKind::Filter(statement) => statement.to_tokens_with_mut_state(state),
             StatementKind::EndFilter => unexpected!("endfilter"),
+            StatementKind::PlainText(statement) => statement.to_tokens_with_mut_state(state),
+            StatementKind::EndPlainText => unexpected!("endplaintext"),
             StatementKind::Let(statement) => statement.to_tokens_with_mut_state(state),
         };
 
@@ -235,6 +248,8 @@ impl<'a> Parser<'a> for StatementParser<'a> {
                 into(r#match::Match::parse_end()),
                 into(FilterBlock::parser()),
                 into(FilterBlock::end_parser()),
+                into(PlainText::parser()),
+                into(PlainText::end_parser()),
                 // `let` and `set` are both checked for in the same parser.
                 // If `let` is found to be popular enough
                 // to justify checking for it sooner,
@@ -327,6 +342,7 @@ fn eof<'a>(
         StatementKind::For(_) => context_message!("for"),
         StatementKind::Match(_) => context_message!("match"),
         StatementKind::Filter(_) => context_message!("filter"),
+        StatementKind::PlainText(_) => context_message!("plaintext"),
         StatementKind::DefaultEscaper(_)
         | StatementKind::Extends(_)
         | StatementKind::Parent
@@ -341,6 +357,7 @@ fn eof<'a>(
         | StatementKind::Case(_)
         | StatementKind::EndMatch
         | StatementKind::EndFilter
+        | StatementKind::EndPlainText
         | StatementKind::Let(_) => {
             unreachable!("These blocks should never fail to be closed because of EOF")
         }
@@ -360,6 +377,7 @@ mod tests {
     use super::*;
     use crate::source::test_source;
     use crate::template::parser::statement::r#match::Case;
+    use crate::template::parser::r#static::Static;
     use crate::tokenizer::{BufferedSource, Eof};
     use crate::{EstimatedLength, State};
 
@@ -477,6 +495,75 @@ mod tests {
                 kind: StatementKind::Else,
             },
             None,
+        );
+    }
+
+    #[test]
+    fn add_3_whitespace_on_plaintext() {
+        test_source!(source = "{% plaintext %} a b {% endplaintext %}");
+        let mut buffer: BufferedSource = source.into();
+
+        let _ = buffer.next_until(|char| char == '}');
+        let _ = buffer.next();
+        let open_tag = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let space_1 = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let a = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let space_2 = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let b = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let space_3 = buffer.consume().unwrap();
+
+        let _ = buffer.next_until(|char| char == '}');
+        let _ = buffer.next();
+        let end_tag = buffer.consume().unwrap();
+
+        let mut plaintext = Statement {
+            source: open_tag,
+            kind: PlainText::new_for_test().into(),
+        };
+
+        plaintext.add_item(Item::Whitespace(Static(space_1.as_str(), space_1)));
+        assert!(!plaintext.is_ended(false));
+
+        plaintext.add_item(Item::Static(Static(a.as_str(), a), StaticType::Text));
+        assert!(!plaintext.is_ended(false));
+
+        // Intentionally `Item::Whitespace` instead of `Item::Static`
+        // for test coverage.
+        plaintext.add_item(Item::Whitespace(Static(space_2.as_str(), space_2)));
+        assert!(!plaintext.is_ended(false));
+
+        plaintext.add_item(Item::Static(Static(b.as_str(), b), StaticType::Text));
+        assert!(!plaintext.is_ended(false));
+
+        // Intentionally empty whitespace for test coverage.
+        plaintext.add_item(Item::Whitespace(Static("", space_3)));
+        assert!(!plaintext.is_ended(false));
+
+        plaintext.add_item(Item::Statement(Statement {
+            source: end_tag,
+            kind: StatementKind::EndPlainText,
+        }));
+        assert!(plaintext.is_ended(false));
+
+        let (tokens, _estimated_length) = plaintext.to_tokens(&mut State::new_for_test());
+        assert_eq!(
+            format!("{}", tokens),
+            format!(
+                "{}",
+                quote! {
+                    oxiplate_formatter.write_str(concat!(" ", "a b"))?;
+                }
+            )
         );
     }
 }
