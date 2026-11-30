@@ -61,6 +61,7 @@ while still including the primary functionality expected from such a library.
 - [`match` statements][match] with `{% match EXPRESSION %}`, `{% case PATTERNS %}`, and `{% endmatch %}`
   - Match guards are also supported: `{% case PATTERN if EXPRESSION %}`
 - [`filter` blocks][filter] with `{% filter ESCAPER_GROUP.ESCAPER | FILTER %}` and `{% endfilter %}`
+- [`plaintext` statements][plaintext] with `{% plaintext %}` and `{% endplaintext %}`
 - [`let` statements][let] with `{% let PATTERN = EXPRESSION %}`
 - [In-template default escaper group control][default escaper group] with `{% default_escaper_group GROUP_NAME %}` and `{% replace_escaper_group GROUP_NAME %}`
 
@@ -72,6 +73,7 @@ while still including the primary functionality expected from such a library.
 [include]: https://0b10011.io/oxiplate/templates/statements/include.html
 [let]: https://0b10011.io/oxiplate/templates/statements/let.html
 [match]: https://0b10011.io/oxiplate/templates/statements/match.html
+[plaintext]: https://0b10011.io/oxiplate/templates/statements/plaintext.html
 [template inheritance]: https://0b10011.io/oxiplate/templates/statements/extends.html
 
 ### What's missing?
