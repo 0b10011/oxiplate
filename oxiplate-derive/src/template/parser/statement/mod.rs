@@ -377,6 +377,7 @@ mod tests {
     use super::*;
     use crate::source::test_source;
     use crate::template::parser::statement::r#match::Case;
+    use crate::template::parser::r#static::Static;
     use crate::tokenizer::{BufferedSource, Eof};
     use crate::{EstimatedLength, State};
 
@@ -495,5 +496,63 @@ mod tests {
             },
             None,
         );
+    }
+
+    #[test]
+    fn add_3_whitespace_on_plaintext() {
+        test_source!(source = "{% plaintext %} a b {% endplaintext %}");
+        let mut buffer: BufferedSource = source.into();
+
+        let _ = buffer.next_until(|char| char == '}');
+        let _ = buffer.next();
+        let open_tag = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let space_1 = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let a = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let space_2 = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let b = buffer.consume().unwrap();
+
+        let _ = buffer.next();
+        let space_3 = buffer.consume().unwrap();
+
+        let _ = buffer.next_until(|char| char == '}');
+        let _ = buffer.next();
+        let end_tag = buffer.consume().unwrap();
+
+        let mut plaintext = Statement {
+            source: open_tag,
+            kind: PlainText::new_for_test().into(),
+        };
+
+        plaintext.add_item(Item::Whitespace(Static(space_1.as_str(), space_1)));
+        assert!(!plaintext.is_ended(false));
+
+        plaintext.add_item(Item::Static(Static(a.as_str(), a), StaticType::Text));
+        assert!(!plaintext.is_ended(false));
+
+        // Intentionally `Item::Whitespace` instead of `Item::Static`
+        // for test coverage.
+        plaintext.add_item(Item::Whitespace(Static(space_2.as_str(), space_2)));
+        assert!(!plaintext.is_ended(false));
+
+        plaintext.add_item(Item::Static(Static(b.as_str(), b), StaticType::Text));
+        assert!(!plaintext.is_ended(false));
+
+        // Intentionally empty whitespace for test coverage.
+        plaintext.add_item(Item::Whitespace(Static("", space_3)));
+        assert!(!plaintext.is_ended(false));
+
+        plaintext.add_item(Item::Statement(Statement {
+            source: end_tag,
+            kind: StatementKind::EndPlainText,
+        }));
+        assert!(plaintext.is_ended(false));
     }
 }

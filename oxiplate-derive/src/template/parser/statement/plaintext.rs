@@ -17,6 +17,18 @@ pub(in crate::template::parser) struct PlainText<'a> {
 }
 
 impl<'a> PlainText<'a> {
+    /// Build a new `PlainText` item for a test.
+    #[cfg(test)]
+    pub(in crate::template::parser) fn new_for_test() -> Self {
+        Self {
+            leading_whitespace: None,
+            text: None,
+            trailing_whitespace: None,
+            errors: Template(Vec::new()),
+            is_ended: false,
+        }
+    }
+
     pub(in crate::template::parser) fn parser() -> PlainTextParser<'a> {
         PlainTextParser {
             phantom_data: PhantomData,
@@ -52,11 +64,13 @@ impl<'a> PlainText<'a> {
             }
             _ => {
                 if self.trailing_whitespace.is_some() {
-                    let trailing_whitespace = mem::take(&mut self.trailing_whitespace);
-                    self.text = Some(item.source().append_to_some(
-                        trailing_whitespace.map(|whitespace| whitespace.1),
-                        "Item expected after previous item",
-                    ));
+                    let trailing_whitespace = mem::take(&mut self.trailing_whitespace)
+                        .expect("Just checked if trailing whitespace was `Some()`");
+                    self.text = Some(
+                        trailing_whitespace
+                            .1
+                            .append_to_some(self.text.clone(), "Item expected after previous item"),
+                    );
                 }
 
                 self.text = Some(
