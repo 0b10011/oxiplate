@@ -107,6 +107,59 @@ fn text() {
     };
 }
 extern crate test;
+#[rustc_test_marker = "plaintext::whitespace"]
+#[doc(hidden)]
+pub static whitespace: test::TestDescAndFn = test::TestDescAndFn {
+    desc: test::TestDesc {
+        name: test::StaticTestName("plaintext::whitespace"),
+        ignore: false,
+        ignore_message: ::core::option::Option::None,
+        source_file: "oxiplate-derive/tests/integration/plaintext.rs",
+        start_line: 24usize,
+        start_col: 4usize,
+        end_line: 24usize,
+        end_col: 14usize,
+        compile_fail: false,
+        no_run: false,
+        should_panic: test::ShouldPanic::No,
+        test_type: test::TestType::Unknown,
+    },
+    testfn: test::StaticTestFn(
+        #[coverage(off)]
+        || test::assert_test_result(whitespace()),
+    ),
+};
+fn whitespace() {
+    #[oxiplate_inline("{% plaintext %}\n \t\n{% endplaintext %}")]
+    struct Data;
+    impl ::core::fmt::Display for Data {
+        fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+            extern crate alloc;
+            use ::core::fmt::Write as _;
+            oxiplate_formatter.write_str("\n \t\n")?;
+            ::core::result::Result::Ok(())
+        }
+    }
+    {
+        match (
+            &::alloc::__export::must_use({ ::alloc::fmt::format(format_args!("{0}", Data)) }),
+            &"\n \t\n",
+        ) {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::None,
+                    );
+                }
+            }
+        }
+    };
+}
+extern crate test;
 #[rustc_test_marker = "plaintext::leading_whitespace_remove"]
 #[doc(hidden)]
 pub static leading_whitespace_remove: test::TestDescAndFn = test::TestDescAndFn {
@@ -115,9 +168,9 @@ pub static leading_whitespace_remove: test::TestDescAndFn = test::TestDescAndFn 
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 24usize,
+        start_line: 33usize,
         start_col: 4usize,
-        end_line: 24usize,
+        end_line: 33usize,
         end_col: 29usize,
         compile_fail: false,
         no_run: false,
@@ -168,9 +221,9 @@ pub static leading_whitespace_collapse: test::TestDescAndFn = test::TestDescAndF
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 33usize,
+        start_line: 42usize,
         start_col: 4usize,
-        end_line: 33usize,
+        end_line: 42usize,
         end_col: 31usize,
         compile_fail: false,
         no_run: false,
@@ -221,9 +274,9 @@ pub static trailing_whitespace_remove: test::TestDescAndFn = test::TestDescAndFn
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 42usize,
+        start_line: 51usize,
         start_col: 4usize,
-        end_line: 42usize,
+        end_line: 51usize,
         end_col: 30usize,
         compile_fail: false,
         no_run: false,
@@ -274,9 +327,9 @@ pub static trailing_whitespace_collapse: test::TestDescAndFn = test::TestDescAnd
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 51usize,
+        start_line: 60usize,
         start_col: 4usize,
-        end_line: 51usize,
+        end_line: 60usize,
         end_col: 32usize,
         compile_fail: false,
         no_run: false,
@@ -327,9 +380,9 @@ pub static writ: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 60usize,
+        start_line: 69usize,
         start_col: 4usize,
-        end_line: 60usize,
+        end_line: 69usize,
         end_col: 8usize,
         compile_fail: false,
         no_run: false,
@@ -380,9 +433,9 @@ pub static writ_broken: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 69usize,
+        start_line: 78usize,
         start_col: 4usize,
-        end_line: 69usize,
+        end_line: 78usize,
         end_col: 15usize,
         compile_fail: false,
         no_run: false,
@@ -433,9 +486,9 @@ pub static statement: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 78usize,
+        start_line: 87usize,
         start_col: 4usize,
-        end_line: 78usize,
+        end_line: 87usize,
         end_col: 13usize,
         compile_fail: false,
         no_run: false,
@@ -488,9 +541,9 @@ pub static statement_broken: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 92usize,
+        start_line: 101usize,
         start_col: 4usize,
-        end_line: 92usize,
+        end_line: 101usize,
         end_col: 20usize,
         compile_fail: false,
         no_run: false,
@@ -533,6 +586,59 @@ fn statement_broken() {
     };
 }
 extern crate test;
+#[rustc_test_marker = "plaintext::statement_reserved_ident"]
+#[doc(hidden)]
+pub static statement_reserved_ident: test::TestDescAndFn = test::TestDescAndFn {
+    desc: test::TestDesc {
+        name: test::StaticTestName("plaintext::statement_reserved_ident"),
+        ignore: false,
+        ignore_message: ::core::option::Option::None,
+        source_file: "oxiplate-derive/tests/integration/plaintext.rs",
+        start_line: 110usize,
+        start_col: 4usize,
+        end_line: 110usize,
+        end_col: 28usize,
+        compile_fail: false,
+        no_run: false,
+        should_panic: test::ShouldPanic::No,
+        test_type: test::TestType::Unknown,
+    },
+    testfn: test::StaticTestFn(
+        #[coverage(off)]
+        || test::assert_test_result(statement_reserved_ident()),
+    ),
+};
+fn statement_reserved_ident() {
+    #[oxiplate_inline(r#"{% plaintext %}{% oxiplate_foo %}{% endplaintext %}"#)]
+    struct Data;
+    impl ::core::fmt::Display for Data {
+        fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+            extern crate alloc;
+            use ::core::fmt::Write as _;
+            oxiplate_formatter.write_str("{% oxiplate_foo %}")?;
+            ::core::result::Result::Ok(())
+        }
+    }
+    {
+        match (
+            &::alloc::__export::must_use({ ::alloc::fmt::format(format_args!("{0}", Data)) }),
+            &r#"{% oxiplate_foo %}"#,
+        ) {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::None,
+                    );
+                }
+            }
+        }
+    };
+}
+extern crate test;
 #[rustc_test_marker = "plaintext::comment"]
 #[doc(hidden)]
 pub static comment: test::TestDescAndFn = test::TestDescAndFn {
@@ -541,9 +647,9 @@ pub static comment: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 101usize,
+        start_line: 119usize,
         start_col: 4usize,
-        end_line: 101usize,
+        end_line: 119usize,
         end_col: 11usize,
         compile_fail: false,
         no_run: false,
@@ -594,9 +700,9 @@ pub static comment_broken: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/plaintext.rs",
-        start_line: 110usize,
+        start_line: 128usize,
         start_col: 4usize,
-        end_line: 110usize,
+        end_line: 128usize,
         end_col: 18usize,
         compile_fail: false,
         no_run: false,
