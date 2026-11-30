@@ -72,7 +72,7 @@
 {%- endfilter -%}
 ```
 
-[Plaintext statements](plaintext.md) treats all block content except the end tag as plain text:
+[Plain text statements](plaintext.md) treats all block content except the end tag as plain text:
 
 ```oxip
 {% plaintext -%}
