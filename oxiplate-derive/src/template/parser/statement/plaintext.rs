@@ -94,46 +94,62 @@ impl<'a> From<PlainText<'a>> for StatementKind<'a> {
 
 impl<'a> ToTokensWithMutState<'a> for PlainText<'a> {
     fn to_tokens_with_mut_state<'b: 'a>(&'a self, state: &mut State<'b>) -> BuiltTokens {
-        let mut tokens = TokenStream::new();
         let mut estimated_length = EstimatedLength::new(0);
+        let mut to_write = Vec::with_capacity(3);
+        let mut source = None;
 
         // Append leading whitespace that may have been adjusted by the tag.
         if let Some(ref leading_whitespace) = self.leading_whitespace {
-            let span = leading_whitespace.1.span_token();
-            let leading_whitespace = leading_whitespace.0;
-            if !leading_whitespace.is_empty() {
-                tokens.append_all(quote_spanned! {span=>
-                    oxiplate_formatter.write_str(#leading_whitespace)?;
-                });
+            if !leading_whitespace.0.is_empty() {
+                source = Some(leading_whitespace.1.clone());
+                let leading_whitespace = leading_whitespace.0;
                 estimated_length += EstimatedLength::new(leading_whitespace.len());
+                to_write.push(quote! { #leading_whitespace });
             }
         }
 
         // Append text.
-        if let Some(ref text) = self.text {
-            let span = text.span_token();
-            let text = text.as_str();
-            tokens.append_all(quote_spanned! {span=>
-                oxiplate_formatter.write_str(#text)?;
-            });
-            estimated_length += EstimatedLength::new(text.len());
+        if let Some(ref text_source) = self.text {
+            let text = text_source.as_str();
+            if !text.is_empty() {
+                source = Some(
+                    text_source.append_to_some(source, "Text expected after leading whitespace"),
+                );
+                estimated_length += EstimatedLength::new(text.len());
+                to_write.push(quote! { #text });
+            }
         }
 
         // Append trailing whitespace that may have been adjusted by the tag.
         if let Some(ref trailing_whitespace) = self.trailing_whitespace {
-            let span = trailing_whitespace.1.span_token();
-            let trailing_whitespace = trailing_whitespace.0;
-            if !trailing_whitespace.is_empty() {
-                tokens.append_all(quote_spanned! {span=>
-                    oxiplate_formatter.write_str(#trailing_whitespace)?;
-                });
+            if !trailing_whitespace.0.is_empty() {
+                source = Some(
+                    trailing_whitespace
+                        .1
+                        .append_to_some(source, "Trailing whitespace expected after text"),
+                );
+                let trailing_whitespace = trailing_whitespace.0;
                 estimated_length += EstimatedLength::new(trailing_whitespace.len());
+                to_write.push(quote! { #trailing_whitespace });
             }
         }
 
+        let mut tokens = TokenStream::new();
+
+        // Append any plain text.
+        if let Some(source) = source {
+            let span = source.span_token();
+
+            tokens.append_all(quote_spanned! {span=>
+                oxiplate_formatter.write_str( concat!( #(#to_write),* ) )?;
+            });
+        }
+
         // Append any errors.
-        let (errors, _) = self.errors.to_tokens_with_mut_state(state);
-        tokens.append_all(quote! { #errors });
+        if !self.errors.0.is_empty() {
+            let (errors, _) = self.errors.to_tokens_with_mut_state(state);
+            tokens.append_all(quote! { #errors });
+        }
 
         (tokens, estimated_length)
     }

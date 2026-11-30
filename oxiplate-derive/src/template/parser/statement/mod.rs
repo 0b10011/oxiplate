@@ -561,8 +561,7 @@ mod tests {
             format!(
                 "{}",
                 quote! {
-                    oxiplate_formatter.write_str(" ")?;
-                    oxiplate_formatter.write_str("a b")?;
+                    oxiplate_formatter.write_str(concat!(" ", "a b"))?;
                 }
             )
         );

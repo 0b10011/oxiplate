@@ -136,8 +136,7 @@ fn leading_whitespace_remove() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("Hello world!")?;
-            oxiplate_formatter.write_str("   ")?;
+            oxiplate_formatter.write_str("Hello world!   ")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -190,9 +189,7 @@ fn leading_whitespace_collapse() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str(" ")?;
-            oxiplate_formatter.write_str("Hello world!")?;
-            oxiplate_formatter.write_str("   ")?;
+            oxiplate_formatter.write_str(" Hello world!   ")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -298,8 +295,7 @@ fn trailing_whitespace_collapse() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("   Hello world!")?;
-            oxiplate_formatter.write_str(" ")?;
+            oxiplate_formatter.write_str("   Hello world! ")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -405,7 +401,7 @@ fn writ_broken() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("{{ +_)(*&^%$#@!~\"';',.><=-/?` }}")?;
+            oxiplate_formatter.write_str("{{ +_)(*&^%$#@!~\"\';\',.><=-/?` }}")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -513,7 +509,7 @@ fn statement_broken() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("{% if +_)(*&^%$#@!~\"';',.><=-/?` %}")?;
+            oxiplate_formatter.write_str("{% if +_)(*&^%$#@!~\"\';\',.><=-/?` %}")?;
             ::core::result::Result::Ok(())
         }
     }
