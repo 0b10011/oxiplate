@@ -64,6 +64,22 @@
 {% endfor %}
 ```
 
+[Filter statements](filter.md) apply escaping and one or more filters to an entire block of content:
+
+```oxip
+{% filter text | lower -%}
+    Hello {{ name }}!
+{%- endfilter -%}
+```
+
+[Plaintext statements](plaintext.md) treats all block content except the end tag as plain text:
+
+```oxip
+{% plaintext -%}
+Oxiplate statements start with "{%" and end with "%}".
+{%- endplaintext %}
+```
+
 [Let statements](let.md) bind the result of an expression to the variable(s) in a pattern:
 
 ```oxip:

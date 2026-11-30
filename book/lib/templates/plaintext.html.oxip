@@ -1,0 +1,8 @@
+{% plaintext %}
+{%- if true -%}
+    {# Greeting -#}
+    Hello {{ "world" }}!
+{%- endif -%}
+
+Goodbye.
+{%- endplaintext -%}
