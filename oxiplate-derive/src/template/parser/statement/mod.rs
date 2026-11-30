@@ -554,5 +554,17 @@ mod tests {
             kind: StatementKind::EndPlainText,
         }));
         assert!(plaintext.is_ended(false));
+
+        let (tokens, _estimated_length) = plaintext.to_tokens(&mut State::new_for_test());
+        assert_eq!(
+            format!("{}", tokens),
+            format!(
+                "{}",
+                quote! {
+                    oxiplate_formatter.write_str(" ")?;
+                    oxiplate_formatter.write_str("a b")?;
+                }
+            )
+        );
     }
 }
