@@ -159,6 +159,10 @@ pub(crate) fn consume_ident<'a>(
         "Self" => Ok(TokenKind::SelfCurrentType),
         "self" => Ok(TokenKind::SelfCurrentModule),
         "super" => Ok(TokenKind::Super),
+        #[cfg(feature = "_unreachable")]
+        "e_reserved" => {
+            Err("`e_reserved` is a reserved when the `_unreachable` feature is turned on")
+        }
         ident if ident.starts_with("oxiplate_") => {
             Err("Identifiers starting with `oxiplate_` are reserved for internal Oxiplate use only")
         }
