@@ -131,21 +131,21 @@ impl<'a> ToTokensWithMutState<'a> for PlainText<'a> {
             }
         }
 
-        let mut tokens = TokenStream::new();
-
-        // Append any plain text.
-        if let Some(source) = source {
+        // Build tokens for outputting text.
+        let mut tokens = if let Some(source) = source {
             let span = source.span_token();
 
-            tokens.append_all(quote_spanned! {span=>
+            quote_spanned! {span=>
                 oxiplate_formatter.write_str( concat!( #(#to_write),* ) )?;
-            });
-        }
+            }
+        } else {
+            quote! {}
+        };
 
         // Append any errors.
         if !self.errors.0.is_empty() {
             let (errors, _) = self.errors.to_tokens_with_mut_state(state);
-            tokens.append_all(quote! { #errors });
+            tokens.append_all(errors);
         }
 
         (tokens, estimated_length)
