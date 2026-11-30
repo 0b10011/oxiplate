@@ -69,14 +69,14 @@ impl<'a> PlainText<'a> {
                     self.text = Some(
                         trailing_whitespace
                             .1
-                            .append_to_some(self.text.clone(), "Item expected after previous item"),
+                            .append_to_some(self.text.clone(), "Whitespace expected after text"),
                     );
                 }
 
-                self.text = Some(
-                    item.source()
-                        .append_to_some(self.text.clone(), "Item expected after previous item"),
-                );
+                self.text = Some(item.source().append_to_some(
+                    self.text.clone(),
+                    "Text expected after previous whitespace or text",
+                ));
             }
         }
     }
