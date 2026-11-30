@@ -21,6 +21,15 @@ fn text() {
 }
 
 #[test]
+fn whitespace() {
+    #[derive(Oxiplate)]
+    #[oxiplate_inline("{% plaintext %}\n \t\n{% endplaintext %}")]
+    struct Data;
+
+    assert_eq!(format!("{Data}"), "\n \t\n");
+}
+
+#[test]
 fn leading_whitespace_remove() {
     #[derive(Oxiplate)]
     #[oxiplate_inline(r#"{% plaintext -%}   Hello world!   {% endplaintext %}"#)]
