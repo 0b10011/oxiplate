@@ -111,13 +111,10 @@ impl<'a> ToTokensWithMutState<'a> for PlainText<'a> {
         // Append text.
         if let Some(ref text_source) = self.text {
             let text = text_source.as_str();
-            if !text.is_empty() {
-                source = Some(
-                    text_source.append_to_some(source, "Text expected after leading whitespace"),
-                );
-                estimated_length += EstimatedLength::new(text.len());
-                to_write.push(quote! { #text });
-            }
+            source =
+                Some(text_source.append_to_some(source, "Text expected after leading whitespace"));
+            estimated_length += EstimatedLength::new(text.len());
+            to_write.push(quote! { #text });
         }
 
         // Append trailing whitespace that may have been adjusted by the tag.
