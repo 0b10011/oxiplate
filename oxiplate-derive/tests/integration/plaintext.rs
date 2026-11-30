@@ -98,6 +98,15 @@ fn statement_broken() {
 }
 
 #[test]
+fn statement_reserved_ident() {
+    #[derive(Oxiplate)]
+    #[oxiplate_inline(r#"{% plaintext %}{% oxiplate_foo %}{% endplaintext %}"#)]
+    struct Data;
+
+    assert_eq!(format!("{Data}"), r#"{% oxiplate_foo %}"#);
+}
+
+#[test]
 fn comment() {
     #[derive(Oxiplate)]
     #[oxiplate_inline(r#"{% plaintext %}Hello {#- world #}!{% endplaintext %}"#)]
