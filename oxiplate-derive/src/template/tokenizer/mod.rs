@@ -43,9 +43,195 @@ macro_rules! whitespace {
 
 pub(super) use whitespace;
 
+struct StaticMerger<'a> {
+    tokens: Tokens<'a>,
+    leading_whitespace: Option<Source<'a>>,
+    static_text: Option<Source<'a>>,
+    trailing_whitespace: Option<Source<'a>>,
+    #[expect(clippy::option_option)]
+    next_token: Option<Option<Result<Token<'a>, UnexpectedTokenError<'a>>>>,
+}
+
+impl<'a> Iterator for StaticMerger<'a> {
+    type Item = Result<Token<'a>, UnexpectedTokenError<'a>>;
+
+    #[expect(clippy::too_many_lines)]
+    fn next(&mut self) -> Option<Self::Item> {
+        #[expect(clippy::enum_glob_use)]
+        use TokenKind::*;
+
+        let mut eof = false;
+        loop {
+            if eof || self.next_token.is_some() {
+                if let Some(leading_whitespace) = take(&mut self.leading_whitespace) {
+                    return Some(Ok(Token::new(
+                        TokenKind::StaticWhitespace,
+                        &leading_whitespace,
+                        None,
+                    )));
+                }
+
+                if let Some(static_text) = take(&mut self.static_text) {
+                    return Some(Ok(Token::new(TokenKind::StaticText, &static_text, None)));
+                }
+
+                if let Some(trailing_whitespace) = take(&mut self.trailing_whitespace) {
+                    return Some(Ok(Token::new(
+                        TokenKind::StaticWhitespace,
+                        &trailing_whitespace,
+                        None,
+                    )));
+                }
+
+                if let Some(token) = take(&mut self.next_token) {
+                    return token;
+                }
+
+                if eof {
+                    break;
+                }
+            }
+
+            match self.tokens.next() {
+                Some(Ok(token)) => match token.kind() {
+                    StaticText => {
+                        if let Some(static_text) = take(&mut self.static_text) {
+                            self.static_text = Some(
+                                static_text
+                                    .merge_some(
+                                        self.trailing_whitespace.as_ref(),
+                                        "Whitespace expected after static text",
+                                    )
+                                    .merge(
+                                        token.source(),
+                                        "Static text expected after existing static text",
+                                    ),
+                            );
+                            self.trailing_whitespace = None;
+                        } else {
+                            self.static_text =
+                                Some(token.source().clone().append_to_leading_whitespace(
+                                    take(&mut self.trailing_whitespace),
+                                    "Static text expected after whitespace",
+                                ));
+                        }
+                    }
+                    StaticWhitespace => {
+                        if self.static_text.is_some() {
+                            if let Some(trailing_whitespace) = take(&mut self.trailing_whitespace) {
+                                self.trailing_whitespace = Some(trailing_whitespace.merge(
+                                    token.source(),
+                                    "Static whitespace expected after existing static whitespace",
+                                ));
+                            } else {
+                                self.trailing_whitespace = Some(token.source().clone());
+                            }
+                        } else {
+                            if let Some(leading_whitespace) = take(&mut self.leading_whitespace) {
+                                self.leading_whitespace = Some(leading_whitespace.merge(
+                                    token.source(),
+                                    "Static whitespace expected after existing static whitespace",
+                                ));
+                            } else {
+                                self.leading_whitespace = Some(token.source().clone());
+                            }
+                        }
+                    }
+                    TagStart {
+                        whitespace_preference:
+                            WhitespacePreference::Remove | WhitespacePreference::Replace,
+                        ..
+                    }
+                    | WhitespaceAdjustmentTag { .. } => self.next_token = Some(Some(Ok(token))),
+                    TagStart {
+                        whitespace_preference: WhitespacePreference::Indifferent,
+                        ..
+                    }
+                    | TagEnd { .. }
+                    | Comment
+                    | Ident
+                    | PathSeparator
+                    | SelfCurrentModule
+                    | SelfCurrentType
+                    | Super
+                    | Crate
+                    | Bool(_)
+                    | Char(_)
+                    | Float
+                    | BinLiteral
+                    | OctLiteral
+                    | HexLiteral
+                    | DecLiteral
+                    | String(_)
+                    | RawString(_)
+                    | Apostrophe
+                    | OpenParenthese
+                    | CloseParenthese
+                    | OpenBracket
+                    | CloseBracket
+                    | OpenBrace
+                    | CloseBrace
+                    | Or
+                    | And
+                    | NotEq
+                    | Eq
+                    | LessThanOrEqualTo
+                    | LessThan
+                    | GreaterThanOrEqualTo
+                    | GreaterThan
+                    | Plus
+                    | Minus
+                    | Asterisk
+                    | ForwardSlash
+                    | Percent
+                    | Tilde
+                    | Comma
+                    | Ampersand
+                    | Exclamation
+                    | Period
+                    | VerticalBar
+                    | Colon
+                    | Semicolon
+                    | Equal
+                    | At
+                    | QuestionMark
+                    | RangeExclusive
+                    | RangeInclusive => {
+                        // Next token doesn't change preceding whitespace;
+                        // append that whitespace to the static text.
+                        if let Some(static_text) = take(&mut self.static_text) {
+                            self.static_text = Some(static_text.merge_some(
+                                self.trailing_whitespace.as_ref(),
+                                "Whitespace expected after static text",
+                            ));
+                            self.trailing_whitespace = None;
+                        } else {
+                            self.static_text = take(&mut self.trailing_whitespace);
+                        }
+
+                        // Set the next token.
+                        self.next_token = Some(Some(Ok(token)));
+                    }
+                },
+                err @ Some(Err(_)) => return err,
+                None => eof = true,
+            }
+        }
+
+        None
+    }
+}
+
 pub(crate) fn tokens_and_eof(template: Source) -> (Vec<Result<Token, UnexpectedTokenError>>, Eof) {
     let tokens = Tokens::new(template);
     let eof = tokens.source.eof();
+    let tokens = StaticMerger {
+        tokens,
+        leading_whitespace: None,
+        static_text: None,
+        trailing_whitespace: None,
+        next_token: None,
+    };
 
     (tokens.collect(), eof)
 }
