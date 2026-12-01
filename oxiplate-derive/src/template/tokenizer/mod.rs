@@ -3,6 +3,7 @@ mod expression;
 mod kind;
 mod plaintext;
 mod r#static;
+mod static_merger;
 
 use std::mem::take;
 
@@ -13,6 +14,7 @@ pub(crate) use self::kind::{
 };
 use self::plaintext::{consume_endplaintext_tag, consume_plaintext};
 use self::r#static::{consume_possible_tag_start, consume_static_text, consume_static_whitespace};
+use self::static_merger::StaticMerger;
 use crate::Source;
 pub(crate) use crate::tokenizer::Eof;
 use crate::tokenizer::{BufferedSource, UnexpectedTokenError};
@@ -46,6 +48,7 @@ pub(super) use whitespace;
 pub(crate) fn tokens_and_eof(template: Source) -> (Vec<Result<Token, UnexpectedTokenError>>, Eof) {
     let tokens = Tokens::new(template);
     let eof = tokens.source.eof();
+    let tokens = StaticMerger::new(tokens);
 
     (tokens.collect(), eof)
 }
