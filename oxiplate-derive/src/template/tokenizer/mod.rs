@@ -87,9 +87,14 @@ impl<'a> Iterator for StaticMerger<'a> {
                     return token;
                 }
 
-                if eof {
-                    break;
-                }
+                // This block is only accessible
+                // if EOF has been reached
+                // or `next_token` is present.
+                // Since the next token is handled
+                // in the previous if statement,
+                // the only way to make it this far
+                // is if EOF has been reached.
+                break;
             }
 
             match self.tokens.next() {
