@@ -131,7 +131,6 @@ where
 {
     type Item = <T as Iterator>::Item;
 
-    #[expect(clippy::too_many_lines)]
     fn next(&mut self) -> Option<Self::Item> {
         #[expect(clippy::enum_glob_use)]
         use TokenKind::*;
@@ -202,10 +201,13 @@ where
 
                     // Merge whitespace at the end of a template
                     // into the preceding text if present.
-                    if self.trailing_whitespace.is_some() && self.next_token.is_none() && self.static_text.is_some() {
+                    if self.trailing_whitespace.is_some()
+                        && self.next_token.is_none()
+                        && self.static_text.is_some()
+                    {
                         self.merge_trailing_whitespace();
                     }
-                },
+                }
             }
 
             self.should_have_leading_whitespace = true;
@@ -220,8 +222,101 @@ where
 mod tests {
     use super::*;
     use crate::source::test_source;
-    use crate::template::tokenizer::Tokens;
+    use crate::template::tokenizer::{TagKind, Tokens};
     use crate::tokenizer::BufferedSource;
+
+    /// Ensure consecutive leading whitespace tokens
+    /// that follow a tag
+    /// are merged together.
+    #[test]
+    fn consecutive_leading_whitespace_after_tag() {
+        test_source!(source = r#"{{ "hello" _}}  world"#);
+        let mut buffer: BufferedSource = source.clone().into();
+        let mut raw_tokens = Vec::new();
+
+        let _ = buffer.next_until(|char| char == ' ');
+        let open_tag = buffer.consume().unwrap();
+        raw_tokens.push(Ok(Token::new(
+            TokenKind::TagStart {
+                kind: TagKind::Writ,
+                whitespace_preference: WhitespacePreference::Indifferent,
+            },
+            &open_tag,
+            None,
+        )));
+
+        let _ = buffer.next_until(|char| char == '"');
+        let writ_leading_whitespace = buffer.consume().unwrap();
+        let _ = buffer.next_until(|char| char == ' ');
+        let writ = buffer.consume().unwrap();
+        raw_tokens.push(Ok(Token::new(
+            TokenKind::String(Box::new(String::from("hello"))),
+            &writ,
+            Some(writ_leading_whitespace),
+        )));
+
+        let _ = buffer.next_until(|char| char == '_');
+        let open_tag_leading_whitespace = buffer.consume().unwrap();
+        let _ = buffer.next_until(|char| char == ' ');
+        let open_tag = buffer.consume().unwrap();
+        raw_tokens.push(Ok(Token::new(
+            TokenKind::TagEnd {
+                kind: TagKind::Writ,
+                whitespace_preference: WhitespacePreference::Replace,
+            },
+            &open_tag,
+            Some(open_tag_leading_whitespace),
+        )));
+
+        let _ = buffer.next();
+        let space_1 = buffer.consume().unwrap();
+        raw_tokens.push(Ok(Token::new(TokenKind::StaticWhitespace, &space_1, None)));
+
+        let _ = buffer.next();
+        let space_2 = buffer.consume().unwrap();
+        raw_tokens.push(Ok(Token::new(TokenKind::StaticWhitespace, &space_2, None)));
+
+        let _ = buffer.next_while(|char| matches!(char, 'a'..='z'));
+        let hello = buffer.consume().unwrap();
+        raw_tokens.push(Ok(Token::new(TokenKind::StaticText, &hello, None)));
+
+        assert_eq!(
+            raw_tokens
+                .iter()
+                .map(|token| match token {
+                    Ok(token) => format!("{:?}", token),
+                    Err(err) => format!("{:?}", err),
+                })
+                .collect::<Vec<String>>(),
+            vec![
+                "TagStart { kind: Writ, whitespace_preference: Indifferent }[{{]",
+                "String(\"hello\")[\"hello\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Replace }[_}}]",
+                "StaticWhitespace[ ]",
+                "StaticWhitespace[ ]",
+                "StaticText[world]",
+            ]
+        );
+
+        let tokens = StaticMerger::new(raw_tokens.into_iter())
+            .into_iter()
+            .map(|token| match token {
+                Ok(token) => format!("{:?}", token),
+                Err(err) => format!("{:?}", err),
+            })
+            .collect::<Vec<String>>();
+
+        assert_eq!(
+            tokens,
+            vec![
+                "TagStart { kind: Writ, whitespace_preference: Indifferent }[{{]",
+                "String(\"hello\")[\"hello\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Replace }[_}}]",
+                "StaticWhitespace[  ]",
+                "StaticText[world]",
+            ]
+        );
+    }
 
     /// Ensure leading whitespace tokens
     /// that don't follow a tag
@@ -270,7 +365,7 @@ mod tests {
         assert_eq!(tokens, vec!["StaticText[  hello]",]);
     }
 
-    /// Ensure trailing whitespace after text 
+    /// Ensure trailing whitespace after text
     /// that doesn't precede a tag
     /// is merged into the text.
     #[test]
