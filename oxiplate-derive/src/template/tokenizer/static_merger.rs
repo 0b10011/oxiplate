@@ -104,10 +104,7 @@ where
                 "Static text expected after existing static text",
             ));
         } else {
-            self.static_text = Some(text_to_append.clone().append_to_leading_whitespace(
-                take(&mut self.trailing_whitespace),
-                "Static text expected after whitespace",
-            ));
+            self.static_text = Some(text_to_append.clone());
         }
     }
 
