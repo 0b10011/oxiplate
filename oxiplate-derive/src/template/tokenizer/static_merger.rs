@@ -15,6 +15,7 @@ where
     trailing_whitespace: Option<Source<'a>>,
     #[expect(clippy::option_option)]
     next_token: Option<Option<Result<Token<'a>, UnexpectedTokenError<'a>>>>,
+    should_have_leading_whitespace: bool,
 }
 
 impl<'a, T> StaticMerger<'a, T>
@@ -31,6 +32,68 @@ where
             static_text: None,
             trailing_whitespace: None,
             next_token: None,
+            should_have_leading_whitespace: false,
+        }
+    }
+
+    fn merge_trailing_whitespace(&mut self) {
+        if let Some(static_text) = take(&mut self.static_text) {
+            self.static_text = Some(static_text.merge_some(
+                self.trailing_whitespace.as_ref(),
+                "Whitespace expected after static text",
+            ));
+            self.trailing_whitespace = None;
+        } else {
+            self.static_text = take(&mut self.trailing_whitespace);
+        }
+    }
+
+    fn append_whitespace(&mut self, whitespace_to_append: &Source<'a>) {
+        if self.static_text.is_some()
+            || self.trailing_whitespace.is_some()
+            || !self.should_have_leading_whitespace
+        {
+            self.append_trailing_whitespace(whitespace_to_append);
+        } else {
+            self.append_leading_whitespace(whitespace_to_append);
+        }
+    }
+
+    fn append_leading_whitespace(&mut self, whitespace_to_append: &Source<'a>) {
+        if let Some(leading_whitespace) = take(&mut self.leading_whitespace) {
+            self.leading_whitespace = Some(leading_whitespace.merge(
+                whitespace_to_append,
+                "Static whitespace expected after existing static whitespace",
+            ));
+        } else {
+            self.leading_whitespace = Some(whitespace_to_append.clone());
+        }
+    }
+
+    fn append_text(&mut self, text_to_append: &Source<'a>) {
+        self.merge_trailing_whitespace();
+
+        if let Some(static_text) = take(&mut self.static_text) {
+            self.static_text = Some(static_text.merge(
+                text_to_append,
+                "Static text expected after existing static text",
+            ));
+        } else {
+            self.static_text = Some(text_to_append.clone().append_to_leading_whitespace(
+                take(&mut self.trailing_whitespace),
+                "Static text expected after whitespace",
+            ));
+        }
+    }
+
+    fn append_trailing_whitespace(&mut self, whitespace_to_append: &Source<'a>) {
+        if let Some(trailing_whitespace) = take(&mut self.trailing_whitespace) {
+            self.trailing_whitespace = Some(trailing_whitespace.merge(
+                whitespace_to_append,
+                "Static whitespace expected after existing static whitespace",
+            ));
+        } else {
+            self.trailing_whitespace = Some(whitespace_to_append.clone());
         }
     }
 }
@@ -78,59 +141,36 @@ where
             match self.tokens.next() {
                 Some(Ok(token)) => match token.kind() {
                     StaticText => {
-                        if let Some(static_text) = take(&mut self.static_text) {
-                            self.static_text = Some(
-                                static_text
-                                    .merge_some(
-                                        self.trailing_whitespace.as_ref(),
-                                        "Whitespace expected after static text",
-                                    )
-                                    .merge(
-                                        token.source(),
-                                        "Static text expected after existing static text",
-                                    ),
-                            );
-                            self.trailing_whitespace = None;
-                        } else {
-                            self.static_text =
-                                Some(token.source().clone().append_to_leading_whitespace(
-                                    take(&mut self.trailing_whitespace),
-                                    "Static text expected after whitespace",
-                                ));
-                        }
+                        self.append_text(token.source());
                     }
                     StaticWhitespace => {
-                        if self.static_text.is_some() {
-                            if let Some(trailing_whitespace) = take(&mut self.trailing_whitespace) {
-                                self.trailing_whitespace = Some(trailing_whitespace.merge(
-                                    token.source(),
-                                    "Static whitespace expected after existing static whitespace",
-                                ));
-                            } else {
-                                self.trailing_whitespace = Some(token.source().clone());
-                            }
-                        } else {
-                            if let Some(leading_whitespace) = take(&mut self.leading_whitespace) {
-                                self.leading_whitespace = Some(leading_whitespace.merge(
-                                    token.source(),
-                                    "Static whitespace expected after existing static whitespace",
-                                ));
-                            } else {
-                                self.leading_whitespace = Some(token.source().clone());
-                            }
-                        }
+                        self.append_whitespace(token.source());
                     }
                     TagStart {
                         whitespace_preference:
                             WhitespacePreference::Remove | WhitespacePreference::Replace,
                         ..
                     }
-                    | WhitespaceAdjustmentTag { .. } => self.next_token = Some(Some(Ok(token))),
+                    | WhitespaceAdjustmentTag { .. } => {
+                        self.next_token = Some(Some(Ok(token)));
+                    }
+                    TagEnd {
+                        whitespace_preference: WhitespacePreference::Indifferent,
+                        ..
+                    } => {
+                        self.next_token = Some(Some(Ok(token)));
+                        self.should_have_leading_whitespace = false;
+                        continue;
+                    }
                     TagStart {
                         whitespace_preference: WhitespacePreference::Indifferent,
                         ..
                     }
-                    | TagEnd { .. }
+                    | TagEnd {
+                        whitespace_preference:
+                            WhitespacePreference::Remove | WhitespacePreference::Replace,
+                        ..
+                    }
                     | Comment
                     | Ident
                     | PathSeparator
@@ -180,25 +220,17 @@ where
                     | QuestionMark
                     | RangeExclusive
                     | RangeInclusive => {
-                        // Next token doesn't change preceding whitespace;
-                        // append that whitespace to the static text.
-                        if let Some(static_text) = take(&mut self.static_text) {
-                            self.static_text = Some(static_text.merge_some(
-                                self.trailing_whitespace.as_ref(),
-                                "Whitespace expected after static text",
-                            ));
-                            self.trailing_whitespace = None;
-                        } else {
-                            self.static_text = take(&mut self.trailing_whitespace);
+                        if self.static_text.is_some() {
+                            self.merge_trailing_whitespace();
                         }
-
-                        // Set the next token.
                         self.next_token = Some(Some(Ok(token)));
                     }
                 },
                 err @ Some(Err(_)) => self.next_token = Some(err),
                 None => eof = true,
             }
+
+            self.should_have_leading_whitespace = true;
         }
 
         None
@@ -210,6 +242,7 @@ where
 mod tests {
     use super::*;
     use crate::source::test_source;
+    use crate::template::tokenizer::Tokens;
     use crate::tokenizer::BufferedSource;
 
     #[test]
@@ -253,7 +286,7 @@ mod tests {
             })
             .collect::<Vec<String>>();
 
-        assert_eq!(tokens, vec!["StaticWhitespace[  ]", "StaticText[hello]",]);
+        assert_eq!(tokens, vec!["StaticText[  hello]",]);
     }
 
     #[test]
@@ -338,5 +371,166 @@ mod tests {
             .collect::<Vec<String>>();
 
         assert_eq!(tokens, vec!["StaticText[abc]",]);
+    }
+
+    #[test]
+    fn unchanged_whitespace_before_tag() {
+        test_source!(source = r#"hello {{ "world" }}"#);
+        let tokens = StaticMerger::new(Tokens::new(source))
+            .into_iter()
+            .map(|token| match token {
+                Ok(token) => format!("{:?}", token),
+                Err(err) => format!("{:?}", err),
+            })
+            .collect::<Vec<String>>();
+
+        assert_eq!(
+            tokens,
+            vec![
+                "StaticText[hello ]",
+                "TagStart { kind: Writ, whitespace_preference: Indifferent }[{{]",
+                "String(\"world\")[\"world\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Indifferent }[}}]",
+            ]
+        );
+    }
+
+    #[test]
+    fn replaced_whitespace_before_tag() {
+        test_source!(source = r#"hello  {{_ "world" }}"#);
+        let tokens = StaticMerger::new(Tokens::new(source))
+            .into_iter()
+            .map(|token| match token {
+                Ok(token) => format!("{:?}", token),
+                Err(err) => format!("{:?}", err),
+            })
+            .collect::<Vec<String>>();
+
+        assert_eq!(
+            tokens,
+            vec![
+                "StaticText[hello]",
+                "StaticWhitespace[  ]",
+                "TagStart { kind: Writ, whitespace_preference: Replace }[{{_]",
+                "String(\"world\")[\"world\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Indifferent }[}}]",
+            ]
+        );
+    }
+
+    #[test]
+    fn removed_whitespace_before_tag() {
+        test_source!(source = r#"hello  {{- "world" }}"#);
+        let tokens = StaticMerger::new(Tokens::new(source))
+            .into_iter()
+            .map(|token| match token {
+                Ok(token) => format!("{:?}", token),
+                Err(err) => format!("{:?}", err),
+            })
+            .collect::<Vec<String>>();
+
+        assert_eq!(
+            tokens,
+            vec![
+                "StaticText[hello]",
+                "StaticWhitespace[  ]",
+                "TagStart { kind: Writ, whitespace_preference: Remove }[{{-]",
+                "String(\"world\")[\"world\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Indifferent }[}}]",
+            ]
+        );
+    }
+
+    #[test]
+    fn unchanged_whitespace_between_tags() {
+        test_source!(source = r#"{{ "hello" }} {{ "world" }}"#);
+        let tokens = StaticMerger::new(Tokens::new(source))
+            .into_iter()
+            .map(|token| match token {
+                Ok(token) => format!("{:?}", token),
+                Err(err) => format!("{:?}", err),
+            })
+            .collect::<Vec<String>>();
+
+        assert_eq!(
+            tokens,
+            vec![
+                "TagStart { kind: Writ, whitespace_preference: Indifferent }[{{]",
+                "String(\"hello\")[\"hello\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Indifferent }[}}]",
+                "StaticWhitespace[ ]",
+                "TagStart { kind: Writ, whitespace_preference: Indifferent }[{{]",
+                "String(\"world\")[\"world\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Indifferent }[}}]",
+            ]
+        );
+    }
+
+    #[test]
+    fn unchanged_whitespace_after_tag() {
+        test_source!(source = r#"{{ "hello" }} world"#);
+        let tokens = StaticMerger::new(Tokens::new(source))
+            .into_iter()
+            .map(|token| match token {
+                Ok(token) => format!("{:?}", token),
+                Err(err) => format!("{:?}", err),
+            })
+            .collect::<Vec<String>>();
+
+        assert_eq!(
+            tokens,
+            vec![
+                "TagStart { kind: Writ, whitespace_preference: Indifferent }[{{]",
+                "String(\"hello\")[\"hello\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Indifferent }[}}]",
+                "StaticText[ world]",
+            ]
+        );
+    }
+
+    #[test]
+    fn replaced_whitespace_after_tag() {
+        test_source!(source = r#"{{ "hello" _}}  world"#);
+        let tokens = StaticMerger::new(Tokens::new(source))
+            .into_iter()
+            .map(|token| match token {
+                Ok(token) => format!("{:?}", token),
+                Err(err) => format!("{:?}", err),
+            })
+            .collect::<Vec<String>>();
+
+        assert_eq!(
+            tokens,
+            vec![
+                "TagStart { kind: Writ, whitespace_preference: Indifferent }[{{]",
+                "String(\"hello\")[\"hello\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Replace }[_}}]",
+                "StaticWhitespace[  ]",
+                "StaticText[world]",
+            ]
+        );
+    }
+
+    #[test]
+    fn removed_whitespace_after_tag() {
+        test_source!(source = r#"{{ "hello" -}}  world"#);
+        let tokens = StaticMerger::new(Tokens::new(source))
+            .into_iter()
+            .map(|token| match token {
+                Ok(token) => format!("{:?}", token),
+                Err(err) => format!("{:?}", err),
+            })
+            .collect::<Vec<String>>();
+
+        assert_eq!(
+            tokens,
+            vec![
+                "TagStart { kind: Writ, whitespace_preference: Indifferent }[{{]",
+                "String(\"hello\")[\"hello\"]",
+                "TagEnd { kind: Writ, whitespace_preference: Remove }[-}}]",
+                "StaticWhitespace[  ]",
+                "StaticText[world]",
+            ]
+        );
     }
 }
