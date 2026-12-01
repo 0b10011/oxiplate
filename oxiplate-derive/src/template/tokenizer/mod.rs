@@ -218,7 +218,7 @@ impl<'a> Iterator for StaticMerger<'a> {
                         self.next_token = Some(Some(Ok(token)));
                     }
                 },
-                err @ Some(Err(_)) => return err,
+                err @ Some(Err(_)) => self.next_token = Some(err),
                 None => eof = true,
             }
         }
