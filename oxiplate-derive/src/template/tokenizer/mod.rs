@@ -62,7 +62,7 @@ impl<'a> Iterator for StaticMerger<'a> {
 
         let mut eof = false;
         loop {
-            if eof || self.next_token.is_some() {
+            if self.next_token.is_some() || eof {
                 if let Some(leading_whitespace) = take(&mut self.leading_whitespace) {
                     return Some(Ok(Token::new(
                         TokenKind::StaticWhitespace,
