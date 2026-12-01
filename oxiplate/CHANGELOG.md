@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.4](https://github.com/0b10011/oxiplate/compare/oxiplate-v0.20.3...oxiplate-v0.20.4) - 2026-12-01
+
+### Other
+
+- started merging static text/whitespace tokens together before passing to parser ([#430](https://github.com/0b10011/oxiplate/pull/430))
+
 ## [0.20.3](https://github.com/0b10011/oxiplate/compare/oxiplate-v0.20.2...oxiplate-v0.20.3) - 2026-11-30
 
 ### Added
