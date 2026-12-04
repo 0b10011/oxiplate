@@ -504,7 +504,7 @@ enum ParsedEscaperError {
 
 fn parse_source_tokens_for_inline(
     attr: &Attribute,
-    #[cfg_attr(not(feature = "_oxiplate"), allow(unused_variables))] state: &mut State,
+    state: &mut State,
 ) -> Result<ParsedTokens, ParsedEscaperError> {
     match &attr.meta {
         syn::Meta::Path(path) => {
@@ -520,55 +520,17 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
             delimiter: _,
             tokens,
         }) => match syn::parse2::<Template>(tokens.clone()) {
-            #[cfg(not(feature = "_oxiplate"))]
             Ok(Template {
-                escaper_group: Some(escaper_group),
-                template: _,
-            }) => {
-                let span = escaper_group.span();
-                Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
-                    compile_error!("Escaping requires the `oxiplate` library, but you appear to be using \
-                 `oxiplate-derive` directly. Replacing `oxiplate-derive` with `oxiplate` in the \
-                 dependencies should fix this issue, although you may need to turn off some \
-                 default features if you want it to work the same way.");
-                }))
-            }
-            #[cfg(feature = "_oxiplate")]
-            Ok(Template {
-                escaper_group: Some(escaper_group),
+                escaper_group,
                 template,
             }) => {
                 let span = template.span();
-
-                let escaper_group_name = escaper_group.to_string();
-                if !state
-                    .config
-                    .escaper_groups
-                    .contains_key(&escaper_group_name)
-                {
-                    return Err(ParsedEscaperError::EscaperNotFound((
-                        escaper_group_name,
-                        escaper_group.span(),
-                    )));
-                }
 
                 Ok(ParsedTokens {
                     span,
                     code: quote::quote_spanned!(span=> #template),
                     path: None,
-                    escaper_group_name: Some(escaper_group_name),
-                })
-            }
-            Ok(Template {
-                escaper_group: None,
-                template,
-            }) => {
-                let span = template.span();
-                Ok(ParsedTokens {
-                    span,
-                    code: quote::quote_spanned! {span=> #template },
-                    path: None,
-                    escaper_group_name: None,
+                    escaper_group_name: parse_escaper_group_name(escaper_group, state)?,
                 })
             }
             Err(error) => {
@@ -586,6 +548,44 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
                 compile_error!("Incorrect syntax for inline template. Should look something like:\n#[oxiplate_inline(html: \"{{ your_var }}\")]");
             }))
         }
+    }
+}
+
+/// Parse escaper group name from identifier
+/// and ensure it's a valid escaper group.
+fn parse_escaper_group_name(
+    escaper_group: Option<Ident>,
+    #[cfg_attr(not(feature = "_oxiplate"), expect(unused_variables))] state: &mut State,
+) -> Result<Option<String>, ParsedEscaperError> {
+    if let Some(escaper_group) = escaper_group {
+        #[cfg(not(feature = "_oxiplate"))]
+        {
+            let span = escaper_group.span();
+            Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
+                compile_error!(
+                    "Escaping requires the `oxiplate` library, but you appear to be using `oxiplate-derive` directly. Replacing `oxiplate-derive` with `oxiplate` in the dependencies should fix this issue, although you may need to turn off some default features if you want it to work the same way."
+                );
+            }))
+        }
+
+        #[cfg(feature = "_oxiplate")]
+        {
+            let escaper_group_name = escaper_group.to_string();
+            if state
+                .config
+                .escaper_groups
+                .contains_key(&escaper_group_name)
+            {
+                Ok(Some(escaper_group_name))
+            } else {
+                Err(ParsedEscaperError::EscaperNotFound((
+                    escaper_group_name,
+                    escaper_group.span(),
+                )))
+            }
+        }
+    } else {
+        Ok(None)
     }
 }
 
