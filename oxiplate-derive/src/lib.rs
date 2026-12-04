@@ -455,52 +455,27 @@ fn parse_source_tokens(
     }
 }
 
-/// An inline template, with or without escaper information.
-enum Template {
-    WithEscaper(TemplateWithEscaper),
-    WithoutEscaper(TemplateWithoutEscaper),
+/// An inline template.
+struct Template {
+    escaper_group: Option<Ident>,
+    template: Expr,
 }
 
 impl Parse for Template {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        let lookahead = input.lookahead1();
-        if lookahead.peek(Ident) {
-            input.parse().map(Template::WithEscaper)
+        let escaper_group = if input.peek(Ident) {
+            let (escaper_group, _colon) = (input.parse::<Ident>()?, input.parse::<Colon>()?);
+
+            Some(escaper_group)
         } else {
-            input.parse().map(Template::WithoutEscaper)
-        }
-    }
-}
+            None
+        };
 
-/// An inline template with escaper information.
-struct TemplateWithEscaper {
-    #[cfg_attr(not(feature = "_oxiplate"), allow(dead_code))]
-    escaper: Ident,
-    #[allow(dead_code)]
-    colon: Colon,
-    #[cfg_attr(not(feature = "_oxiplate"), allow(dead_code))]
-    template: Expr,
-}
+        let template = input.parse::<Expr>()?;
 
-impl Parse for TemplateWithEscaper {
-    fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        Ok(TemplateWithEscaper {
-            escaper: input.parse()?,
-            colon: input.parse()?,
-            template: input.parse()?,
-        })
-    }
-}
-
-/// An inline template without escaper information.
-struct TemplateWithoutEscaper {
-    template: Expr,
-}
-
-impl Parse for TemplateWithoutEscaper {
-    fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        Ok(TemplateWithoutEscaper {
-            template: input.parse()?,
+        Ok(Self {
+            escaper_group,
+            template,
         })
     }
 }
@@ -532,8 +507,11 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
             tokens,
         }) => match syn::parse2::<Template>(tokens.clone()) {
             #[cfg(not(feature = "_oxiplate"))]
-            Ok(Template::WithEscaper(template)) => {
-                let span = template.escaper.span();
+            Ok(Template {
+                escaper_group: Some(escaper_group),
+                template: _,
+            }) => {
+                let span = escaper_group.span();
                 Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
                     compile_error!("Escaping requires the `oxiplate` library, but you appear to be using \
                  `oxiplate-derive` directly. Replacing `oxiplate-derive` with `oxiplate` in the \
@@ -542,18 +520,21 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
                 }))
             }
             #[cfg(feature = "_oxiplate")]
-            Ok(Template::WithEscaper(TemplateWithEscaper {
-                escaper,
-                colon: _,
+            Ok(Template {
+                escaper_group: Some(escaper_group),
                 template,
-            })) => {
+            }) => {
                 let span = template.span();
 
-                let escaper_name = escaper.to_string();
-                if !state.config.escaper_groups.contains_key(&escaper_name) {
+                let escaper_group_name = escaper_group.to_string();
+                if !state
+                    .config
+                    .escaper_groups
+                    .contains_key(&escaper_group_name)
+                {
                     return Err(ParsedEscaperError::EscaperNotFound((
-                        escaper_name,
-                        escaper.span(),
+                        escaper_group_name,
+                        escaper_group.span(),
                     )));
                 }
 
@@ -561,10 +542,13 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
                     span,
                     quote::quote_spanned!(span=> #template),
                     None,
-                    Some(escaper_name),
+                    Some(escaper_group_name),
                 ))
             }
-            Ok(Template::WithoutEscaper(TemplateWithoutEscaper { template })) => {
+            Ok(Template {
+                escaper_group: None,
+                template,
+            }) => {
                 let span = template.span();
                 Ok((span, quote::quote_spanned!(span=> #template), None, None))
             }
