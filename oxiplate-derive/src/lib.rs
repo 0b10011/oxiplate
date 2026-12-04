@@ -507,7 +507,10 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
             tokens,
         }) => match syn::parse2::<Template>(tokens.clone()) {
             #[cfg(not(feature = "_oxiplate"))]
-            Ok(Template { escaper_group: Some(escaper_group), template: _ }) => {
+            Ok(Template {
+                escaper_group: Some(escaper_group),
+                template: _,
+            }) => {
                 let span = escaper_group.span();
                 Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
                     compile_error!("Escaping requires the `oxiplate` library, but you appear to be using \
@@ -524,7 +527,11 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
                 let span = template.span();
 
                 let escaper_group_name = escaper_group.to_string();
-                if !state.config.escaper_groups.contains_key(&escaper_group_name) {
+                if !state
+                    .config
+                    .escaper_groups
+                    .contains_key(&escaper_group_name)
+                {
                     return Err(ParsedEscaperError::EscaperNotFound((
                         escaper_group_name,
                         escaper_group.span(),
@@ -538,7 +545,10 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
                     Some(escaper_group_name),
                 ))
             }
-            Ok(Template { escaper_group: None, template }) => {
+            Ok(Template {
+                escaper_group: None,
+                template,
+            }) => {
                 let span = template.span();
                 Ok((span, quote::quote_spanned!(span=> #template), None, None))
             }
