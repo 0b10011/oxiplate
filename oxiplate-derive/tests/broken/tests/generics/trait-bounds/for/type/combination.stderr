@@ -7,14 +7,6 @@ error[E0658]: only lifetime parameters can be used in this context
   = note: see issue #108185 <https://github.com/rust-lang/rust/issues/108185> for more information
   = help: add `#![feature(non_lifetime_binders)]` to the crate attributes to enable
 
-warning: type parameter `foo` should have an upper camel case name
- --> tests/broken/tests/generics/trait-bounds/for/type/combination.rs:6:39
-  |
-6 | #[oxiplate_inline(r#"{{ Vec::<T: for <foo> Bar>::from([19, 89]).join("") }}"#)]
-  |                                       ^^^ help: convert the identifier to upper camel case (notice the capitalization): `Foo`
-  |
-  = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
-
 error[E0229]: associated item constraints are not allowed here
  --> tests/broken/tests/generics/trait-bounds/for/type/combination.rs:6:31
   |
