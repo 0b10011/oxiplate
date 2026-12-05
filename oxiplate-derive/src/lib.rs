@@ -502,7 +502,6 @@ enum ParsedEscaperError {
     ParseError(proc_macro2::TokenStream),
 }
 
-#[cfg_attr(not(feature = "_oxiplate"), allow(clippy::unnecessary_wraps))]
 fn parse_source_tokens_for_inline(
     attr: &Attribute,
     #[cfg_attr(not(feature = "_oxiplate"), allow(unused_variables))] state: &mut State,
