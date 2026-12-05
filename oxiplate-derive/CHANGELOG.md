@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.5](https://github.com/0b10011/oxiplate/compare/oxiplate-derive-v0.20.4...oxiplate-derive-v0.20.5) - 2026-12-05
+
+### Added
+
+- added support for specifying inline templates with `#[oxiplate_inline = "template"]` and external templates with `#[oxiplate("template.oxip")]` ([#438](https://github.com/0b10011/oxiplate/pull/438))
+
+### Other
+
+- simplified parsing tokens for inline templates ([#437](https://github.com/0b10011/oxiplate/pull/437))
+- removed unnecessary clippy override ([#435](https://github.com/0b10011/oxiplate/pull/435))
+- changed `ParsedTokens` type alias to a struct to make fields more clear ([#434](https://github.com/0b10011/oxiplate/pull/434))
+- simplified parsing template from attribute ([#432](https://github.com/0b10011/oxiplate/pull/432))
+
 ## [0.20.4](https://github.com/0b10011/oxiplate/compare/oxiplate-derive-v0.20.3...oxiplate-derive-v0.20.4) - 2026-12-01
 
 ### Other
