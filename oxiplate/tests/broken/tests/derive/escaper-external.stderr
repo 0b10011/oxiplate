@@ -1,0 +1,5 @@
+error: Escaper group cannot be specified on the attribute for an external template. Set the default escaper for the extension in `/oxiplate.toml` or specify it in the template with `{% default_escaper_group GROUP %}`. Or did you mean to use `oxiplate_inline(...)` instead of `oxiplate(...)`?
+ --> tests/broken/tests/derive/escaper-external.rs:4:12
+  |
+4 | #[oxiplate(raw: "external.html.oxip")]
+  |            ^^^

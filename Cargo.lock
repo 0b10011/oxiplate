@@ -414,6 +414,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxiplate-test-better-errors"
+version = "0.0.0"
+dependencies = [
+ "oxiplate",
+ "trybuild",
+]
+
+[[package]]
 name = "oxiplate-test-config-empty-table"
 version = "0.0.0"
 dependencies = [

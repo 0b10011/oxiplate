@@ -117,6 +117,145 @@ fn absolute_2() {
         }
     };
 }
+extern crate test;
+#[rustc_test_marker = "external::extends::attribute_list_vs_name_value"]
+#[doc(hidden)]
+pub static attribute_list_vs_name_value: test::TestDescAndFn = test::TestDescAndFn {
+    desc: test::TestDesc {
+        name: test::StaticTestName("external::extends::attribute_list_vs_name_value"),
+        ignore: false,
+        ignore_message: ::core::option::Option::None,
+        source_file: "oxiplate-derive/tests/integration/external/extends.rs",
+        start_line: 41usize,
+        start_col: 4usize,
+        end_line: 41usize,
+        end_col: 32usize,
+        compile_fail: false,
+        no_run: false,
+        should_panic: test::ShouldPanic::No,
+        test_type: test::TestType::Unknown,
+    },
+    testfn: test::StaticTestFn(
+        #[coverage(off)]
+        || test::assert_test_result(attribute_list_vs_name_value()),
+    ),
+};
+fn attribute_list_vs_name_value() {
+    #[oxiplate("extends.html.oxip")]
+    struct List {
+        title: &'static str,
+        message: &'static str,
+    }
+    impl ::core::fmt::Display for List {
+        fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+            extern crate alloc;
+            use ::core::fmt::Write as _;
+            oxiplate_formatter.write_str("<!DOCTYPE html>\n<title>")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
+            oxiplate_formatter.write_str("</title>\n")?;
+            {
+                oxiplate_formatter.write_str("<h1>")?;
+                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
+                oxiplate_formatter.write_str("</h1>\n  <p>")?;
+                oxiplate_formatter
+                    .write_str(&alloc::string::ToString::to_string(&(self.message)))?;
+                oxiplate_formatter.write_str("</p>")?;
+            }
+            oxiplate_formatter.write_str("\n")?;
+            ::core::result::Result::Ok(())
+        }
+    }
+    #[oxiplate = "extends.html.oxip"]
+    struct NameValue {
+        title: &'static str,
+        message: &'static str,
+    }
+    impl ::core::fmt::Display for NameValue {
+        fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+            extern crate alloc;
+            use ::core::fmt::Write as _;
+            oxiplate_formatter.write_str("<!DOCTYPE html>\n<title>")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
+            oxiplate_formatter.write_str("</title>\n")?;
+            {
+                oxiplate_formatter.write_str("<h1>")?;
+                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
+                oxiplate_formatter.write_str("</h1>\n  <p>")?;
+                oxiplate_formatter
+                    .write_str(&alloc::string::ToString::to_string(&(self.message)))?;
+                oxiplate_formatter.write_str("</p>")?;
+            }
+            oxiplate_formatter.write_str("\n")?;
+            ::core::result::Result::Ok(())
+        }
+    }
+    {
+        match (
+            &::alloc::__export::must_use({
+                ::alloc::fmt::format(format_args!(
+                    "{0}",
+                    List {
+                        title: "Oxiplate Example",
+                        message: "Hello world!",
+                    }
+                ))
+            }),
+            &r"<!DOCTYPE html>
+<title>Oxiplate Example</title>
+<h1>Oxiplate Example</h1>
+  <p>Hello world!</p>
+",
+        ) {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::Some(format_args!(
+                            "List did not generate correct HTML"
+                        )),
+                    );
+                }
+            }
+        }
+    };
+    {
+        match (
+            &::alloc::__export::must_use({
+                ::alloc::fmt::format(format_args!(
+                    "{0}",
+                    List {
+                        title: "Oxiplate Example",
+                        message: "Hello world!",
+                    }
+                ))
+            }),
+            &::alloc::__export::must_use({
+                ::alloc::fmt::format(format_args!(
+                    "{0}",
+                    NameValue {
+                        title: "Oxiplate Example",
+                        message: "Hello world!",
+                    }
+                ))
+            }),
+        ) {
+            (left_val, right_val) => {
+                if !(*left_val == *right_val) {
+                    let kind = ::core::panicking::AssertKind::Eq;
+                    ::core::panicking::assert_failed(
+                        kind,
+                        &*left_val,
+                        &*right_val,
+                        ::core::option::Option::Some(format_args!("List does not equal NameValue")),
+                    );
+                }
+            }
+        }
+    };
+}
 #[oxiplate_inline(
     r#"{#- Should be ignored -#}
 {% extends "extends-wrapper.html.oxip" %}
@@ -168,9 +307,9 @@ pub static comments: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/external/extends.rs",
-        start_line: 61usize,
+        start_line: 112usize,
         start_col: 4usize,
-        end_line: 61usize,
+        end_line: 112usize,
         end_col: 12usize,
         compile_fail: false,
         no_run: false,
@@ -251,9 +390,9 @@ pub static prefix: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/external/extends.rs",
-        start_line: 88usize,
+        start_line: 139usize,
         start_col: 4usize,
-        end_line: 88usize,
+        end_line: 139usize,
         end_col: 10usize,
         compile_fail: false,
         no_run: false,
@@ -325,9 +464,9 @@ pub static replace: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/external/extends.rs",
-        start_line: 114usize,
+        start_line: 165usize,
         start_col: 4usize,
-        end_line: 114usize,
+        end_line: 165usize,
         end_col: 11usize,
         compile_fail: false,
         no_run: false,
@@ -408,9 +547,9 @@ pub static suffix: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/external/extends.rs",
-        start_line: 141usize,
+        start_line: 192usize,
         start_col: 4usize,
-        end_line: 141usize,
+        end_line: 192usize,
         end_col: 10usize,
         compile_fail: false,
         no_run: false,
@@ -455,9 +594,9 @@ pub static named_endblock: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/external/extends.rs",
-        start_line: 154usize,
+        start_line: 205usize,
         start_col: 4usize,
-        end_line: 154usize,
+        end_line: 205usize,
         end_col: 18usize,
         compile_fail: false,
         no_run: false,

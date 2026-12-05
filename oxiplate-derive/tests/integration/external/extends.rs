@@ -37,6 +37,57 @@ fn absolute_2() {
     );
 }
 
+#[test]
+fn attribute_list_vs_name_value() {
+    #[derive(Oxiplate)]
+    #[oxiplate("extends.html.oxip")]
+    struct List {
+        title: &'static str,
+        message: &'static str,
+    }
+
+    #[derive(Oxiplate)]
+    #[oxiplate = "extends.html.oxip"]
+    struct NameValue {
+        title: &'static str,
+        message: &'static str,
+    }
+
+    assert_eq!(
+        format!(
+            "{}",
+            List {
+                title: "Oxiplate Example",
+                message: "Hello world!",
+            }
+        ),
+        r"<!DOCTYPE html>
+<title>Oxiplate Example</title>
+<h1>Oxiplate Example</h1>
+  <p>Hello world!</p>
+",
+        "List did not generate correct HTML"
+    );
+
+    assert_eq!(
+        format!(
+            "{}",
+            List {
+                title: "Oxiplate Example",
+                message: "Hello world!",
+            }
+        ),
+        format!(
+            "{}",
+            NameValue {
+                title: "Oxiplate Example",
+                message: "Hello world!",
+            }
+        ),
+        "List does not equal NameValue"
+    );
+}
+
 #[derive(Oxiplate)]
 #[oxiplate_inline(
     r#"{#- Should be ignored -#}

@@ -1,0 +1,25 @@
+error: proc-macro derive panicked
+ --> tests/broken/tests/derive/escaper-extends.rs:3:10
+  |
+3 | #[derive(Oxiplate)]
+  |          ^^^^^^^^
+  |
+  = help: message: internal error: entered unreachable code: Internal Oxiplate error. Enable `better-internal-errors` feature for an easier-to-debug error message. Error: Internal Oxiplate error: Escaper group cannot be specified on the attribute for `oxiplate_extends`.
+
+error[E0277]: `Data` doesn't implement `std::fmt::Display`
+  --> tests/broken/tests/derive/escaper-extends.rs:13:9
+   |
+12 |           "{}",
+   |            -- required by this formatting parameter
+13 | /         Data {
+14 | |             title: "Hello",
+15 | |             message: "World."
+16 | |         }
+   | |_________^ `Data` cannot be formatted with the default formatter
+   |
+help: the trait `std::fmt::Display` is not implemented for `Data`
+  --> tests/broken/tests/derive/escaper-extends.rs:5:1
+   |
+ 5 | struct Data {
+   | ^^^^^^^^^^^
+   = note: in format strings you may be able to use `{:?}` (or `{:#?}` for pretty-print) instead
