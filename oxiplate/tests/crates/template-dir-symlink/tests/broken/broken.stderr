@@ -1,5 +1,5 @@
 error: Template directory `$DIR/templates-symlink` cannot be a symlink.
- --> tests/broken/broken.rs:4:1
+ --> tests/broken/broken.rs:4:14
   |
 4 | #[oxiplate = "external.html.oxip"]
-  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |              ^^^^^^^^^^^^^^^^^^^^

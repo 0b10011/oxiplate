@@ -553,6 +553,15 @@ fn parse_source_tokens_from_template(
             escaper_group_name: parse_escaper_group_name(escaper_group, template_type, state)?,
         }),
         TemplateType::Path | TemplateType::Extends | TemplateType::Include => {
+            if escaper_group.is_some() {
+                let span = escaper_group.span();
+                return Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
+                    compile_error!(
+                        "Escaper group cannot be set in the attribute for an external template. Oxiplate may be able to infer the escaper group from the template's extension. Otherwise, use `{% default_escaper_group GROUP %}` in the template instead. Or did you mean to use `oxiplate_inline(...)` instead of `oxiplate(...)`?"
+                    );
+                }));
+            }
+
             let Expr::Lit(ExprLit {
                 attrs: _,
                 lit: Lit::Str(path),
