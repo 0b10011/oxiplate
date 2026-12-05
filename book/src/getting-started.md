@@ -64,6 +64,10 @@ fn main() {
 }
 ```
 
+> [!TIP]
+> `#[oxiplate = "..."]` and `#[oxiplate("...")]`
+> can be used interchangeably.
+
 Which should output something like:
 
 ```html
