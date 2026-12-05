@@ -213,6 +213,7 @@ run-against-libs command test-arguments="":
         --exclude oxiplate-derive-test-config-* \
         --exclude oxiplate-derive-test-unreachable \
         --exclude oxiplate-derive-test-unreachable-stable \
+        --exclude oxiplate-test-better-errors \
         --exclude oxiplate-test-fast-escape-type-priority \
         --exclude oxiplate-test-file-extension-inferrence-off \
         --exclude oxiplate-test-slow-escape-ints \
@@ -235,6 +236,7 @@ run-against-stable command test-arguments="": (run-against-libs command test-arg
 # Tests requiring unstable features that cannot be run against the MSRV.
 [private]
 run-against-unstable command test-arguments="":
+    {{ command }} --package oxiplate-test-better-errors -- {{ test-arguments }}
     {{ command }} --package oxiplate-test-unreachable -- {{ test-arguments }}
     {{ command }} --package oxiplate-test-unreachable-config -- {{ test-arguments }}
     {{ command }} --package oxiplate-test-unreachable-stable -- {{ test-arguments }}

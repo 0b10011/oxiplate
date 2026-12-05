@@ -553,14 +553,7 @@ fn parse_source_tokens_from_template(
             escaper_group_name: parse_escaper_group_name(escaper_group, template_type, state)?,
         }),
         TemplateType::Path | TemplateType::Extends | TemplateType::Include => {
-            if escaper_group.is_some() {
-                let span = escaper_group.span();
-                return Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
-                    compile_error!(
-                        "Escaper group cannot be set in the attribute for an external template. Oxiplate may be able to infer the escaper group from the template's extension. Otherwise, use `{% default_escaper_group GROUP %}` in the template instead. Or did you mean to use `oxiplate_inline(...)` instead of `oxiplate(...)`?"
-                    );
-                }));
-            }
+            let _ = parse_escaper_group_name(escaper_group, template_type, state)?;
 
             let Expr::Lit(ExprLit {
                 attrs: _,
@@ -608,44 +601,45 @@ fn parse_source_tokens_from_template(
 /// and ensure it's a valid escaper group.
 fn parse_escaper_group_name(
     escaper_group: Option<Ident>,
-    #[cfg_attr(not(feature = "_oxiplate"), expect(unused_variables))] template_type: &TemplateType,
+    template_type: &TemplateType,
     #[cfg_attr(not(feature = "_oxiplate"), expect(unused_variables))] state: &mut State,
 ) -> Result<Option<String>, ParsedEscaperError> {
     if let Some(escaper_group) = escaper_group {
-        #[cfg(not(feature = "_oxiplate"))]
-        {
-            let span = escaper_group.span();
-            Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
-                compile_error!(
-                    "Escaping requires the `oxiplate` library, but you appear to be using `oxiplate-derive` directly. Replacing `oxiplate-derive` with `oxiplate` in the dependencies should fix this issue, although you may need to turn off some default features if you want it to work the same way."
-                );
-            }))
+        match template_type {
+            #[cfg(feature = "_oxiplate")]
+            TemplateType::Inline => (),
+            #[cfg(not(feature = "_oxiplate"))]
+            TemplateType::Inline => {
+                let span = escaper_group.span();
+                Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
+                    compile_error!(
+                        "Escaping requires the `oxiplate` library, but you appear to be using `oxiplate-derive` directly. Replacing `oxiplate-derive` with `oxiplate` in the dependencies should fix this issue, although you may need to turn off some default features if you want it to work the same way."
+                    );
+                }))
+            }
+            #[cfg_attr(not(feature = "_oxiplate"), expect(clippy::needless_return))]
+            TemplateType::Path => {
+                let span = escaper_group.span();
+                return Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
+                    compile_error!(
+                        "Escaper group cannot be specified on the attribute for an external template. Set the default escaper for the extension in `/oxiplate.toml` or specify it in the template with `{% default_escaper_group GROUP %}`. Or did you mean to use `oxiplate_inline(...)` instead of `oxiplate(...)`?"
+                    );
+                }));
+            }
+            TemplateType::Extends => internal_error!(
+                escaper_group.span().unwrap(),
+                "Internal Oxiplate error: Escaper group cannot be specified on the attribute for \
+                 `oxiplate_extends`."
+            ),
+            TemplateType::Include => internal_error!(
+                escaper_group.span().unwrap(),
+                "Internal Oxiplate error: Escaper group cannot be specified on the attribute for \
+                 `oxiplate_include`."
+            ),
         }
 
         #[cfg(feature = "_oxiplate")]
         {
-            match template_type {
-                TemplateType::Inline => (),
-                TemplateType::Path => {
-                    let span = escaper_group.span();
-                    return Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
-                        compile_error!(
-                            "Escaper group cannot be specified on the attribute for an external template. Set the default escaper for the extension in `/oxiplate.toml` or specify it in the template with `{% default_escaper_group GROUP %}`."
-                        );
-                    }));
-                }
-                TemplateType::Extends => internal_error!(
-                    escaper_group.span().unwrap(),
-                    "Internal Oxiplate error: Escaper group cannot be specified on the attribute \
-                     for `oxiplate_extends`."
-                ),
-                TemplateType::Include => internal_error!(
-                    escaper_group.span().unwrap(),
-                    "Internal Oxiplate error: Escaper group cannot be specified on the attribute \
-                     for `oxiplate_include`."
-                ),
-            }
-
             let escaper_group_name = escaper_group.to_string();
             if state
                 .config
