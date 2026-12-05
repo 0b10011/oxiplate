@@ -303,18 +303,28 @@ fn parse_template_and_data(
     ))
 }
 
-type ParsedTokens = Result<
-    (
-        Span,
-        proc_macro2::TokenStream,
-        Option<PathBuf>,
-        Option<String>,
-    ),
-    ParsedEscaperError,
->;
+struct ParsedTokens {
+    /// Default escaper group, if any.
+    escaper_group_name: Option<String>,
+
+    /// Span pointing to the path,
+    /// or code for inline templates,
+    /// in the attribute.
+    span: Span,
+
+    /// Tokens for the template code.
+    ///
+    /// - Inline: `"template"`
+    /// - External with spans: `include_str!(path)`
+    /// - External without spans: `"template"`
+    code: proc_macro2::TokenStream,
+
+    /// Path to external template, if any.
+    path: Option<PathBuf>,
+}
 
 fn process_parsed_tokens<'a>(
-    parsed_tokens: ParsedTokens,
+    parsed_tokens: Result<ParsedTokens, ParsedEscaperError>,
     state: &'a mut State<'a>,
     #[cfg(feature = "_oxiplate")] template_type: &TemplateType,
 ) -> Result<BuiltTokens, syn::Error> {
@@ -348,7 +358,12 @@ fn process_parsed_tokens<'a>(
         Err(ParsedEscaperError::ParseError(compile_error)) => {
             Ok((compile_error, EstimatedLength::new(0)))
         }
-        Ok((span, input, origin, inferred_escaper_group_name)) => {
+        Ok(ParsedTokens {
+            span,
+            code: input,
+            path: origin,
+            escaper_group_name: inferred_escaper_group_name,
+        }) => {
             let code = parse_code_literal(
                 &input.into(),
                 #[cfg(feature = "external-template-spans")]
@@ -446,7 +461,7 @@ fn parse_source_tokens(
     attr: &Attribute,
     template_type: &TemplateType,
     #[cfg_attr(not(feature = "_oxiplate"), allow(unused_variables))] state: &mut State,
-) -> ParsedTokens {
+) -> Result<ParsedTokens, ParsedEscaperError> {
     match template_type {
         TemplateType::Inline => parse_source_tokens_for_inline(attr, state),
         TemplateType::Path | TemplateType::Extends | TemplateType::Include => {
@@ -491,7 +506,7 @@ enum ParsedEscaperError {
 fn parse_source_tokens_for_inline(
     attr: &Attribute,
     #[cfg_attr(not(feature = "_oxiplate"), allow(unused_variables))] state: &mut State,
-) -> ParsedTokens {
+) -> Result<ParsedTokens, ParsedEscaperError> {
     match &attr.meta {
         syn::Meta::Path(path) => {
             let span = path.span();
@@ -538,31 +553,32 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
                     )));
                 }
 
-                Ok((
+                Ok(ParsedTokens {
                     span,
-                    quote::quote_spanned!(span=> #template),
-                    None,
-                    Some(escaper_group_name),
-                ))
+                    code: quote::quote_spanned!(span=> #template),
+                    path: None,
+                    escaper_group_name: Some(escaper_group_name),
+                })
             }
             Ok(Template {
                 escaper_group: None,
                 template,
             }) => {
                 let span = template.span();
-                Ok((span, quote::quote_spanned!(span=> #template), None, None))
+                Ok(ParsedTokens {
+                    span,
+                    code: quote::quote_spanned! {span=> #template },
+                    path: None,
+                    escaper_group_name: None,
+                })
             }
             Err(error) => {
-                if cfg!(feature = "_unreachable") {
-                    Ok((error.span(), quote::quote! {}, None, None))
-                } else {
-                    let span = error.span();
-                    let compile_error = error.to_compile_error();
-                    Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
-                        compile_error!("Failed to parse inline template. Should look something like:\n#[oxiplate_inline(html: \"{{ your_var }}\")]");
-                        #compile_error
-                    }))
-                }
+                let span = error.span();
+                let compile_error = error.to_compile_error();
+                Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
+                    compile_error!("Failed to parse inline template. Should look something like:\n#[oxiplate_inline(html: \"{{ your_var }}\")]");
+                    #compile_error
+                }))
             }
         },
         syn::Meta::NameValue(meta) => {
@@ -701,7 +717,7 @@ fn template_path(path: &LitStr, attr_span: Span) -> Result<PathBuf, ParsedEscape
 fn parse_source_tokens_for_path(
     attr: &Attribute,
     #[cfg_attr(not(feature = "_oxiplate"), allow(unused_variables))] state: &mut State,
-) -> ParsedTokens {
+) -> Result<ParsedTokens, ParsedEscaperError> {
     let syn::Meta::NameValue(MetaNameValue {
         path: _,
         eq_token: _,
@@ -722,7 +738,7 @@ fn parse_source_tokens_for_path(
     let span = path.span();
 
     #[cfg(feature = "_oxiplate")]
-    let mut escaper_name: Option<String> = None;
+    let mut escaper_group_name: Option<String> = None;
 
     // Infer the escaper from the template's file extension.
     // Only works when using `oxiplate` rather than `oxiplate-derive` directly.
@@ -745,7 +761,7 @@ fn parse_source_tokens_for_path(
         // Set the inferred escaper group if the extension mapped to one.
         if let Some(extension) = extension {
             if state.config.escaper_groups.contains_key(extension) {
-                escaper_name = Some(extension.to_owned());
+                escaper_group_name = Some(extension.to_owned());
             } else {
                 // `None` will normally be returned for the escaper,
                 // but there's a match arm that is unreachable because of it.
@@ -773,10 +789,20 @@ fn parse_source_tokens_for_path(
     };
 
     #[cfg(feature = "_oxiplate")]
-    return Ok((span, tokens, Some(full_path), escaper_name));
+    return Ok(ParsedTokens {
+        span,
+        code: tokens,
+        path: Some(full_path),
+        escaper_group_name,
+    });
 
     #[cfg(not(feature = "_oxiplate"))]
-    Ok((span, tokens, Some(full_path), None))
+    Ok(ParsedTokens {
+        span,
+        code: tokens,
+        path: Some(full_path),
+        escaper_group_name: None,
+    })
 }
 
 /// Error when attempting to append one path onto another one.
