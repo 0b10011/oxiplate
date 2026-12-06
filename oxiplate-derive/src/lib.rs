@@ -284,6 +284,7 @@ fn parse_template_and_data(
         blocks,
         has_content: false,
         in_filter_block: false,
+        in_own_scope: true,
     };
 
     let parsed_tokens = parse_source_tokens(attr, &template_type, &mut state);

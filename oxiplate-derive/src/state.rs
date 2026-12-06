@@ -194,6 +194,7 @@ impl LocalVariables {
 }
 
 /// Macro state containing the configuration and any local variables.
+#[expect(clippy::struct_excessive_bools)]
 pub(crate) struct State<'a> {
     /// Storage for local variable names when building tokens.
     pub(crate) local_variables: LocalVariables,
@@ -217,6 +218,10 @@ pub(crate) struct State<'a> {
     /// Makes it possible to skip escaping on writs
     /// until after the whole block is built.
     pub(crate) in_filter_block: bool,
+
+    /// Whether template is in its own scope,
+    /// or alongside other templates/items.
+    pub(crate) in_own_scope: bool,
 }
 
 #[cfg(test)]
@@ -235,6 +240,7 @@ impl<'a> State<'a> {
             blocks: &BLOCKS,
             has_content: false,
             in_filter_block: false,
+            in_own_scope: true,
         }
     }
 }
