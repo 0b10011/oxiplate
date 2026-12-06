@@ -23,6 +23,111 @@ fn include() {
     );
 }
 
+#[test]
+fn include_block_none() {
+    #[derive(Oxiplate)]
+    #[oxiplate_inline(r#"{% include "block.html.oxip" %}"#)]
+    struct Data {
+        title: &'static str,
+        message: &'static str,
+    }
+
+    assert_eq!(
+        format!(
+            "{}",
+            Data {
+                title: "Title",
+                message: "Content",
+            }
+        ),
+        "<!DOCTYPE html>\n<h1>Title</h1>\n<p>Content</p>\n"
+    );
+}
+
+#[test]
+fn include_block_title() {
+    #[derive(Oxiplate)]
+    #[oxiplate_inline(r#"{% include title from "block.html.oxip" %}"#)]
+    struct Data {
+        title: &'static str,
+        message: &'static str,
+    }
+
+    assert_eq!(
+        format!(
+            "{}",
+            Data {
+                title: "Title",
+                message: "Content",
+            }
+        ),
+        "<h1>Title</h1>"
+    );
+}
+
+#[test]
+fn include_block_content() {
+    #[derive(Oxiplate)]
+    #[oxiplate_inline(r#"{% include content from "block.html.oxip" %}"#)]
+    struct Data {
+        title: &'static str,
+        message: &'static str,
+    }
+
+    assert_eq!(
+        format!(
+            "{}",
+            Data {
+                title: "Title",
+                message: "Content",
+            }
+        ),
+        "<p>Content</p>"
+    );
+}
+
+#[test]
+fn include_block_extends() {
+    #[derive(Oxiplate)]
+    #[oxiplate_inline(r#"{% include content from "extends.html.oxip" %}"#)]
+    struct Include {
+        title: &'static str,
+        message: &'static str,
+    }
+
+    assert_eq!(
+        format!(
+            "{}",
+            Include {
+                title: "Oxiplate Example",
+                message: "Hello world!",
+            }
+        ),
+        "<h1>Oxiplate Example</h1>\n  <p>Hello world!</p>\n"
+    );
+}
+
+// #[test]
+// fn include_block_with_values() {
+//     #[derive(Oxiplate)]
+//     #[oxiplate_inline(r#"{% include content from "extends.html.oxip" with { title, message } %}"#)]
+//     struct Include {
+//         title: &'static str,
+//         message: &'static str,
+//     }
+
+//     assert_eq!(
+//         format!(
+//             "{}",
+//             Include {
+//                 title: "Oxiplate Example",
+//                 message: "Hello world!",
+//             }
+//         ),
+//         "<h1>Oxiplate Example</h1>\n  <p>Hello world!</p>\n"
+//     );
+// }
+
 #[derive(Oxiplate)]
 #[oxiplate_inline(r#"{% include "include-deep.html.oxip" %}"#)]
 struct IncludeDeep {

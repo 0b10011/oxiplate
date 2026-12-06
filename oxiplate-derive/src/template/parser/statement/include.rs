@@ -4,12 +4,13 @@ use proc_macro2::{Ident, Literal};
 
 use super::{Statement, StatementKind};
 use crate::oxiplate_internal;
-use crate::template::parser::expression::{KeywordParser, String};
+use crate::template::parser::expression::{Identifier, Keyword, KeywordParser, String};
 use crate::template::parser::prelude::*;
 
 #[derive(Debug)]
 pub(crate) struct Include<'a> {
     path: String<'a>,
+    block_from: Option<(Identifier<'a>, Keyword<'a>)>,
 }
 
 impl<'a> From<Include<'a>> for StatementKind<'a> {
@@ -40,12 +41,17 @@ impl<'a> ToTokensWithMutState<'a> for Include<'a> {
         // and `foo` in a template
         // can be turned into `self.foo`
         // in the generated Rust code.
+        let block_from = if let Some((block, from)) = &self.block_from {
+            quote! { #block #from }
+        } else {
+            quote! {}
+        };
         let mut include_path = Literal::string(self.path.as_str());
         include_path.set_span(self.path.source().span_token());
         let fields = state.fields.iter().map(|field| Ident::new_raw(field, span));
         let template = quote_spanned! {span=>
             #[derive(#oxiplate)]
-            #[oxiplate_include = #include_path]
+            #[oxiplate_include(#block_from #include_path)]
             struct IncludingTemplate {
                 #(#fields: (),)*
             }
@@ -74,8 +80,12 @@ impl<'a> Parser<'a> for IncludeParser<'a> {
     type Output = Statement<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (include_keyword, path)) = (
+        let (tokens, (include_keyword, block_from, path)) = (
         KeywordParser::new("include"),
+        ignore_recoverable_errors((
+            Identifier::parser(),
+            cut("`from` expected after block name", KeywordParser::new("from")),
+        )),
         cut(
             r#"Expected path to template to include (e.g., `{% include "path/to/template.html.oxip" %}`)"#,
             String::parser()
@@ -83,15 +93,20 @@ impl<'a> Parser<'a> for IncludeParser<'a> {
     )
         .parse(tokens)?;
 
-        let source = include_keyword
-            .source()
-            .clone()
-            .merge(path.source(), "Path expected after `include`");
+        let mut source = include_keyword.source().clone();
+
+        if let Some((block, from)) = &block_from {
+            source = source
+                .merge(block.source(), "Block name expected after `include`")
+                .merge(from.source(), "`from` expected after block name");
+        }
+
+        source = source.merge(path.source(), "Path expected after `include`");
 
         Ok((
             tokens,
             Statement {
-                kind: Include { path }.into(),
+                kind: Include { path, block_from }.into(),
                 source,
             },
         ))

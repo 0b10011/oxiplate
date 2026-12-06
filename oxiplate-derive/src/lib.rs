@@ -281,6 +281,8 @@ fn parse_template_and_data(
         default_escaper_group: None,
         failed_to_set_default_escaper_group: false,
         config,
+        block_to_output: None,
+        current_block: None,
         blocks,
         has_content: false,
         in_filter_block: false,
@@ -318,6 +320,9 @@ struct ParsedTokens {
     /// - External with spans: `include_str!(path)`
     /// - External without spans: `"template"`
     code: proc_macro2::TokenStream,
+
+    /// Block to display content from.
+    block: Option<String>,
 
     /// Path to external template, if any.
     path: Option<PathBuf>,
@@ -361,6 +366,7 @@ fn process_parsed_tokens<'a>(
         Ok(ParsedTokens {
             span,
             code: input,
+            block,
             path: origin,
             escaper_group_name: inferred_escaper_group_name,
         }) => {
@@ -369,6 +375,8 @@ fn process_parsed_tokens<'a>(
                 #[cfg(feature = "external-template-spans")]
                 span,
             )?;
+
+            state.block_to_output = block;
 
             if let Some(inferred_escaper_group_name) = &inferred_escaper_group_name {
                 state.inferred_escaper_group = Some((
@@ -460,15 +468,30 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#,
 /// An inline template.
 struct Template {
     escaper_group: Option<Ident>,
+    block: Option<Ident>,
     template: Expr,
 }
 
 impl Parse for Template {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        let escaper_group = if input.peek(Ident) {
+        let escaper_group = if input.peek(Ident) && input.peek2(Colon) {
             let (escaper_group, _colon) = (input.parse::<Ident>()?, input.parse::<Colon>()?);
 
             Some(escaper_group)
+        } else {
+            None
+        };
+
+        let block = if input.peek(Ident) {
+            let (block, from) = (input.parse::<Ident>()?, input.parse::<Ident>()?);
+            if from.span().source_text().as_ref().map(String::as_str) != Some("from") {
+                return syn::Result::Err(syn::Error::new(
+                    from.span(),
+                    "Expected `from` after block name",
+                ));
+            }
+
+            Some(block)
         } else {
             None
         };
@@ -477,6 +500,7 @@ impl Parse for Template {
 
         Ok(Self {
             escaper_group,
+            block,
             template,
         })
     }
@@ -511,11 +535,13 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
         }) => match syn::parse2::<Template>(tokens.clone()) {
             Ok(Template {
                 escaper_group,
+                block,
                 template,
             }) => parse_source_tokens_from_template(
                 attr,
                 template_type,
                 escaper_group,
+                block.as_ref().map(ToString::to_string),
                 &template,
                 state,
             ),
@@ -532,7 +558,7 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
             path: _,
             eq_token: _,
             value: template,
-        }) => parse_source_tokens_from_template(attr, template_type, None, template, state),
+        }) => parse_source_tokens_from_template(attr, template_type, None, None, template, state),
     }
 }
 
@@ -540,6 +566,7 @@ fn parse_source_tokens_from_template(
     attr: &Attribute,
     template_type: &TemplateType,
     escaper_group: Option<Ident>,
+    block: Option<String>,
     template: &Expr,
     state: &mut State,
 ) -> Result<ParsedTokens, ParsedEscaperError> {
@@ -549,6 +576,7 @@ fn parse_source_tokens_from_template(
         TemplateType::Inline => Ok(ParsedTokens {
             span,
             code: quote::quote_spanned! {span=> #template },
+            block,
             path: None,
             escaper_group_name: parse_escaper_group_name(escaper_group, template_type, state)?,
         }),
@@ -590,6 +618,7 @@ fn parse_source_tokens_from_template(
             Ok(ParsedTokens {
                 span,
                 code,
+                block,
                 path: Some(full_path),
                 escaper_group_name,
             })

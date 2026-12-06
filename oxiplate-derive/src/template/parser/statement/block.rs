@@ -1,4 +1,5 @@
 use std::collections::{HashMap, VecDeque};
+use std::mem;
 
 #[cfg(feature = "better-internal-errors")]
 use syn::spanned::Spanned;
@@ -188,6 +189,9 @@ impl<'a> Block<'a> {
 impl<'a> ToTokensWithMutState<'a> for Block<'a> {
     fn to_tokens_with_mut_state<'b: 'a>(&'a self, state: &mut State<'b>) -> BuiltTokens {
         state.local_variables.push_stack();
+        let previous_block = mem::take(&mut state.current_block);
+        state.current_block = Some(self.name.as_str().to_owned());
+
         let mut block_stack = state.blocks.clone();
         let block = HashMap::from([(
             self.name.as_str(),
@@ -203,12 +207,16 @@ impl<'a> ToTokensWithMutState<'a> for Block<'a> {
             ),
         )]);
         block_stack.push_back(&block);
+
         let tokens = self.build_block(
             (quote! {}, EstimatedLength::new(0)),
             (Some(quote! {}), EstimatedLength::new(0)),
             block_stack,
         );
+
+        state.current_block = previous_block;
         state.local_variables.pop_stack();
+
         tokens
     }
 }

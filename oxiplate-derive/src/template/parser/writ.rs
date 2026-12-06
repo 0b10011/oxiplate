@@ -339,6 +339,15 @@ impl<'a> ToTokensWithState<'a> for Writ<'a> {
             Err(tokens) => return tokens,
         };
 
+        if state.block_to_output.is_some() && state.block_to_output != state.current_block {
+            return (
+                quote_spanned! {span=>
+                    let _ = #text;
+                },
+                EstimatedLength::new(0),
+            );
+        }
+
         match escaper_type {
             EscaperType::Default => {
                 if state.in_filter_block {

@@ -210,6 +210,14 @@ pub(crate) struct State<'a> {
     /// it can result in a different error for every writ that escapes values.
     /// This allows for reducing it to a single error per template.
     pub(crate) failed_to_set_default_escaper_group: bool,
+
+    /// Block to output contents for.
+    /// If `None`, all content will be output.
+    pub(crate) block_to_output: Option<String>,
+
+    /// Current block, if any.
+    pub(crate) current_block: Option<String>,
+
     pub(crate) blocks: &'a VecDeque<&'a HashMap<&'a str, (BuiltTokens, Option<BuiltTokens>)>>,
     pub(crate) has_content: bool,
 
@@ -233,6 +241,8 @@ impl<'a> State<'a> {
             default_escaper_group: None,
             failed_to_set_default_escaper_group: false,
             blocks: &BLOCKS,
+            block_to_output: None,
+            current_block: None,
             has_content: false,
             in_filter_block: false,
         }
