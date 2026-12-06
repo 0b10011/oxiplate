@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.6](https://github.com/0b10011/oxiplate/compare/oxiplate-v0.20.5...oxiplate-v0.20.6) - 2026-12-06
+
+### Other
+
+- updated toolchain to nightly-2026-12-02
+
 ## [0.20.5](https://github.com/0b10011/oxiplate/compare/oxiplate-v0.20.4...oxiplate-v0.20.5) - 2026-12-05
 
 ### Added
