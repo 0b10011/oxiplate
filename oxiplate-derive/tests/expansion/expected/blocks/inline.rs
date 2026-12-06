@@ -139,7 +139,6 @@ fn block_title() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("")?;
             {
                 {}
                 {
@@ -151,18 +150,14 @@ fn block_title() {
                 {}
                 {}
             }
-            oxiplate_formatter.write_str("")?;
             {
                 {}
                 {
-                    oxiplate_formatter.write_str("")?;
                     let _ = self.message;
-                    oxiplate_formatter.write_str("")?;
                 }
                 {}
                 {}
             }
-            oxiplate_formatter.write_str("")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -234,18 +229,14 @@ fn block_content() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("")?;
             {
                 {}
                 {
-                    oxiplate_formatter.write_str("")?;
                     let _ = self.title;
-                    oxiplate_formatter.write_str("")?;
                 }
                 {}
                 {}
             }
-            oxiplate_formatter.write_str("")?;
             {
                 {}
                 {
@@ -257,7 +248,6 @@ fn block_content() {
                 {}
                 {}
             }
-            oxiplate_formatter.write_str("")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -328,10 +318,7 @@ fn block_extends() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("")?;
-            oxiplate_formatter.write_str("")?;
             let _ = self.title;
-            oxiplate_formatter.write_str("")?;
             {
                 oxiplate_formatter.write_str("<h1>")?;
                 oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
@@ -340,7 +327,6 @@ fn block_extends() {
                     .write_str(&alloc::string::ToString::to_string(&(self.message)))?;
                 oxiplate_formatter.write_str("</p>")?;
             }
-            oxiplate_formatter.write_str("")?;
             ::core::result::Result::Ok(())
         }
     }

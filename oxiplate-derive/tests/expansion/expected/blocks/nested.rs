@@ -154,7 +154,6 @@ fn wrapper() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("")?;
             {
                 {}
                 {
@@ -261,11 +260,9 @@ fn title() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("")?;
             {
                 {}
                 {
-                    oxiplate_formatter.write_str("")?;
                     {
                         {}
                         {
@@ -280,14 +277,11 @@ fn title() {
                     {
                         {}
                         {
-                            oxiplate_formatter.write_str("")?;
                             let _ = self.content;
-                            oxiplate_formatter.write_str("")?;
                         }
                         {}
                         {}
                     }
-                    oxiplate_formatter.write_str("")?;
                 }
                 {}
                 {}
@@ -367,17 +361,13 @@ fn content() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            oxiplate_formatter.write_str("")?;
             {
                 {}
                 {
-                    oxiplate_formatter.write_str("")?;
                     {
                         {}
                         {
-                            oxiplate_formatter.write_str("")?;
                             let _ = self.title;
-                            oxiplate_formatter.write_str("")?;
                         }
                         {}
                         {}
@@ -393,7 +383,6 @@ fn content() {
                         {}
                         {}
                     }
-                    oxiplate_formatter.write_str("")?;
                 }
                 {}
                 {}
