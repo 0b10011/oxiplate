@@ -339,7 +339,7 @@ impl<'a> ToTokensWithState<'a> for Writ<'a> {
             Err(tokens) => return tokens,
         };
 
-        if state.block_to_output.is_some() && state.block_to_output != state.current_block {
+        if !state.should_output() {
             return (
                 quote_spanned! {span=>
                     let _ = #text;

@@ -34,7 +34,7 @@ use self::config::OptimizedRenderer;
 pub(crate) use self::source::Source;
 use self::source::SourceOwned;
 pub(crate) use self::state::State;
-use self::state::{Fields, LocalVariables, build_config};
+use self::state::{Fields, build_config};
 use self::template::{EstimatedLength, TokenSlice, parse, tokens_and_eof};
 
 type BuiltTokens = (proc_macro2::TokenStream, EstimatedLength);
@@ -274,19 +274,7 @@ fn parse_template_and_data(
 
     let optimized_renderer = config.optimized_renderer.clone();
 
-    let mut state = State {
-        local_variables: LocalVariables::new(),
-        fields: Fields::from(fields),
-        inferred_escaper_group: None,
-        default_escaper_group: None,
-        failed_to_set_default_escaper_group: false,
-        config,
-        block_to_output: None,
-        current_block: None,
-        blocks,
-        has_content: false,
-        in_filter_block: false,
-    };
+    let mut state = State::new(Fields::from(fields), config, blocks);
 
     let parsed_tokens = parse_source_tokens(attr, &template_type, &mut state);
     let (template, estimated_length): BuiltTokens = process_parsed_tokens(

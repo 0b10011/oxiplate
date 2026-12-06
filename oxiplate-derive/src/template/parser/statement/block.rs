@@ -1,5 +1,4 @@
 use std::collections::{HashMap, VecDeque};
-use std::mem;
 
 use proc_macro2::Ident;
 #[cfg(feature = "better-internal-errors")]
@@ -190,8 +189,7 @@ impl<'a> Block<'a> {
 impl<'a> ToTokensWithMutState<'a> for Block<'a> {
     fn to_tokens_with_mut_state<'b: 'a>(&'a self, state: &mut State<'b>) -> BuiltTokens {
         state.local_variables.push_stack();
-        let previous_block = mem::take(&mut state.current_block);
-        state.current_block = Some(Ident::new(
+        state.push_current_block(Ident::new(
             self.name.as_str(),
             self.name.source().span_token(),
         ));
@@ -218,7 +216,7 @@ impl<'a> ToTokensWithMutState<'a> for Block<'a> {
             block_stack,
         );
 
-        state.current_block = previous_block;
+        state.pop_current_block();
         state.local_variables.pop_stack();
 
         tokens

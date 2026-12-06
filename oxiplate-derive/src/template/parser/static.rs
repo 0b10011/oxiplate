@@ -9,7 +9,7 @@ impl<'a> ToTokensWithState<'a> for Static<'a> {
         // Skip static content completely
         // if a block is specified
         // and the content isn't part of it.
-        if state.block_to_output.is_some() && state.block_to_output != state.current_block {
+        if !state.should_output() {
             return (quote! {}, EstimatedLength::new(0));
         }
 

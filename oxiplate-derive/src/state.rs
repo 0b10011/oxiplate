@@ -216,8 +216,9 @@ pub(crate) struct State<'a> {
     /// If `None`, all content will be output.
     pub(crate) block_to_output: Option<Ident>,
 
-    /// Current block, if any.
-    pub(crate) current_block: Option<Ident>,
+    /// Current block stack.
+    /// Deepest block at end.
+    current_block: Vec<Ident>,
 
     pub(crate) blocks: &'a VecDeque<&'a HashMap<&'a str, (BuiltTokens, Option<BuiltTokens>)>>,
     pub(crate) has_content: bool,
@@ -243,10 +244,59 @@ impl<'a> State<'a> {
             failed_to_set_default_escaper_group: false,
             blocks: &BLOCKS,
             block_to_output: None,
-            current_block: None,
+            current_block: Vec::new(),
             has_content: false,
             in_filter_block: false,
         }
+    }
+}
+
+impl<'a> State<'a> {
+    pub(crate) fn new(
+        fields: Fields,
+        config: Config,
+        blocks: &'a VecDeque<&'a HashMap<&'a str, (BuiltTokens, Option<BuiltTokens>)>>,
+    ) -> Self {
+        Self {
+            local_variables: LocalVariables::new(),
+            fields,
+            inferred_escaper_group: None,
+            default_escaper_group: None,
+            failed_to_set_default_escaper_group: false,
+            config,
+            block_to_output: None,
+            current_block: Vec::new(),
+            blocks,
+            has_content: false,
+            in_filter_block: false,
+        }
+    }
+
+    pub(crate) fn push_current_block(&mut self, new_block: Ident) {
+        // If the current block is the one that should be output,
+        // push that block name again
+        // instead of the new block,
+        // so nested blocks are aware
+        // they should be output.
+        if let Some(ref block_to_output) = self.block_to_output {
+            if let Some(current_block) = self.current_block.last() {
+                if block_to_output == current_block {
+                    self.current_block.push(current_block.clone());
+                    return;
+                }
+            }
+        }
+
+        self.current_block.push(new_block);
+    }
+
+    pub(crate) fn pop_current_block(&mut self) {
+        self.current_block.pop();
+    }
+
+    #[must_use]
+    pub(crate) fn should_output(&self) -> bool {
+        self.block_to_output.is_none() || self.block_to_output.as_ref() == self.current_block.last()
     }
 }
 
