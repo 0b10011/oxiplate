@@ -102,16 +102,32 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
         let mut block_stack = state.blocks.clone();
         let mut blocks = HashMap::new();
         for (name, block) in &self.blocks {
+            let previous_in_own_scope = state.in_own_scope;
+            state.in_own_scope = false;
             state.local_variables.push_stack();
             let prefix = block.0.to_tokens_with_mut_state(state);
             state.local_variables.pop_stack();
+            state.in_own_scope = previous_in_own_scope;
 
-            state.local_variables.push_stack();
-            let suffix = block
-                .1
-                .as_ref()
-                .map(|suffix| suffix.to_tokens_with_mut_state(state));
-            state.local_variables.pop_stack();
+            let suffix = if block.1.is_none() {
+                None
+            } else {
+                let previous_in_own_scope = state.in_own_scope;
+                state.in_own_scope = false;
+
+                state.local_variables.push_stack();
+
+                let suffix = block
+                    .1
+                    .as_ref()
+                    .map(|suffix| suffix.to_tokens_with_mut_state(state));
+
+                state.local_variables.pop_stack();
+
+                state.in_own_scope = previous_in_own_scope;
+
+                suffix
+            };
 
             blocks.insert(*name, (prefix, suffix));
         }

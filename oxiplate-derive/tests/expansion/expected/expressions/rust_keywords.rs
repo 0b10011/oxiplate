@@ -163,20 +163,10 @@ Referee: {{ ref }}
             oxiplate_formatter.write_str("<!DOCTYPE html>\n<title>")?;
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.r#ref)))?;
             oxiplate_formatter.write_str("</title>\n<article>")?;
-            {
-                {}
-                {
-                    oxiplate_formatter.write_str("Referee: ")?;
-                    oxiplate_formatter
-                        .write_str(&alloc::string::ToString::to_string(&(self.r#ref)))?;
-                }
-                {}
-                {
-                    oxiplate_formatter.write_str("\nshould be the same as:\nReferee: ")?;
-                    oxiplate_formatter
-                        .write_str(&alloc::string::ToString::to_string(&(self.r#ref)))?;
-                }
-            }
+            oxiplate_formatter.write_str("Referee: ")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.r#ref)))?;
+            oxiplate_formatter.write_str("\nshould be the same as:\nReferee: ")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.r#ref)))?;
             oxiplate_formatter.write_str("</article>\n")?;
             ::core::result::Result::Ok(())
         }
