@@ -15,7 +15,9 @@ jobs:
     steps:
       - name: Build name of latest possible toolchain
         id: toolchain
-        run: echo 'toolchain=nightly-'$(date +'%Y-%m-%d') >> "$GITHUB_OUTPUT"
+        # 5 hour delay to work around build/cache delays
+        # so the toolchain should _usually_ be available.
+        run: echo 'toolchain=nightly-'$(date --utc --date '-5 hours' +'%Y-%m-%d') >> "$GITHUB_OUTPUT"
 
   # Ensure generated toolchain is valid
   validate-from-toolchain-format:
