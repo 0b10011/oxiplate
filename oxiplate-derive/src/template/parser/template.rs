@@ -46,16 +46,14 @@ impl<'a> ToTokensWithMutState<'a> for Template<'a> {
             match item.to_token(state) {
                 ItemToken::Comment => (),
                 ItemToken::StaticText(token_stream, item_length) => {
-                    estimated_length += item_length;
-                    str_tokens.push(token_stream);
+                    if !token_stream.is_empty() {
+                        estimated_length += item_length;
+                        str_tokens.push(token_stream);
+                    }
                 }
                 ItemToken::DynamicText(token_stream, item_length) => {
                     estimated_length += item_length;
-                    // Write out static text
-                    if !str_tokens.is_empty() {
-                        Self::write_tokens(&mut str_tokens, &mut tokens);
-                    }
-
+                    Self::write_tokens(&mut str_tokens, &mut tokens);
                     tokens.append_all(quote! {
                         #token_stream;
                     });

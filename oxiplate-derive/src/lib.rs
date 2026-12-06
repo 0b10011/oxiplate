@@ -34,7 +34,7 @@ use self::config::OptimizedRenderer;
 pub(crate) use self::source::Source;
 use self::source::SourceOwned;
 pub(crate) use self::state::State;
-use self::state::{Fields, LocalVariables, build_config};
+use self::state::{Fields, build_config};
 use self::template::{EstimatedLength, TokenSlice, parse, tokens_and_eof};
 
 type BuiltTokens = (proc_macro2::TokenStream, EstimatedLength);
@@ -274,17 +274,7 @@ fn parse_template_and_data(
 
     let optimized_renderer = config.optimized_renderer.clone();
 
-    let mut state = State {
-        local_variables: LocalVariables::new(),
-        fields: Fields::from(fields),
-        inferred_escaper_group: None,
-        default_escaper_group: None,
-        failed_to_set_default_escaper_group: false,
-        config,
-        blocks,
-        has_content: false,
-        in_filter_block: false,
-    };
+    let mut state = State::new(Fields::from(fields), config, blocks);
 
     let parsed_tokens = parse_source_tokens(attr, &template_type, &mut state);
     let (template, estimated_length): BuiltTokens = process_parsed_tokens(
@@ -318,6 +308,9 @@ struct ParsedTokens {
     /// - External with spans: `include_str!(path)`
     /// - External without spans: `"template"`
     code: proc_macro2::TokenStream,
+
+    /// Block to display content from.
+    block: Option<Ident>,
 
     /// Path to external template, if any.
     path: Option<PathBuf>,
@@ -361,6 +354,7 @@ fn process_parsed_tokens<'a>(
         Ok(ParsedTokens {
             span,
             code: input,
+            block,
             path: origin,
             escaper_group_name: inferred_escaper_group_name,
         }) => {
@@ -369,6 +363,8 @@ fn process_parsed_tokens<'a>(
                 #[cfg(feature = "external-template-spans")]
                 span,
             )?;
+
+            state.block_to_output = block;
 
             if let Some(inferred_escaper_group_name) = &inferred_escaper_group_name {
                 state.inferred_escaper_group = Some((
@@ -460,15 +456,31 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#,
 /// An inline template.
 struct Template {
     escaper_group: Option<Ident>,
+    block: Option<Ident>,
+    #[expect(clippy::struct_field_names)]
     template: Expr,
 }
 
 impl Parse for Template {
     fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        let escaper_group = if input.peek(Ident) {
+        let escaper_group = if input.peek(Ident) && input.peek2(Colon) {
             let (escaper_group, _colon) = (input.parse::<Ident>()?, input.parse::<Colon>()?);
 
             Some(escaper_group)
+        } else {
+            None
+        };
+
+        let block = if input.peek(Ident) {
+            let (block, from) = (input.parse::<Ident>()?, input.parse::<Ident>()?);
+            if from.to_string().as_str() != "from" {
+                return syn::Result::Err(syn::Error::new(
+                    from.span(),
+                    "Expected `from` after block name",
+                ));
+            }
+
+            Some(block)
         } else {
             None
         };
@@ -477,6 +489,7 @@ impl Parse for Template {
 
         Ok(Self {
             escaper_group,
+            block,
             template,
         })
     }
@@ -511,11 +524,13 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
         }) => match syn::parse2::<Template>(tokens.clone()) {
             Ok(Template {
                 escaper_group,
+                block,
                 template,
             }) => parse_source_tokens_from_template(
                 attr,
                 template_type,
                 escaper_group,
+                block,
                 &template,
                 state,
             ),
@@ -532,7 +547,7 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
             path: _,
             eq_token: _,
             value: template,
-        }) => parse_source_tokens_from_template(attr, template_type, None, template, state),
+        }) => parse_source_tokens_from_template(attr, template_type, None, None, template, state),
     }
 }
 
@@ -540,6 +555,7 @@ fn parse_source_tokens_from_template(
     attr: &Attribute,
     template_type: &TemplateType,
     escaper_group: Option<Ident>,
+    block: Option<Ident>,
     template: &Expr,
     state: &mut State,
 ) -> Result<ParsedTokens, ParsedEscaperError> {
@@ -549,6 +565,7 @@ fn parse_source_tokens_from_template(
         TemplateType::Inline => Ok(ParsedTokens {
             span,
             code: quote::quote_spanned! {span=> #template },
+            block,
             path: None,
             escaper_group_name: parse_escaper_group_name(escaper_group, template_type, state)?,
         }),
@@ -590,6 +607,7 @@ fn parse_source_tokens_from_template(
             Ok(ParsedTokens {
                 span,
                 code,
+                block,
                 path: Some(full_path),
                 escaper_group_name,
             })
