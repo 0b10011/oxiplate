@@ -48,37 +48,14 @@ fn full() {
             extern crate alloc;
             use ::core::fmt::Write as _;
             oxiplate_formatter.write_str("<!DOCTYPE html>")?;
-            {
-                {}
-                {
-                    oxiplate_formatter.write_str("<article>")?;
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<h1>")?;
-                            oxiplate_formatter
-                                .write_str(&alloc::string::ToString::to_string(&(self.title)))?;
-                            oxiplate_formatter.write_str("</h1>")?;
-                        }
-                        {}
-                        {}
-                    }
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<p>")?;
-                            oxiplate_formatter
-                                .write_str(&alloc::string::ToString::to_string(&(self.content)))?;
-                            oxiplate_formatter.write_str("</p>")?;
-                        }
-                        {}
-                        {}
-                    }
-                    oxiplate_formatter.write_str("</article>")?;
-                }
-                {}
-                {}
-            }
+            oxiplate_formatter.write_str("<article>")?;
+            oxiplate_formatter.write_str("<h1>")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
+            oxiplate_formatter.write_str("</h1>")?;
+            oxiplate_formatter.write_str("<p>")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.content)))?;
+            oxiplate_formatter.write_str("</p>")?;
+            oxiplate_formatter.write_str("</article>")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -154,37 +131,14 @@ fn wrapper() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            {
-                {}
-                {
-                    oxiplate_formatter.write_str("<article>")?;
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<h1>")?;
-                            oxiplate_formatter
-                                .write_str(&alloc::string::ToString::to_string(&(self.title)))?;
-                            oxiplate_formatter.write_str("</h1>")?;
-                        }
-                        {}
-                        {}
-                    }
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<p>")?;
-                            oxiplate_formatter
-                                .write_str(&alloc::string::ToString::to_string(&(self.content)))?;
-                            oxiplate_formatter.write_str("</p>")?;
-                        }
-                        {}
-                        {}
-                    }
-                    oxiplate_formatter.write_str("</article>")?;
-                }
-                {}
-                {}
-            }
+            oxiplate_formatter.write_str("<article>")?;
+            oxiplate_formatter.write_str("<h1>")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
+            oxiplate_formatter.write_str("</h1>")?;
+            oxiplate_formatter.write_str("<p>")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.content)))?;
+            oxiplate_formatter.write_str("</p>")?;
+            oxiplate_formatter.write_str("</article>")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -260,32 +214,10 @@ fn title() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            {
-                {}
-                {
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<h1>")?;
-                            oxiplate_formatter
-                                .write_str(&alloc::string::ToString::to_string(&(self.title)))?;
-                            oxiplate_formatter.write_str("</h1>")?;
-                        }
-                        {}
-                        {}
-                    }
-                    {
-                        {}
-                        {
-                            let _ = self.content;
-                        }
-                        {}
-                        {}
-                    }
-                }
-                {}
-                {}
-            }
+            oxiplate_formatter.write_str("<h1>")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
+            oxiplate_formatter.write_str("</h1>")?;
+            let _ = self.content;
             ::core::result::Result::Ok(())
         }
     }
@@ -361,32 +293,10 @@ fn content() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            {
-                {}
-                {
-                    {
-                        {}
-                        {
-                            let _ = self.title;
-                        }
-                        {}
-                        {}
-                    }
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<p>")?;
-                            oxiplate_formatter
-                                .write_str(&alloc::string::ToString::to_string(&(self.content)))?;
-                            oxiplate_formatter.write_str("</p>")?;
-                        }
-                        {}
-                        {}
-                    }
-                }
-                {}
-                {}
-            }
+            let _ = self.title;
+            oxiplate_formatter.write_str("<p>")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.content)))?;
+            oxiplate_formatter.write_str("</p>")?;
             ::core::result::Result::Ok(())
         }
     }

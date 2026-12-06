@@ -1,4 +1,6 @@
-use super::item::{ItemToken, parse_tag};
+use syn::spanned::Spanned;
+
+use super::item::{ItemToken, NeedsNewScope, parse_tag};
 use super::prelude::*;
 use super::r#static::parse_static;
 use super::{Item, Static};
@@ -38,6 +40,7 @@ impl Template<'_> {
 
 impl<'a> ToTokensWithMutState<'a> for Template<'a> {
     fn to_tokens_with_mut_state<'b: 'a>(&'a self, state: &mut State<'b>) -> BuiltTokens {
+        let mut needs_scope = false;
         let mut tokens = TokenStream::new();
         let mut estimated_length = EstimatedLength::new(0);
 
@@ -58,7 +61,11 @@ impl<'a> ToTokensWithMutState<'a> for Template<'a> {
                         #token_stream;
                     });
                 }
-                ItemToken::Statement(token_stream, item_length) => {
+                ItemToken::Statement(token_stream, item_length, needs_new_scope) => {
+                    if matches!(needs_new_scope, NeedsNewScope::True) {
+                        needs_scope = true;
+                    }
+
                     estimated_length += item_length;
                     Self::write_tokens(&mut str_tokens, &mut tokens);
                     tokens.append_all(token_stream);
@@ -68,6 +75,13 @@ impl<'a> ToTokensWithMutState<'a> for Template<'a> {
 
         if !str_tokens.is_empty() {
             Self::write_tokens(&mut str_tokens, &mut tokens);
+        }
+
+        if needs_scope && !state.in_own_scope {
+            let span = tokens.span();
+            tokens = quote_spanned! {span=>
+                { #tokens }
+            };
         }
 
         (tokens, estimated_length)

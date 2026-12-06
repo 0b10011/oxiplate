@@ -10,7 +10,12 @@ pub(super) enum ItemToken {
     StaticText(TokenStream, EstimatedLength),
     DynamicText(TokenStream, EstimatedLength),
     Comment,
-    Statement(TokenStream, EstimatedLength),
+    Statement(TokenStream, EstimatedLength, NeedsNewScope),
+}
+
+pub(super) enum NeedsNewScope {
+    True,
+    False,
 }
 
 /// One piece of a template.
@@ -68,7 +73,7 @@ impl<'a> Item<'a> {
                 let (statement_tokens, estimated_length) = statement.to_tokens(state);
                 state.has_content = true;
 
-                if let StatementKind::Let(statement) = &statement.kind {
+                let needs_new_scope = if let StatementKind::Let(statement) = &statement.kind {
                     state.local_variables.add(
                         statement
                             .variables()
@@ -76,9 +81,16 @@ impl<'a> Item<'a> {
                             .map(ToString::to_string)
                             .collect(),
                     );
-                }
+                    NeedsNewScope::True
+                } else {
+                    NeedsNewScope::False
+                };
 
-                ItemToken::Statement(quote! { #statement_tokens }, estimated_length)
+                ItemToken::Statement(
+                    quote! { #statement_tokens },
+                    estimated_length,
+                    needs_new_scope,
+                )
             }
             Item::Static(text, _static_type) => {
                 let (text, estimated_length) = text.to_tokens_with_state(state);
@@ -102,6 +114,7 @@ impl<'a> Item<'a> {
                 ItemToken::Statement(
                     quote_spanned! {span=> compile_error!(#message); },
                     EstimatedLength::new(0),
+                    NeedsNewScope::False,
                 )
             }
         }

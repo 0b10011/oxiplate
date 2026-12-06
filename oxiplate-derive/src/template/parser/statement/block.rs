@@ -157,16 +157,14 @@ impl<'a> Block<'a> {
                 }
 
                 estimated_length += *prefix_length + suffix_length;
-                tokens.append_all(quote! {{
-                    { #child_prefix }
-                    { #prefix }
-                    { #suffix }
-                    { #child_suffix }
-                }});
-            } else {
                 tokens.append_all(quote! {
-                    { #child_prefix }
+                    #child_prefix
+                    #prefix
+                    #suffix
+                    #child_suffix
                 });
+            } else {
+                tokens.append_all(child_prefix);
             }
         } else {
             if !block_stack.is_empty() && child_suffix.is_some() {
@@ -177,10 +175,8 @@ impl<'a> Block<'a> {
                 );
             }
 
-            tokens.append_all(quote! {
-                { #child_prefix }
-                { #child_suffix }
-            });
+            tokens.append_all(child_prefix);
+            tokens.append_all(child_suffix);
         }
         (tokens, estimated_length)
     }
@@ -194,6 +190,13 @@ impl<'a> ToTokensWithMutState<'a> for Block<'a> {
             self.name.source().span_token(),
         ));
 
+        let previous_in_own_scope = if state.blocks.is_empty() {
+            None
+        } else {
+            let previous_in_own_scope = state.in_own_scope;
+            state.in_own_scope = false;
+            Some(previous_in_own_scope)
+        };
         let mut block_stack = state.blocks.clone();
         let block = HashMap::from([(
             self.name.as_str(),
@@ -217,6 +220,9 @@ impl<'a> ToTokensWithMutState<'a> for Block<'a> {
         );
 
         state.pop_current_block();
+        if let Some(previous_in_own_scope) = previous_in_own_scope {
+            state.in_own_scope = previous_in_own_scope;
+        }
         state.local_variables.pop_stack();
 
         tokens
