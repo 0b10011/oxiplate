@@ -322,7 +322,7 @@ struct ParsedTokens {
     code: proc_macro2::TokenStream,
 
     /// Block to display content from.
-    block: Option<String>,
+    block: Option<Ident>,
 
     /// Path to external template, if any.
     path: Option<PathBuf>,
@@ -469,6 +469,7 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#,
 struct Template {
     escaper_group: Option<Ident>,
     block: Option<Ident>,
+    #[expect(clippy::struct_field_names)]
     template: Expr,
 }
 
@@ -484,7 +485,7 @@ impl Parse for Template {
 
         let block = if input.peek(Ident) {
             let (block, from) = (input.parse::<Ident>()?, input.parse::<Ident>()?);
-            if from.span().source_text().as_ref().map(String::as_str) != Some("from") {
+            if from.to_string().as_str() != "from" {
                 return syn::Result::Err(syn::Error::new(
                     from.span(),
                     "Expected `from` after block name",
@@ -541,7 +542,7 @@ Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
                 attr,
                 template_type,
                 escaper_group,
-                block.as_ref().map(ToString::to_string),
+                block,
                 &template,
                 state,
             ),
@@ -566,7 +567,7 @@ fn parse_source_tokens_from_template(
     attr: &Attribute,
     template_type: &TemplateType,
     escaper_group: Option<Ident>,
-    block: Option<String>,
+    block: Option<Ident>,
     template: &Expr,
     state: &mut State,
 ) -> Result<ParsedTokens, ParsedEscaperError> {

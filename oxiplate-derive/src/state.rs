@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 #[cfg(not(feature = "config"))]
 use std::fs;
 
+use proc_macro2::Ident;
 use syn::DeriveInput;
 #[cfg(not(all(feature = "_unreachable", feature = "config")))]
 use syn::spanned::Spanned;
@@ -213,10 +214,10 @@ pub(crate) struct State<'a> {
 
     /// Block to output contents for.
     /// If `None`, all content will be output.
-    pub(crate) block_to_output: Option<String>,
+    pub(crate) block_to_output: Option<Ident>,
 
     /// Current block, if any.
-    pub(crate) current_block: Option<String>,
+    pub(crate) current_block: Option<Ident>,
 
     pub(crate) blocks: &'a VecDeque<&'a HashMap<&'a str, (BuiltTokens, Option<BuiltTokens>)>>,
     pub(crate) has_content: bool,

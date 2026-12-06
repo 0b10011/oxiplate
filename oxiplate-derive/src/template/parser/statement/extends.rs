@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::mem;
 
 use proc_macro2::{Ident, Literal};
 
@@ -90,10 +91,16 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
         // and `foo` in a template
         // can be turned into `self.foo`
         // in the generated Rust code.
+        let block_from = if let Some(block) = &state.block_to_output {
+            let span = block.span();
+            quote_spanned! {span=> #block from }
+        } else {
+            quote! {}
+        };
         let fields = state.fields.iter().map(|field| Ident::new_raw(field, span));
         let template_to_extend = quote_spanned! {span=>
             #[derive(#oxiplate)]
-            #[oxiplate_extends = #path]
+            #[oxiplate_extends(#block_from #path)]
             struct Template {
                 #(#fields: (),)*
             }
@@ -101,7 +108,10 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
 
         let mut block_stack = state.blocks.clone();
         let mut blocks = HashMap::new();
+        let previous_block = mem::take(&mut state.current_block);
         for (name, block) in &self.blocks {
+            state.current_block = Some(Ident::new(name, self.path.source().span_token()));
+
             state.local_variables.push_stack();
             let prefix = block.0.to_tokens_with_mut_state(state);
             state.local_variables.pop_stack();
@@ -115,6 +125,7 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
 
             blocks.insert(*name, (prefix, suffix));
         }
+        state.current_block = previous_block;
         block_stack.push_back(&blocks);
 
         let (template, estimated_length) =
