@@ -1,7 +1,7 @@
 use oxiplate_derive::Oxiplate;
 
 #[derive(Oxiplate)]
-#[oxiplate_inline(html: format!("oops"))]
+#[oxiplate_inline(html: content from format!("oops"))]
 struct Inline;
 
 #[derive(Oxiplate)]
