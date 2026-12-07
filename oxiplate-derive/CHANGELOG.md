@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.6](https://github.com/0b10011/oxiplate/compare/oxiplate-derive-v0.20.5...oxiplate-derive-v0.20.6) - 2026-12-07
+
+### Added
+
+- added support for outputting/including a single block from a template ([#440](https://github.com/0b10011/oxiplate/pull/440))
+
+### Other
+
+- updated toolchain to nightly-2026-12-06
+- updated toolchain to nightly-2026-12-02
+
 ## [0.20.5](https://github.com/0b10011/oxiplate/compare/oxiplate-derive-v0.20.4...oxiplate-derive-v0.20.5) - 2026-12-05
 
 ### Added
