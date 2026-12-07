@@ -41,7 +41,13 @@ impl<'a> ToTokensWithMutState<'a> for Include<'a> {
         // and `foo` in a template
         // can be turned into `self.foo`
         // in the generated Rust code.
-        let block_from = if let Some((block, from)) = &self.block_from {
+        let block_from = if !state.should_output() && state.block_to_output().is_some() {
+            let block = state
+                .block_to_output()
+                .expect("Block was just checked for existence");
+            let span = block.span();
+            quote_spanned! {span=> oxiplate_hide_content from }
+        } else if let Some((block, from)) = &self.block_from {
             quote! { #block #from }
         } else {
             quote! {}

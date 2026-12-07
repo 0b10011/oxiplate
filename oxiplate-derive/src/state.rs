@@ -302,7 +302,12 @@ impl<'a> State<'a> {
 
     /// Define which block should be output.
     pub(crate) fn set_block_to_output(&mut self, block_to_output: Ident) {
-        self.block_to_output_status = BlockToOutputStatus::Missing(block_to_output.span());
+        self.block_to_output_status = if block_to_output == "oxiplate_hide_content" {
+            BlockToOutputStatus::Found
+        } else {
+            BlockToOutputStatus::Missing(block_to_output.span())
+        };
+
         self.block_to_output = Some(block_to_output);
     }
 

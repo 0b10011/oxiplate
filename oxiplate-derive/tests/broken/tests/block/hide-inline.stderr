@@ -1,0 +1,5 @@
+error: `oxiplate_hide_content` is reserved for internal Oxiplate use only
+ --> tests/broken/tests/block/hide-inline.rs:5:23
+  |
+5 |     #[oxiplate_inline(oxiplate_hide_content from r#"<!DOCTYPE html>
+  |                       ^^^^^^^^^^^^^^^^^^^^^

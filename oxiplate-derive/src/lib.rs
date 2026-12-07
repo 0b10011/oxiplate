@@ -590,6 +590,19 @@ fn parse_source_tokens_from_template(
 ) -> Result<ParsedTokens, ParsedEscaperError> {
     let span = template.span();
 
+    if !matches!(template_type, TemplateType::Include) {
+        if let Some(ref block) = block {
+            if block == "oxiplate_hide_content" {
+                let span = block.span();
+                return Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
+                    compile_error!(
+                        "`oxiplate_hide_content` is reserved for internal Oxiplate use only"
+                    );
+                }));
+            }
+        }
+    }
+
     match template_type {
         TemplateType::Inline => Ok(ParsedTokens {
             span,
