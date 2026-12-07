@@ -25,7 +25,7 @@ pub static block_none: test::TestDescAndFn = test::TestDescAndFn {
     ),
 };
 fn block_none() {
-    #[oxiplate("block.html.oxip")]
+    #[oxiplate("block/block.html.oxip")]
     struct Data {
         title: &'static str,
         message: &'static str,
@@ -113,7 +113,7 @@ pub static block_title: test::TestDescAndFn = test::TestDescAndFn {
     ),
 };
 fn block_title() {
-    #[oxiplate(title from "block.html.oxip")]
+    #[oxiplate(title from "block/block.html.oxip")]
     struct Data {
         title: &'static str,
         message: &'static str,
@@ -195,7 +195,7 @@ pub static block_content: test::TestDescAndFn = test::TestDescAndFn {
     ),
 };
 fn block_content() {
-    #[oxiplate(content from "block.html.oxip")]
+    #[oxiplate(content from "block/block.html.oxip")]
     struct Data {
         title: &'static str,
         message: &'static str,

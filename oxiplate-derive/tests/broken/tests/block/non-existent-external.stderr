@@ -1,5 +1,5 @@
 error: Block to output is not found in this template or any templates it extends.
  --> tests/broken/tests/block/non-existent-external.rs:5:16
   |
-5 |     #[oxiplate(missing from "block.html.oxip")]
+5 |     #[oxiplate(missing from "block/block.html.oxip")]
   |                ^^^^^^^

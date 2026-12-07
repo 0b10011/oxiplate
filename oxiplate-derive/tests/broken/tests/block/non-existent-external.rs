@@ -2,7 +2,7 @@ use oxiplate_derive::Oxiplate;
 
 fn main() {
     #[derive(Oxiplate)]
-    #[oxiplate(missing from "block.html.oxip")]
+    #[oxiplate(missing from "block/block.html.oxip")]
     struct Data {
         title: &'static str,
         message: &'static str,

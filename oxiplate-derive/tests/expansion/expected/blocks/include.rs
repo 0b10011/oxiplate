@@ -25,7 +25,7 @@ pub static block_none: test::TestDescAndFn = test::TestDescAndFn {
     ),
 };
 fn block_none() {
-    #[oxiplate_inline(r#"{% include "block.html.oxip" %}"#)]
+    #[oxiplate_inline(r#"{% include "block/block.html.oxip" %}"#)]
     struct Data {
         title: &'static str,
         message: &'static str,
@@ -113,7 +113,7 @@ pub static block_title: test::TestDescAndFn = test::TestDescAndFn {
     ),
 };
 fn block_title() {
-    #[oxiplate_inline(r#"{% include title from "block.html.oxip" %}"#)]
+    #[oxiplate_inline(r#"{% include title from "block/block.html.oxip" %}"#)]
     struct Data {
         title: &'static str,
         message: &'static str,
@@ -195,7 +195,7 @@ pub static block_content: test::TestDescAndFn = test::TestDescAndFn {
     ),
 };
 fn block_content() {
-    #[oxiplate_inline(r#"{% include content from "block.html.oxip" %}"#)]
+    #[oxiplate_inline(r#"{% include content from "block/block.html.oxip" %}"#)]
     struct Data {
         title: &'static str,
         message: &'static str,

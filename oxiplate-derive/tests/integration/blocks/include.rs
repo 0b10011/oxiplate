@@ -5,7 +5,7 @@ use oxiplate_derive::Oxiplate;
 #[test]
 fn block_none() {
     #[derive(Oxiplate)]
-    #[oxiplate_inline(r#"{% include "block.html.oxip" %}"#)]
+    #[oxiplate_inline(r#"{% include "block/block.html.oxip" %}"#)]
     struct Data {
         title: &'static str,
         message: &'static str,
@@ -26,7 +26,7 @@ fn block_none() {
 #[test]
 fn block_title() {
     #[derive(Oxiplate)]
-    #[oxiplate_inline(r#"{% include title from "block.html.oxip" %}"#)]
+    #[oxiplate_inline(r#"{% include title from "block/block.html.oxip" %}"#)]
     struct Data {
         title: &'static str,
         message: &'static str,
@@ -47,7 +47,7 @@ fn block_title() {
 #[test]
 fn block_content() {
     #[derive(Oxiplate)]
-    #[oxiplate_inline(r#"{% include content from "block.html.oxip" %}"#)]
+    #[oxiplate_inline(r#"{% include content from "block/block.html.oxip" %}"#)]
     struct Data {
         title: &'static str,
         message: &'static str,
