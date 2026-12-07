@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 
 use proc_macro::TokenStream;
 use proc_macro2::Span;
-use quote::{quote, quote_spanned};
+use quote::{TokenStreamExt, quote, quote_spanned};
 use syn::parse::Parse;
 use syn::spanned::Spanned;
 use syn::token::Colon;
@@ -34,7 +34,7 @@ use self::config::OptimizedRenderer;
 pub(crate) use self::source::Source;
 use self::source::SourceOwned;
 pub(crate) use self::state::State;
-use self::state::{Fields, build_config};
+use self::state::{BlockToOutputStatus, Fields, build_config};
 use self::template::{EstimatedLength, TokenSlice, parse, tokens_and_eof};
 
 type BuiltTokens = (proc_macro2::TokenStream, EstimatedLength);
@@ -122,10 +122,16 @@ pub fn oxiplate(input: TokenStream) -> TokenStream {
 pub(crate) fn oxiplate_internal(
     input: TokenStream,
     blocks: &VecDeque<&HashMap<&str, (BuiltTokens, Option<BuiltTokens>)>>,
-) -> (TokenStream, EstimatedLength) {
+) -> (TokenStream, EstimatedLength, BlockToOutputStatus) {
     let input = match syn::parse(input) {
         Ok(input) => input,
-        Err(err) => return (err.to_compile_error().into(), EstimatedLength::new(0)),
+        Err(err) => {
+            return (
+                err.to_compile_error().into(),
+                EstimatedLength::new(0),
+                BlockToOutputStatus::Found,
+            );
+        }
     };
     parse_input(&input, blocks)
 }
@@ -136,16 +142,17 @@ pub(crate) fn oxiplate_internal(
 fn parse_input(
     input: &DeriveInput,
     blocks: &VecDeque<&HashMap<&str, (BuiltTokens, Option<BuiltTokens>)>>,
-) -> (TokenStream, EstimatedLength) {
+) -> (TokenStream, EstimatedLength, BlockToOutputStatus) {
     let DeriveInput {
         ident, generics, ..
     } = &input;
 
-    let (template, estimated_length, template_type, optimized_renderer): (
+    let (mut template, estimated_length, template_type, optimized_renderer, block_to_output_status): (
         proc_macro2::TokenStream,
         EstimatedLength,
         TemplateType,
         OptimizedRenderer,
+        BlockToOutputStatus,
     ) = match parse_template_and_data(input, blocks) {
         Ok(data) => data,
         Err((err, template_type, optimized_renderer)) => (
@@ -153,12 +160,26 @@ fn parse_input(
             EstimatedLength::new(0),
             template_type.unwrap_or(TemplateType::Inline),
             optimized_renderer,
+            BlockToOutputStatus::Found,
         ),
     };
 
+    // Append compile error if block to output is missing
+    // and that error should't be tracked/reported
+    // in the parent template instead.
+    match (&template_type, &block_to_output_status) {
+        (TemplateType::Extends, _) | (_, BlockToOutputStatus::Found) => (),
+        (_, BlockToOutputStatus::Missing(span)) => {
+            let span = *span;
+            template.append_all(quote_spanned! {span=>
+                compile_error!("Block to output is not found in this template or any templates it extends.");
+            });
+        }
+    }
+
     // Internally, the template is used directly instead of via `Display`/`Render`.
     if let TemplateType::Extends | TemplateType::Include = template_type {
-        return (template.into(), estimated_length);
+        return (template.into(), estimated_length, block_to_output_status);
     }
 
     let where_clause = &generics.where_clause;
@@ -221,7 +242,11 @@ fn parse_input(
         }
     };
 
-    (TokenStream::from(expanded), estimated_length)
+    (
+        TokenStream::from(expanded),
+        estimated_length,
+        block_to_output_status,
+    )
 }
 
 type ParsedTemplate = (
@@ -229,6 +254,7 @@ type ParsedTemplate = (
     EstimatedLength,
     TemplateType,
     OptimizedRenderer,
+    BlockToOutputStatus,
 );
 
 fn parse_template_and_data(
@@ -290,6 +316,7 @@ fn parse_template_and_data(
         estimated_length,
         template_type,
         optimized_renderer,
+        state.block_to_output_status(),
     ))
 }
 
@@ -316,9 +343,9 @@ struct ParsedTokens {
     path: Option<PathBuf>,
 }
 
-fn process_parsed_tokens<'a>(
+fn process_parsed_tokens<'a: 'b, 'b>(
     parsed_tokens: Result<ParsedTokens, ParsedEscaperError>,
-    state: &'a mut State<'a>,
+    state: &'b mut State<'a>,
     #[cfg(feature = "_oxiplate")] template_type: &TemplateType,
 ) -> Result<BuiltTokens, syn::Error> {
     match parsed_tokens {
@@ -364,7 +391,9 @@ fn process_parsed_tokens<'a>(
                 span,
             )?;
 
-            state.block_to_output = block;
+            if let Some(block) = block {
+                state.set_block_to_output(block);
+            }
 
             if let Some(inferred_escaper_group_name) = &inferred_escaper_group_name {
                 state.inferred_escaper_group = Some((

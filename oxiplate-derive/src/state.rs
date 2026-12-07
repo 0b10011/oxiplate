@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 #[cfg(not(feature = "config"))]
 use std::fs;
 
-use proc_macro2::Ident;
+use proc_macro2::{Ident, Span};
 use syn::DeriveInput;
 #[cfg(not(all(feature = "_unreachable", feature = "config")))]
 use syn::spanned::Spanned;
@@ -214,7 +214,11 @@ pub(crate) struct State<'a> {
 
     /// Block to output contents for.
     /// If `None`, all content will be output.
-    pub(crate) block_to_output: Option<Ident>,
+    block_to_output: Option<Ident>,
+
+    /// Whether the block to output exists at all in the template.
+    /// Will produce a compile error if it does not.
+    block_to_output_status: BlockToOutputStatus,
 
     /// Current block stack.
     /// Deepest block at end.
@@ -244,6 +248,7 @@ impl<'a> State<'a> {
             failed_to_set_default_escaper_group: false,
             blocks: &BLOCKS,
             block_to_output: None,
+            block_to_output_status: BlockToOutputStatus::Found,
             current_block: Vec::new(),
             has_content: false,
             in_filter_block: false,
@@ -265,6 +270,7 @@ impl<'a> State<'a> {
             failed_to_set_default_escaper_group: false,
             config,
             block_to_output: None,
+            block_to_output_status: BlockToOutputStatus::Found,
             current_block: Vec::new(),
             blocks,
             has_content: false,
@@ -285,9 +291,40 @@ impl<'a> State<'a> {
                     return;
                 }
             }
+
+            if *block_to_output == new_block {
+                self.block_to_output_status = BlockToOutputStatus::Found;
+            }
         }
 
         self.current_block.push(new_block);
+    }
+
+    /// Define which block should be output.
+    pub(crate) fn set_block_to_output(&mut self, block_to_output: Ident) {
+        self.block_to_output_status = BlockToOutputStatus::Missing(block_to_output.span());
+        self.block_to_output = Some(block_to_output);
+    }
+
+    /// Get which block should be output.
+    pub(crate) fn block_to_output(&mut self) -> Option<&Ident> {
+        self.block_to_output.as_ref()
+    }
+
+    /// Merge block to output status from an extended/included template.
+    pub(crate) fn merge_block_to_output_status(&mut self, new_status: BlockToOutputStatus) {
+        if matches!(
+            (&self.block_to_output_status, &new_status),
+            (BlockToOutputStatus::Missing(_), BlockToOutputStatus::Found)
+        ) {
+            self.block_to_output_status = new_status;
+        }
+    }
+
+    /// Whether the block to output actually exists in the template.
+    #[must_use]
+    pub(crate) fn block_to_output_status(&self) -> BlockToOutputStatus {
+        self.block_to_output_status.clone()
     }
 
     pub(crate) fn pop_current_block(&mut self) {
@@ -298,6 +335,18 @@ impl<'a> State<'a> {
     pub(crate) fn should_output(&self) -> bool {
         self.block_to_output.is_none() || self.block_to_output.as_ref() == self.current_block.last()
     }
+}
+
+/// Flag to keep track of
+/// whether the block to output
+/// is present in the template.
+#[derive(Clone)]
+pub(crate) enum BlockToOutputStatus {
+    /// Block not (yet) found.
+    Missing(Span),
+
+    /// Block has been found.
+    Found,
 }
 
 #[cfg(test)]

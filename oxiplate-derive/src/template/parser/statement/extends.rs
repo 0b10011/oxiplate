@@ -90,7 +90,7 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
         // and `foo` in a template
         // can be turned into `self.foo`
         // in the generated Rust code.
-        let block_from = if let Some(block) = &state.block_to_output {
+        let block_from = if let Some(block) = state.block_to_output() {
             let span = block.span();
             quote_spanned! {span=> #block from }
         } else {
@@ -126,8 +126,11 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
         }
         block_stack.push_back(&blocks);
 
-        let (template, estimated_length) =
+        let (template, estimated_length, block_to_output_status) =
             crate::oxiplate_internal(template_to_extend.into(), &block_stack);
+
+        state.merge_block_to_output_status(block_to_output_status);
+
         let template: TokenStream = template.into();
 
         tokens.append_all(quote! {

@@ -1,0 +1,18 @@
+use oxiplate_derive::Oxiplate;
+
+fn main() {
+    #[derive(Oxiplate)]
+    #[oxiplate(missing from "block.html.oxip")]
+    struct Data {
+        title: &'static str,
+        message: &'static str,
+    }
+
+    print!(
+        "{}",
+        Data {
+            title: "Title",
+            message: "Content",
+        }
+    );
+}

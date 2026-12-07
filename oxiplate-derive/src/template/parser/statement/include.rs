@@ -56,8 +56,9 @@ impl<'a> ToTokensWithMutState<'a> for Include<'a> {
                 #(#fields: (),)*
             }
         };
-        let (template, estimated_length) =
+        let (template, estimated_length, _block_to_output_status) =
             oxiplate_internal(template.into(), &VecDeque::from([&HashMap::new()]));
+
         let template: proc_macro2::TokenStream = template.into();
 
         tokens.append_all(quote! { #template });
