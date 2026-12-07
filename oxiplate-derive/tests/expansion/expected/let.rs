@@ -574,50 +574,40 @@ impl ::core::fmt::Display for Extends {
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
         oxiplate_formatter.write_str("</header>\n<main>")?;
         {
-            {
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
-                let value = 69;
-                oxiplate_formatter.write_str(" ")?;
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
-                oxiplate_formatter.write_str(" | ")?;
-            }
-            {
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
-                let value = 19;
-                oxiplate_formatter.write_str(" ")?;
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
-            }
-            {}
-            {
-                oxiplate_formatter.write_str(" | ")?;
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
-            }
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
+            let value = 69;
+            oxiplate_formatter.write_str(" ")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
+            oxiplate_formatter.write_str(" | ")?;
         }
+        {
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
+            let value = 19;
+            oxiplate_formatter.write_str(" ")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
+        }
+        oxiplate_formatter.write_str(" | ")?;
+        oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
         oxiplate_formatter.write_str(" ")?;
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
         oxiplate_formatter.write_str("</main>\n")?;
         let value = 42;
         oxiplate_formatter.write_str("<footer>")?;
         {
-            {
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
-                let value = 420;
-                oxiplate_formatter.write_str(" ")?;
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
-                oxiplate_formatter.write_str(" | ")?;
-            }
-            {
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
-                let value = 89;
-                oxiplate_formatter.write_str(" ")?;
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
-            }
-            {}
-            {
-                oxiplate_formatter.write_str(" | ")?;
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
-            }
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
+            let value = 420;
+            oxiplate_formatter.write_str(" ")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
+            oxiplate_formatter.write_str(" | ")?;
         }
+        {
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
+            let value = 89;
+            oxiplate_formatter.write_str(" ")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
+        }
+        oxiplate_formatter.write_str(" | ")?;
+        oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
         oxiplate_formatter.write_str(" ")?;
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
         oxiplate_formatter.write_str("</footer>\n")?;
@@ -685,15 +675,10 @@ impl ::core::fmt::Display for ExtendsDefault {
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
         oxiplate_formatter.write_str("</header>\n<main>")?;
         {
-            {}
-            {
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
-                let value = 19;
-                oxiplate_formatter.write_str(" ")?;
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
-            }
-            {}
-            {}
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
+            let value = 19;
+            oxiplate_formatter.write_str(" ")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
         }
         oxiplate_formatter.write_str(" ")?;
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.value)))?;
@@ -701,15 +686,10 @@ impl ::core::fmt::Display for ExtendsDefault {
         let value = 42;
         oxiplate_formatter.write_str("<footer>")?;
         {
-            {}
-            {
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
-                let value = 89;
-                oxiplate_formatter.write_str(" ")?;
-                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
-            }
-            {}
-            {}
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
+            let value = 89;
+            oxiplate_formatter.write_str(" ")?;
+            oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
         }
         oxiplate_formatter.write_str(" ")?;
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;

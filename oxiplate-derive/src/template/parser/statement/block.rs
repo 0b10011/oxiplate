@@ -5,6 +5,7 @@ use proc_macro2::Ident;
 use syn::spanned::Spanned;
 
 use super::{Statement, StatementKind};
+use crate::state::Scope;
 use crate::template::parser::Item;
 use crate::template::parser::expression::{Identifier, KeywordParser};
 use crate::template::parser::prelude::*;
@@ -157,16 +158,14 @@ impl<'a> Block<'a> {
                 }
 
                 estimated_length += *prefix_length + suffix_length;
-                tokens.append_all(quote! {{
-                    { #child_prefix }
-                    { #prefix }
-                    { #suffix }
-                    { #child_suffix }
-                }});
-            } else {
                 tokens.append_all(quote! {
-                    { #child_prefix }
+                    #child_prefix
+                    #prefix
+                    #suffix
+                    #child_suffix
                 });
+            } else {
+                tokens.append_all(child_prefix);
             }
         } else {
             if !block_stack.is_empty() && child_suffix.is_some() {
@@ -177,10 +176,8 @@ impl<'a> Block<'a> {
                 );
             }
 
-            tokens.append_all(quote! {
-                { #child_prefix }
-                { #child_suffix }
-            });
+            tokens.append_all(child_prefix);
+            tokens.append_all(child_suffix);
         }
         (tokens, estimated_length)
     }
@@ -194,6 +191,7 @@ impl<'a> ToTokensWithMutState<'a> for Block<'a> {
             self.name.source().span_token(),
         ));
 
+        state.push_scope(Scope::Shared);
         let mut block_stack = state.blocks.clone();
         let block = HashMap::from([(
             self.name.as_str(),
@@ -217,6 +215,7 @@ impl<'a> ToTokensWithMutState<'a> for Block<'a> {
         );
 
         state.pop_current_block();
+        state.pop_scope();
         state.local_variables.pop_stack();
 
         tokens

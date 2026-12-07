@@ -32,39 +32,13 @@ fn none() {
             extern crate alloc;
             use ::core::fmt::Write as _;
             oxiplate_formatter.write_str("<!DOCTYPE html>\n<header>")?;
-            {
-                oxiplate_formatter.write_str("Title: ")?;
-                {
-                    {}
-                    {
-                        oxiplate_formatter.write_str("Subtitle")?;
-                    }
-                    {}
-                    {}
-                }
-            }
+            oxiplate_formatter.write_str("Title: ")?;
+            oxiplate_formatter.write_str("Subtitle")?;
             oxiplate_formatter.write_str("</header>\n<article>")?;
-            {
-                oxiplate_formatter.write_str("Content ")?;
-                {
-                    {}
-                    {
-                        oxiplate_formatter.write_str("Inner")?;
-                    }
-                    {}
-                    {}
-                }
-            }
-            {}
+            oxiplate_formatter.write_str("Content ")?;
+            oxiplate_formatter.write_str("Inner")?;
             oxiplate_formatter.write_str("</article>\n<footer>")?;
-            {
-                {}
-                {
-                    oxiplate_formatter.write_str("Footer")?;
-                }
-                {}
-                {}
-            }
+            oxiplate_formatter.write_str("Footer")?;
             oxiplate_formatter.write_str("</footer>\n")?;
             ::core::result::Result::Ok(())
         }
@@ -119,32 +93,8 @@ fn title() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            {
-                oxiplate_formatter.write_str("Title: ")?;
-                {
-                    {}
-                    {
-                        oxiplate_formatter.write_str("Subtitle")?;
-                    }
-                    {}
-                    {}
-                }
-            }
-            {
-                {
-                    {}
-                    {}
-                    {}
-                    {}
-                }
-            }
-            {}
-            {
-                {}
-                {}
-                {}
-                {}
-            }
+            oxiplate_formatter.write_str("Title: ")?;
+            oxiplate_formatter.write_str("Subtitle")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -197,31 +147,7 @@ fn subtitle() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            {
-                {
-                    {}
-                    {
-                        oxiplate_formatter.write_str("Subtitle")?;
-                    }
-                    {}
-                    {}
-                }
-            }
-            {
-                {
-                    {}
-                    {}
-                    {}
-                    {}
-                }
-            }
-            {}
-            {
-                {}
-                {}
-                {}
-                {}
-            }
+            oxiplate_formatter.write_str("Subtitle")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -274,32 +200,8 @@ fn content() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            {
-                {
-                    {}
-                    {}
-                    {}
-                    {}
-                }
-            }
-            {
-                oxiplate_formatter.write_str("Content ")?;
-                {
-                    {}
-                    {
-                        oxiplate_formatter.write_str("Inner")?;
-                    }
-                    {}
-                    {}
-                }
-            }
-            {}
-            {
-                {}
-                {}
-                {}
-                {}
-            }
+            oxiplate_formatter.write_str("Content ")?;
+            oxiplate_formatter.write_str("Inner")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -352,31 +254,7 @@ fn inner() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            {
-                {
-                    {}
-                    {}
-                    {}
-                    {}
-                }
-            }
-            {
-                {
-                    {}
-                    {
-                        oxiplate_formatter.write_str("Inner")?;
-                    }
-                    {}
-                    {}
-                }
-            }
-            {}
-            {
-                {}
-                {}
-                {}
-                {}
-            }
+            oxiplate_formatter.write_str("Inner")?;
             ::core::result::Result::Ok(())
         }
     }
@@ -429,31 +307,7 @@ fn footer() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
-            {
-                {
-                    {}
-                    {}
-                    {}
-                    {}
-                }
-            }
-            {
-                {
-                    {}
-                    {}
-                    {}
-                    {}
-                }
-            }
-            {}
-            {
-                {}
-                {
-                    oxiplate_formatter.write_str("Footer")?;
-                }
-                {}
-                {}
-            }
+            oxiplate_formatter.write_str("Footer")?;
             ::core::result::Result::Ok(())
         }
     }

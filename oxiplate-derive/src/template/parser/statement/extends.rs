@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use proc_macro2::{Ident, Literal};
 
 use super::{Statement, StatementKind, StaticType};
+use crate::state::Scope;
 use crate::template::parser::Item;
 use crate::template::parser::expression::{KeywordParser, String};
 use crate::template::parser::prelude::*;
@@ -110,16 +111,30 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
         for (name, block) in &self.blocks {
             state.push_current_block(Ident::new(name, self.path.source().span_token()));
 
+            state.push_scope(Scope::Shared);
             state.local_variables.push_stack();
             let prefix = block.0.to_tokens_with_mut_state(state);
             state.local_variables.pop_stack();
+            state.pop_scope();
 
-            state.local_variables.push_stack();
-            let suffix = block
-                .1
-                .as_ref()
-                .map(|suffix| suffix.to_tokens_with_mut_state(state));
-            state.local_variables.pop_stack();
+            let suffix = if block.1.is_none() {
+                None
+            } else {
+                state.push_scope(Scope::Shared);
+
+                state.local_variables.push_stack();
+
+                let suffix = block
+                    .1
+                    .as_ref()
+                    .map(|suffix| suffix.to_tokens_with_mut_state(state));
+
+                state.local_variables.pop_stack();
+
+                state.pop_scope();
+
+                suffix
+            };
 
             state.pop_current_block();
             blocks.insert(*name, (prefix, suffix));

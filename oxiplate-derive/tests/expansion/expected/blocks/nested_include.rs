@@ -32,37 +32,21 @@ fn none() {
             extern crate alloc;
             use ::core::fmt::Write as _;
             oxiplate_formatter.write_str("<!DOCTYPE html>")?;
+            oxiplate_formatter.write_str("<h1>Title</h1>")?;
+            oxiplate_formatter.write_str("<h2>Title2</h2>")?;
+            oxiplate_formatter.write_str("<p>Content2</p>")?;
+            oxiplate_formatter.write_str("<p>Content</p>")?;
             {
-                {}
                 {
-                    oxiplate_formatter.write_str("<h1>Title</h1>")?;
+                    let title = "Title3";
+                    oxiplate_formatter.write_str("<h2>")?;
+                    oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(title)))?;
+                    oxiplate_formatter.write_str("</h2>")?;
                 }
-                {}
-                {}
-            }
-            {
-                {}
-                {
-                    oxiplate_formatter.write_str("<p>Content</p>")?;
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<h2>Title2</h2>")?;
-                        }
-                        {}
-                        {}
-                    }
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<p>Content2</p>")?;
-                        }
-                        {}
-                        {}
-                    }
-                }
-                {}
-                {}
+                let content = "Content3";
+                oxiplate_formatter.write_str("<p>")?;
+                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(content)))?;
+                oxiplate_formatter.write_str("</p>")?;
             }
             oxiplate_formatter.write_str("\n")?;
             ::core::result::Result::Ok(())
@@ -71,7 +55,8 @@ fn none() {
     {
         match (
             &::alloc::__export::must_use({ ::alloc::fmt::format(format_args!("{0}", Data)) }),
-            &"<!DOCTYPE html><h1>Title</h1><p>Content</p><h2>Title2</h2><p>Content2</p>\n",
+            &"<!DOCTYPE html><h1>Title</h1><h2>Title2</h2><p>Content2</p><p>Content</\
+              p><h2>Title3</h2><p>Content3</p>\n",
         ) {
             (left_val, right_val) => {
                 if !(*left_val == *right_val) {
@@ -96,9 +81,9 @@ pub static title: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/blocks/nested_include.rs",
-        start_line: 18usize,
+        start_line: 19usize,
         start_col: 4usize,
-        end_line: 18usize,
+        end_line: 19usize,
         end_col: 9usize,
         compile_fail: false,
         no_run: false,
@@ -117,32 +102,16 @@ fn title() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
+            oxiplate_formatter.write_str("<h1>Title</h1>")?;
+            oxiplate_formatter.write_str("<h2>Title2</h2>")?;
+            oxiplate_formatter.write_str("<p>Content2</p>")?;
             {
-                {}
                 {
-                    oxiplate_formatter.write_str("<h1>Title</h1>")?;
+                    let title = "Title3";
+                    let _ = title;
                 }
-                {}
-                {}
-            }
-            {
-                {}
-                {
-                    {
-                        {}
-                        {}
-                        {}
-                        {}
-                    }
-                    {
-                        {}
-                        {}
-                        {}
-                        {}
-                    }
-                }
-                {}
-                {}
+                let content = "Content3";
+                let _ = content;
             }
             ::core::result::Result::Ok(())
         }
@@ -150,7 +119,7 @@ fn title() {
     {
         match (
             &::alloc::__export::must_use({ ::alloc::fmt::format(format_args!("{0}", Data)) }),
-            &"<h1>Title</h1>",
+            &"<h1>Title</h1><h2>Title2</h2><p>Content2</p>",
         ) {
             (left_val, right_val) => {
                 if !(*left_val == *right_val) {
@@ -175,9 +144,9 @@ pub static content: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "oxiplate-derive/tests/integration/blocks/nested_include.rs",
-        start_line: 27usize,
+        start_line: 31usize,
         start_col: 4usize,
-        end_line: 27usize,
+        end_line: 31usize,
         end_col: 11usize,
         compile_fail: false,
         no_run: false,
@@ -196,35 +165,18 @@ fn content() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
+            oxiplate_formatter.write_str("<p>Content</p>")?;
             {
-                {}
-                {}
-                {}
-                {}
-            }
-            {
-                {}
                 {
-                    oxiplate_formatter.write_str("<p>Content</p>")?;
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<h2>Title2</h2>")?;
-                        }
-                        {}
-                        {}
-                    }
-                    {
-                        {}
-                        {
-                            oxiplate_formatter.write_str("<p>Content2</p>")?;
-                        }
-                        {}
-                        {}
-                    }
+                    let title = "Title3";
+                    oxiplate_formatter.write_str("<h2>")?;
+                    oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(title)))?;
+                    oxiplate_formatter.write_str("</h2>")?;
                 }
-                {}
-                {}
+                let content = "Content3";
+                oxiplate_formatter.write_str("<p>")?;
+                oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(content)))?;
+                oxiplate_formatter.write_str("</p>")?;
             }
             ::core::result::Result::Ok(())
         }
@@ -232,7 +184,7 @@ fn content() {
     {
         match (
             &::alloc::__export::must_use({ ::alloc::fmt::format(format_args!("{0}", Data)) }),
-            &"<p>Content</p><h2>Title2</h2><p>Content2</p>",
+            &"<p>Content</p><h2>Title3</h2><p>Content3</p>",
         ) {
             (left_val, right_val) => {
                 if !(*left_val == *right_val) {

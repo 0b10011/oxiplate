@@ -1,0 +1,8 @@
+{%- block title -%}
+    {% let title = "Title3" -%}
+    <h2>{{ title }}</h2>
+{%- endblock %}
+{%- let content = "Content3" -%}
+{%- block content -%}
+    <p>{{ content }}</p>
+{%- endblock -%}

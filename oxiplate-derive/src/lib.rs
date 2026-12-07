@@ -302,6 +302,10 @@ fn parse_template_and_data(
 
     let mut state = State::new(Fields::from(fields), config, blocks);
 
+    if matches!(template_type, TemplateType::Include) {
+        state.push_scope(state::Scope::Shared);
+    }
+
     let parsed_tokens = parse_source_tokens(attr, &template_type, &mut state);
     let (template, estimated_length): BuiltTokens = process_parsed_tokens(
         parsed_tokens,

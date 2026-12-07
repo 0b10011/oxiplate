@@ -334,11 +334,6 @@ impl<'a> ToTokensWithState<'a> for Writ<'a> {
 
         let span = self.source.span_token();
 
-        let escaper_type: EscaperType = match Self::escaper_type(self.escaper.as_ref(), state) {
-            Ok(escaper_type) => escaper_type,
-            Err(tokens) => return tokens,
-        };
-
         if !state.should_output() {
             return (
                 quote_spanned! {span=>
@@ -347,6 +342,11 @@ impl<'a> ToTokensWithState<'a> for Writ<'a> {
                 EstimatedLength::new(0),
             );
         }
+
+        let escaper_type: EscaperType = match Self::escaper_type(self.escaper.as_ref(), state) {
+            Ok(escaper_type) => escaper_type,
+            Err(tokens) => return tokens,
+        };
 
         match escaper_type {
             EscaperType::Default => {
