@@ -386,9 +386,8 @@ pub(crate) enum BlockToOutputStatus {
     Found,
 }
 
-/// Flag to keep track of
-/// whether the block to output
-/// is present in the template.
+/// Whether the template is in a scope of its own
+/// or shares it with one or more other templates.
 #[derive(Clone)]
 pub(crate) enum Scope {
     /// Scope is not shared with other templates.
