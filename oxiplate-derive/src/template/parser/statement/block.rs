@@ -191,11 +191,7 @@ impl<'a> ToTokensWithMutState<'a> for Block<'a> {
             self.name.source().span_token(),
         ));
 
-        if state.blocks.is_empty() {
-            state.push_scope(Scope::Own);
-        } else {
-            state.push_scope(Scope::Shared);
-        }
+        state.push_scope(Scope::Shared);
         let mut block_stack = state.blocks.clone();
         let block = HashMap::from([(
             self.name.as_str(),
