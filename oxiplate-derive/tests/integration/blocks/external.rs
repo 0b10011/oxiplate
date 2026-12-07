@@ -85,24 +85,3 @@ fn block_extends() {
         "<h1>Oxiplate Example</h1>\n  <p>Hello world!</p>"
     );
 }
-
-#[test]
-fn block_extends_deep() {
-    #[derive(Oxiplate)]
-    #[oxiplate(content from "extends-deep.html.oxip")]
-    struct Data {
-        title: &'static str,
-        message: &'static str,
-    }
-
-    assert_eq!(
-        format!(
-            "{}",
-            Data {
-                title: "Oxiplate Example",
-                message: "Hello world!",
-            }
-        ),
-        "<h1>Oxiplate Example</h1>\n  <p>Hello world!</p>"
-    );
-}

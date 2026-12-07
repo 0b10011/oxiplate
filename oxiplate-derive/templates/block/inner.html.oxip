@@ -1,0 +1,9 @@
+{% extends "block/outer.html.oxip" %}
+
+{% block content -%}
+    Content
+
+    {%_ block inner -%}
+        Inner
+    {%- endblock -%}
+{%- endblock %}

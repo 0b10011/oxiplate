@@ -1,0 +1,4 @@
+<!DOCTYPE html>
+<header>{% block title %}{% endblock %}</header>
+<article>{% block content %}{% endblock %}</article>
+<footer>{% block footer %}Footer{% endblock %}</footer>

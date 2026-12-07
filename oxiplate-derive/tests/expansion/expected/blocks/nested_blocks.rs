@@ -2,14 +2,14 @@ use alloc::format;
 
 use oxiplate_derive::Oxiplate;
 extern crate test;
-#[rustc_test_marker = "blocks::nested::full"]
+#[rustc_test_marker = "blocks::nested_blocks::full"]
 #[doc(hidden)]
 pub static full: test::TestDescAndFn = test::TestDescAndFn {
     desc: test::TestDesc {
-        name: test::StaticTestName("blocks::nested::full"),
+        name: test::StaticTestName("blocks::nested_blocks::full"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "oxiplate-derive/tests/integration/blocks/nested.rs",
+        source_file: "oxiplate-derive/tests/integration/blocks/nested_blocks.rs",
         start_line: 6usize,
         start_col: 4usize,
         end_line: 6usize,
@@ -110,14 +110,14 @@ fn full() {
     };
 }
 extern crate test;
-#[rustc_test_marker = "blocks::nested::wrapper"]
+#[rustc_test_marker = "blocks::nested_blocks::wrapper"]
 #[doc(hidden)]
 pub static wrapper: test::TestDescAndFn = test::TestDescAndFn {
     desc: test::TestDesc {
-        name: test::StaticTestName("blocks::nested::wrapper"),
+        name: test::StaticTestName("blocks::nested_blocks::wrapper"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "oxiplate-derive/tests/integration/blocks/nested.rs",
+        source_file: "oxiplate-derive/tests/integration/blocks/nested_blocks.rs",
         start_line: 40usize,
         start_col: 4usize,
         end_line: 40usize,
@@ -216,14 +216,14 @@ fn wrapper() {
     };
 }
 extern crate test;
-#[rustc_test_marker = "blocks::nested::title"]
+#[rustc_test_marker = "blocks::nested_blocks::title"]
 #[doc(hidden)]
 pub static title: test::TestDescAndFn = test::TestDescAndFn {
     desc: test::TestDesc {
-        name: test::StaticTestName("blocks::nested::title"),
+        name: test::StaticTestName("blocks::nested_blocks::title"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "oxiplate-derive/tests/integration/blocks/nested.rs",
+        source_file: "oxiplate-derive/tests/integration/blocks/nested_blocks.rs",
         start_line: 72usize,
         start_col: 4usize,
         end_line: 72usize,
@@ -317,14 +317,14 @@ fn title() {
     };
 }
 extern crate test;
-#[rustc_test_marker = "blocks::nested::content"]
+#[rustc_test_marker = "blocks::nested_blocks::content"]
 #[doc(hidden)]
 pub static content: test::TestDescAndFn = test::TestDescAndFn {
     desc: test::TestDesc {
-        name: test::StaticTestName("blocks::nested::content"),
+        name: test::StaticTestName("blocks::nested_blocks::content"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "oxiplate-derive/tests/integration/blocks/nested.rs",
+        source_file: "oxiplate-derive/tests/integration/blocks/nested_blocks.rs",
         start_line: 104usize,
         start_col: 4usize,
         end_line: 104usize,

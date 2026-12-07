@@ -1,4 +1,5 @@
 mod external;
 mod include;
 mod inline;
-mod nested;
+mod nested_blocks;
+mod nested_extends;
