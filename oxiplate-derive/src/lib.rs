@@ -501,11 +501,29 @@ impl Parse for Template {
         };
 
         let block = if input.peek(Ident) {
+            if !input.peek2(Ident) {
+                // Parse known ident
+                // so `input.span()` points to the unexpected token.
+                let _ = input.parse::<Ident>()?;
+                return syn::Result::Err(syn::Error::new(
+                    input.span(),
+                    if escaper_group.is_none() {
+                        "Expected `:` after escaper group or `from` after block name"
+                    } else {
+                        "Expected `from` after block name"
+                    },
+                ));
+            }
+
             let (block, from) = (input.parse::<Ident>()?, input.parse::<Ident>()?);
             if from.to_string().as_str() != "from" {
                 return syn::Result::Err(syn::Error::new(
                     from.span(),
-                    "Expected `from` after block name",
+                    if escaper_group.is_none() {
+                        "Expected `:` after escaper group or `from` after block name"
+                    } else {
+                        "Expected `from` after block name"
+                    },
                 ));
             }
 

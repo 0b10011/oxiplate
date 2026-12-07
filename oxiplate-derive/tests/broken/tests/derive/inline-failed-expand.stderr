@@ -1,12 +1,13 @@
-error: Failed to parse inline template. Should look something like:
-       #[oxiplate_inline(html: "{{ your_var }}")]
- --> tests/broken/tests/derive/inline-failed-expand.rs:4:30
+error: couldn't read `/path/that/does/not/exist`: No such file or directory (os error 2)
+ --> tests/broken/tests/derive/inline-failed-expand.rs:4:32
   |
-4 | #[oxiplate_inline(include_str!("/path/that/does/not/exist"))]
-  |                              ^
+4 | #[oxiplate_inline(content from include_str!("/path/that/does/not/exist"))]
+  |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error: expected identifier
- --> tests/broken/tests/derive/inline-failed-expand.rs:4:30
+error: Must provide either an external or internal template:
+       External: #[oxiplate = "path/to/template/from/templates/directory.html.oxip"]
+       Internal: #[oxiplate_inline(html: "{{ your_var }}")]
+ --> tests/broken/tests/derive/inline-failed-expand.rs:4:32
   |
-4 | #[oxiplate_inline(include_str!("/path/that/does/not/exist"))]
-  |                              ^
+4 | #[oxiplate_inline(content from include_str!("/path/that/does/not/exist"))]
+  |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

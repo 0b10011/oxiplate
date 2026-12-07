@@ -1,0 +1,5 @@
+error: `from` expected after block name
+ --> tests/broken/tests/include/missing-from.rs:4:41
+  |
+4 | #[oxiplate_inline(r#"{% include content "include.html.oxip" %}"#)]
+  |                                         ^^^^^^^^^^^^^^^^^^^
