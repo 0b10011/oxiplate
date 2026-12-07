@@ -257,6 +257,7 @@ impl<'a> State<'a> {
 }
 
 impl<'a> State<'a> {
+    /// Build a new [`State`].
     pub(crate) fn new(
         fields: Fields,
         config: Config,
@@ -278,6 +279,47 @@ impl<'a> State<'a> {
         }
     }
 
+    /// Define which block should be output.
+    pub(crate) fn set_block_to_output(&mut self, block_to_output: Ident) {
+        self.block_to_output_status = if block_to_output == "oxiplate_hide_content" {
+            BlockToOutputStatus::Found
+        } else {
+            BlockToOutputStatus::Missing(block_to_output.span())
+        };
+
+        self.block_to_output = Some(block_to_output);
+    }
+
+    /// Get which block should be output.
+    pub(crate) fn block_to_output(&self) -> Option<&Ident> {
+        self.block_to_output.as_ref()
+    }
+
+    /// Whether content should currently be output in the template.
+    #[must_use]
+    pub(crate) fn should_output(&self) -> bool {
+        self.block_to_output.is_none() || self.block_to_output.as_ref() == self.current_block.last()
+    }
+
+    /// Merge block to output status from an extended/included template.
+    pub(crate) fn merge_block_to_output_status(&mut self, new_status: BlockToOutputStatus) {
+        if matches!(
+            (&self.block_to_output_status, &new_status),
+            (BlockToOutputStatus::Missing(_), BlockToOutputStatus::Found)
+        ) {
+            self.block_to_output_status = new_status;
+        }
+    }
+
+    /// Whether the block to output actually exists in the template.
+    #[must_use]
+    pub(crate) fn block_to_output_status(&self) -> BlockToOutputStatus {
+        self.block_to_output_status.clone()
+    }
+
+    /// Push a block onto the current block stack.
+    /// [`Self::pop_current_block()`] must be called
+    /// after exiting the block.
     pub(crate) fn push_current_block(&mut self, new_block: Ident) {
         // If the current block is the one that should be output,
         // push that block name again
@@ -300,45 +342,9 @@ impl<'a> State<'a> {
         self.current_block.push(new_block);
     }
 
-    /// Define which block should be output.
-    pub(crate) fn set_block_to_output(&mut self, block_to_output: Ident) {
-        self.block_to_output_status = if block_to_output == "oxiplate_hide_content" {
-            BlockToOutputStatus::Found
-        } else {
-            BlockToOutputStatus::Missing(block_to_output.span())
-        };
-
-        self.block_to_output = Some(block_to_output);
-    }
-
-    /// Get which block should be output.
-    pub(crate) fn block_to_output(&self) -> Option<&Ident> {
-        self.block_to_output.as_ref()
-    }
-
-    /// Merge block to output status from an extended/included template.
-    pub(crate) fn merge_block_to_output_status(&mut self, new_status: BlockToOutputStatus) {
-        if matches!(
-            (&self.block_to_output_status, &new_status),
-            (BlockToOutputStatus::Missing(_), BlockToOutputStatus::Found)
-        ) {
-            self.block_to_output_status = new_status;
-        }
-    }
-
-    /// Whether the block to output actually exists in the template.
-    #[must_use]
-    pub(crate) fn block_to_output_status(&self) -> BlockToOutputStatus {
-        self.block_to_output_status.clone()
-    }
-
+    /// Pop a block originally pushed via [`Self::push_current_block()`].
     pub(crate) fn pop_current_block(&mut self) {
         self.current_block.pop();
-    }
-
-    #[must_use]
-    pub(crate) fn should_output(&self) -> bool {
-        self.block_to_output.is_none() || self.block_to_output.as_ref() == self.current_block.last()
     }
 }
 
