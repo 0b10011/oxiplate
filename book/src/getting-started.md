@@ -96,7 +96,7 @@ on the `oxiplate` or `oxiplate_inline` attribute:
 
 ```diff
 - #[oxiplate = "index.html.oxip"]
-+ #[oxiplate = content from "index.html.oxip"]
++ #[oxiplate(content from "index.html.oxip")]
 ```
 
 Which should output just the `content` block from above:
