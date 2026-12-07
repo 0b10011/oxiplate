@@ -542,7 +542,7 @@ fn parse_source_tokens(
 
             Err(ParsedEscaperError::ParseError(quote_spanned! {span=>
                 compile_error!(r#"Must provide either an external or internal template:
-External: #[oxiplate = "/path/to/template/from/templates/directory.txt.oxip"]
+External: #[oxiplate = "path/to/template/from/templates/directory.txt.oxip"]
 Internal: #[oxiplate_inline(html: "{{ your_var }}")]"#);
             }))
         }
