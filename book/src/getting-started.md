@@ -87,3 +87,21 @@ Which should output something like:
     </body>
 </html>
 ```
+
+## Output a single fragment from a template
+
+Blocks can be pulled from a template
+by specifying that block name
+on the `oxiplate` or `oxiplate_inline` attribute:
+
+```diff
+- #[oxiplate = "index.html.oxip"]
++ #[oxiplate = content from "index.html.oxip"]
+```
+
+Which should output just the `content` block from above:
+
+```html
+    <h1>Oxiplate Example</h1>
+    <p>Hello world!</p>
+```
