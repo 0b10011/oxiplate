@@ -90,10 +90,16 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
         // and `foo` in a template
         // can be turned into `self.foo`
         // in the generated Rust code.
+        let block_from = if let Some(block) = state.block_to_output() {
+            let span = block.span();
+            quote_spanned! {span=> #block from }
+        } else {
+            quote! {}
+        };
         let fields = state.fields.iter().map(|field| Ident::new_raw(field, span));
         let template_to_extend = quote_spanned! {span=>
             #[derive(#oxiplate)]
-            #[oxiplate_extends = #path]
+            #[oxiplate_extends(#block_from #path)]
             struct Template {
                 #(#fields: (),)*
             }
@@ -102,6 +108,8 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
         let mut block_stack = state.blocks.clone();
         let mut blocks = HashMap::new();
         for (name, block) in &self.blocks {
+            state.push_current_block(Ident::new(name, self.path.source().span_token()));
+
             state.local_variables.push_stack();
             let prefix = block.0.to_tokens_with_mut_state(state);
             state.local_variables.pop_stack();
@@ -113,12 +121,16 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
                 .map(|suffix| suffix.to_tokens_with_mut_state(state));
             state.local_variables.pop_stack();
 
+            state.pop_current_block();
             blocks.insert(*name, (prefix, suffix));
         }
         block_stack.push_back(&blocks);
 
-        let (template, estimated_length) =
+        let (template, estimated_length, block_to_output_status) =
             crate::oxiplate_internal(template_to_extend.into(), &block_stack);
+
+        state.merge_block_to_output_status(block_to_output_status);
+
         let template: TokenStream = template.into();
 
         tokens.append_all(quote! {

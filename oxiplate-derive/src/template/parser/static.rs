@@ -5,7 +5,14 @@ use crate::template::parser::prelude::*;
 pub(crate) struct Static<'a>(pub &'a str, pub Source<'a>);
 
 impl<'a> ToTokensWithState<'a> for Static<'a> {
-    fn to_tokens_with_state(&self, _state: &State<'a>) -> BuiltTokens {
+    fn to_tokens_with_state(&self, state: &State<'a>) -> BuiltTokens {
+        // Skip static content completely
+        // if a block is specified
+        // and the content isn't part of it.
+        if !state.should_output() {
+            return (quote! {}, EstimatedLength::new(0));
+        }
+
         let text = &self.0;
         let span = self.1.span_token();
         (

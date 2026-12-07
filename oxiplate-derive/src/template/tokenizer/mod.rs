@@ -459,7 +459,7 @@ mod tests {
             super::Tokens::new(Source::new(&SourceOwned::new(
                 &LitStr::new(string, span),
                 span,
-                None
+                None,
             )))
             .into_iter()
             .map(|token| match token {

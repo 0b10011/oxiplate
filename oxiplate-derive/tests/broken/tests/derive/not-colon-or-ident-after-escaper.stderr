@@ -1,0 +1,12 @@
+error: Failed to parse inline template. Should look something like:
+       #[oxiplate_inline(html: "{{ your_var }}")]
+ --> tests/broken/tests/derive/not-colon-or-ident-after-escaper.rs:4:23
+  |
+4 | #[oxiplate_inline(html; "hello world")]
+  |                       ^
+
+error: Expected `:` after escaper group or `from` after block name
+ --> tests/broken/tests/derive/not-colon-or-ident-after-escaper.rs:4:23
+  |
+4 | #[oxiplate_inline(html; "hello world")]
+  |                       ^

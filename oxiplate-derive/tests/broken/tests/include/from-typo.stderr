@@ -1,0 +1,5 @@
+error: `from` expected after block name
+ --> tests/broken/tests/include/from-typo.rs:4:41
+  |
+4 | #[oxiplate_inline(r#"{% include content form "include.html.oxip" %}"#)]
+  |                                         ^^^^

@@ -1,0 +1,5 @@
+error: Block to output is not found in this template or any templates it extends.
+ --> tests/broken/tests/block/non-existent-inline.rs:6:9
+  |
+6 |         missing from r#"<!DOCTYPE html>
+  |         ^^^^^^^

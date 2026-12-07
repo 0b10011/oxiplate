@@ -1,0 +1,9 @@
+{% extends "block/layout.html.oxip" %}
+
+{% block title -%}
+    Title:
+
+    {%_ block subtitle -%}
+        Subtitle
+    {%- endblock -%}
+{%- endblock %}

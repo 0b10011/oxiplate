@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+{% block title -%}
+    <h1>{{ title }}</h1>
+{%- endblock %}
+{% block content -%}
+    <p>{{ message }}</p>
+{%- endblock %}

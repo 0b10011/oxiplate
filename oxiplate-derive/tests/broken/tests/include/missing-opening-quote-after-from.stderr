@@ -1,0 +1,5 @@
+error: Expected path to template to include (e.g., `{% include "path/to/template.html.oxip" %}`)
+ --> tests/broken/tests/include/missing-opening-quote-after-from.rs:4:46
+  |
+4 | #[oxiplate_inline(r#"{% include content from include.html.oxip" %}"#)]
+  |                                              ^^^^^^^

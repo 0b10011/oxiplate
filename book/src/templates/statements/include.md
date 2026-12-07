@@ -1,5 +1,19 @@
 # Including contents of a template with `include`
 
+Templates can be included in any other template with:
+
+```oxip
+{% include "path/to/template.oxip" %}
+```
+
+Individual blocks from a template can be included with:
+
+```oxip
+{% include block_name from "path/to/template.oxip" %}
+```
+
+## Example
+
 ```rust
 # extern crate oxiplate;
 #

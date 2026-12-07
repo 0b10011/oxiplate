@@ -1,0 +1,12 @@
+error: Failed to parse inline template. Should look something like:
+       #[oxiplate_inline(html: "{{ your_var }}")]
+ --> tests/broken/tests/block/unexpected-token-instead-of-from.rs:5:30
+  |
+5 |     #[oxiplate(html: content > "block/block.html.oxip")]
+  |                              ^
+
+error: Expected `from` after block name
+ --> tests/broken/tests/block/unexpected-token-instead-of-from.rs:5:30
+  |
+5 |     #[oxiplate(html: content > "block/block.html.oxip")]
+  |                              ^

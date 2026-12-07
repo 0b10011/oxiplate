@@ -1,0 +1,5 @@
+error: `oxiplate_hide_content` is reserved for internal Oxiplate use only
+ --> tests/broken/tests/block/hide-external.rs:5:16
+  |
+5 |     #[oxiplate(oxiplate_hide_content from "block/block.html.oxip")]
+  |                ^^^^^^^^^^^^^^^^^^^^^

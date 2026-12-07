@@ -2,6 +2,7 @@
 
 extern crate alloc;
 
+mod blocks;
 mod comment;
 mod expressions;
 mod external;

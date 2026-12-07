@@ -5,7 +5,7 @@ error: Failed to parse inline template. Should look something like:
 4 | #[oxiplate_inline(html "<!DOCTYPE html><title>{{ title }}</title>")]
   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error: expected `:`
+error: Expected `:` after escaper group or `from` after block name
  --> tests/broken/tests/escaping/inline-template-with-escaper/missing-colon.rs:4:24
   |
 4 | #[oxiplate_inline(html "<!DOCTYPE html><title>{{ title }}</title>")]

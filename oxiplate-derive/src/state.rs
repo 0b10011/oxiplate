@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 #[cfg(not(feature = "config"))]
 use std::fs;
 
+use proc_macro2::{Ident, Span};
 use syn::DeriveInput;
 #[cfg(not(all(feature = "_unreachable", feature = "config")))]
 use syn::spanned::Spanned;
@@ -210,6 +211,19 @@ pub(crate) struct State<'a> {
     /// it can result in a different error for every writ that escapes values.
     /// This allows for reducing it to a single error per template.
     pub(crate) failed_to_set_default_escaper_group: bool,
+
+    /// Block to output contents for.
+    /// If `None`, all content will be output.
+    block_to_output: Option<Ident>,
+
+    /// Whether the block to output exists at all in the template.
+    /// Will produce a compile error if it does not.
+    block_to_output_status: BlockToOutputStatus,
+
+    /// Current block stack.
+    /// Deepest block at end.
+    current_block: Vec<Ident>,
+
     pub(crate) blocks: &'a VecDeque<&'a HashMap<&'a str, (BuiltTokens, Option<BuiltTokens>)>>,
     pub(crate) has_content: bool,
 
@@ -233,10 +247,117 @@ impl<'a> State<'a> {
             default_escaper_group: None,
             failed_to_set_default_escaper_group: false,
             blocks: &BLOCKS,
+            block_to_output: None,
+            block_to_output_status: BlockToOutputStatus::Found,
+            current_block: Vec::new(),
             has_content: false,
             in_filter_block: false,
         }
     }
+}
+
+impl<'a> State<'a> {
+    /// Build a new [`State`].
+    pub(crate) fn new(
+        fields: Fields,
+        config: Config,
+        blocks: &'a VecDeque<&'a HashMap<&'a str, (BuiltTokens, Option<BuiltTokens>)>>,
+    ) -> Self {
+        Self {
+            local_variables: LocalVariables::new(),
+            fields,
+            inferred_escaper_group: None,
+            default_escaper_group: None,
+            failed_to_set_default_escaper_group: false,
+            config,
+            block_to_output: None,
+            block_to_output_status: BlockToOutputStatus::Found,
+            current_block: Vec::new(),
+            blocks,
+            has_content: false,
+            in_filter_block: false,
+        }
+    }
+
+    /// Define which block should be output.
+    pub(crate) fn set_block_to_output(&mut self, block_to_output: Ident) {
+        self.block_to_output_status = if block_to_output == "oxiplate_hide_content" {
+            BlockToOutputStatus::Found
+        } else {
+            BlockToOutputStatus::Missing(block_to_output.span())
+        };
+
+        self.block_to_output = Some(block_to_output);
+    }
+
+    /// Get which block should be output.
+    pub(crate) fn block_to_output(&self) -> Option<&Ident> {
+        self.block_to_output.as_ref()
+    }
+
+    /// Whether content should currently be output in the template.
+    #[must_use]
+    pub(crate) fn should_output(&self) -> bool {
+        self.block_to_output.is_none() || self.block_to_output.as_ref() == self.current_block.last()
+    }
+
+    /// Merge block to output status from an extended/included template.
+    pub(crate) fn merge_block_to_output_status(&mut self, new_status: BlockToOutputStatus) {
+        if matches!(
+            (&self.block_to_output_status, &new_status),
+            (BlockToOutputStatus::Missing(_), BlockToOutputStatus::Found)
+        ) {
+            self.block_to_output_status = new_status;
+        }
+    }
+
+    /// Whether the block to output actually exists in the template.
+    #[must_use]
+    pub(crate) fn block_to_output_status(&self) -> BlockToOutputStatus {
+        self.block_to_output_status.clone()
+    }
+
+    /// Push a block onto the current block stack.
+    /// [`Self::pop_current_block()`] must be called
+    /// after exiting the block.
+    pub(crate) fn push_current_block(&mut self, new_block: Ident) {
+        // If the current block is the one that should be output,
+        // push that block name again
+        // instead of the new block,
+        // so nested blocks are aware
+        // they should be output.
+        if let Some(ref block_to_output) = self.block_to_output {
+            if let Some(current_block) = self.current_block.last() {
+                if block_to_output == current_block {
+                    self.current_block.push(current_block.clone());
+                    return;
+                }
+            }
+
+            if *block_to_output == new_block {
+                self.block_to_output_status = BlockToOutputStatus::Found;
+            }
+        }
+
+        self.current_block.push(new_block);
+    }
+
+    /// Pop a block originally pushed via [`Self::push_current_block()`].
+    pub(crate) fn pop_current_block(&mut self) {
+        self.current_block.pop();
+    }
+}
+
+/// Flag to keep track of
+/// whether the block to output
+/// is present in the template.
+#[derive(Clone)]
+pub(crate) enum BlockToOutputStatus {
+    /// Block not (yet) found.
+    Missing(Span),
+
+    /// Block has been found.
+    Found,
 }
 
 #[cfg(test)]
