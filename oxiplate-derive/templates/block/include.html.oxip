@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 {%- block title -%}
     <h1>Title</h1>
+
+    {%- include "block/include-inner.html.oxip" -%}
 {%- endblock -%}
 {%- block content -%}
     <p>Content</p>
 
-    {%- include "block/include-inner.html.oxip" -%}
+    {%- include "block/include-inner-let.html.oxip" -%}
 {%- endblock %}

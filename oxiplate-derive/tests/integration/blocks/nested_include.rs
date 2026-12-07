@@ -10,7 +10,8 @@ fn none() {
 
     assert_eq!(
         format!("{Data}"),
-        "<!DOCTYPE html><h1>Title</h1><p>Content</p><h2>Title2</h2><p>Content2</p>\n"
+        "<!DOCTYPE html><h1>Title</h1><h2>Title2</h2><p>Content2</p><p>Content</p><h2>Title3</\
+         h2><p>Content3</p>\n"
     );
 }
 
@@ -20,7 +21,10 @@ fn title() {
     #[oxiplate(title from "block/include.html.oxip")]
     struct Data;
 
-    assert_eq!(format!("{Data}"), "<h1>Title</h1>");
+    assert_eq!(
+        format!("{Data}"),
+        "<h1>Title</h1><h2>Title2</h2><p>Content2</p>"
+    );
 }
 
 #[test]
@@ -31,6 +35,6 @@ fn content() {
 
     assert_eq!(
         format!("{Data}"),
-        "<p>Content</p><h2>Title2</h2><p>Content2</p>"
+        "<p>Content</p><h2>Title3</h2><p>Content3</p>"
     );
 }
