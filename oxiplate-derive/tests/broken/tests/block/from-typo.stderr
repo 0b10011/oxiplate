@@ -5,7 +5,7 @@ error: Failed to parse inline template. Should look something like:
 5 |     #[oxiplate(content form "block/block.html.oxip")]
   |                        ^^^^
 
-error: Expected `:` after escaper group or `from` after block name
+error: Expected `from` after block name or `:` after escaper group
  --> tests/broken/tests/block/from-typo.rs:5:24
   |
 5 |     #[oxiplate(content form "block/block.html.oxip")]

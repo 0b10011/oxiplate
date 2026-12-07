@@ -520,7 +520,7 @@ impl Parse for Template {
                 return syn::Result::Err(syn::Error::new(
                     from.span(),
                     if escaper_group.is_none() {
-                        "Expected `:` after escaper group or `from` after block name"
+                        "Expected `from` after block name or `:` after escaper group"
                     } else {
                         "Expected `from` after block name"
                     },
