@@ -312,7 +312,7 @@ impl<'a> State<'a> {
     }
 
     /// Get which block should be output.
-    pub(crate) fn block_to_output(&mut self) -> Option<&Ident> {
+    pub(crate) fn block_to_output(&self) -> Option<&Ident> {
         self.block_to_output.as_ref()
     }
 
