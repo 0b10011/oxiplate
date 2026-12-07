@@ -5,6 +5,7 @@ use proc_macro2::Ident;
 use syn::spanned::Spanned;
 
 use super::{Statement, StatementKind};
+use crate::state::Scope;
 use crate::template::parser::Item;
 use crate::template::parser::expression::{Identifier, KeywordParser};
 use crate::template::parser::prelude::*;
@@ -190,13 +191,11 @@ impl<'a> ToTokensWithMutState<'a> for Block<'a> {
             self.name.source().span_token(),
         ));
 
-        let previous_in_own_scope = if state.blocks.is_empty() {
-            None
+        if state.blocks.is_empty() {
+            state.push_scope(Scope::Own);
         } else {
-            let previous_in_own_scope = state.in_own_scope;
-            state.in_own_scope = false;
-            Some(previous_in_own_scope)
-        };
+            state.push_scope(Scope::Shared);
+        }
         let mut block_stack = state.blocks.clone();
         let block = HashMap::from([(
             self.name.as_str(),
@@ -220,9 +219,7 @@ impl<'a> ToTokensWithMutState<'a> for Block<'a> {
         );
 
         state.pop_current_block();
-        if let Some(previous_in_own_scope) = previous_in_own_scope {
-            state.in_own_scope = previous_in_own_scope;
-        }
+        state.pop_scope();
         state.local_variables.pop_stack();
 
         tokens

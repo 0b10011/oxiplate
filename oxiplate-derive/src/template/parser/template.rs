@@ -6,6 +6,7 @@ use super::r#static::parse_static;
 use super::{Item, Static};
 #[cfg(coverage_nightly)]
 use crate::Source;
+use crate::state::Scope;
 use crate::template::parser::item::parse_trailing_whitespace;
 use crate::template::tokenizer::WhitespaceAdjustmentTagPreference;
 
@@ -77,7 +78,7 @@ impl<'a> ToTokensWithMutState<'a> for Template<'a> {
             Self::write_tokens(&mut str_tokens, &mut tokens);
         }
 
-        if needs_scope && !state.in_own_scope {
+        if needs_scope && matches!(state.scope(), Scope::Shared) {
             let span = tokens.span();
             tokens = quote_spanned! {span=>
                 { #tokens }

@@ -195,7 +195,6 @@ impl LocalVariables {
 }
 
 /// Macro state containing the configuration and any local variables.
-#[expect(clippy::struct_excessive_bools)]
 pub(crate) struct State<'a> {
     /// Storage for local variable names when building tokens.
     pub(crate) local_variables: LocalVariables,
@@ -233,9 +232,9 @@ pub(crate) struct State<'a> {
     /// until after the whole block is built.
     pub(crate) in_filter_block: bool,
 
-    /// Whether template is in its own scope,
-    /// or alongside other templates/items.
-    pub(crate) in_own_scope: bool,
+    /// Stack of scopes (own or shared).
+    /// Top-level (own) scope is assumed when stack is empty.
+    scope_stack: Vec<Scope>,
 }
 
 #[cfg(test)]
@@ -257,7 +256,7 @@ impl<'a> State<'a> {
             current_block: Vec::new(),
             has_content: false,
             in_filter_block: false,
-            in_own_scope: true,
+            scope_stack: Vec::new(),
         }
     }
 }
@@ -282,7 +281,7 @@ impl<'a> State<'a> {
             blocks,
             has_content: false,
             in_filter_block: false,
-            in_own_scope: true,
+            scope_stack: Vec::new(),
         }
     }
 
@@ -353,6 +352,26 @@ impl<'a> State<'a> {
     pub(crate) fn pop_current_block(&mut self) {
         self.current_block.pop();
     }
+
+    /// Whether the template is in its own scope,
+    /// or shares it with other templates.
+    /// If the stack is empty
+    /// (default for fresh state),
+    /// [`Scope::Own`] is assumed.
+    pub(crate) fn scope(&self) -> &Scope {
+        self.scope_stack.last().unwrap_or(&Scope::Own)
+    }
+
+    /// Set the current scope for this template.
+    /// Must call [`Self::pop_scope()`] after exiting the scope.
+    pub(crate) fn push_scope(&mut self, scope: Scope) {
+        self.scope_stack.push(scope);
+    }
+
+    /// Pops the last scope added with [`Self::push_scope()`].
+    pub(crate) fn pop_scope(&mut self) {
+        let _ = self.scope_stack.pop();
+    }
 }
 
 /// Flag to keep track of
@@ -365,6 +384,22 @@ pub(crate) enum BlockToOutputStatus {
 
     /// Block has been found.
     Found,
+}
+
+/// Flag to keep track of
+/// whether the block to output
+/// is present in the template.
+#[derive(Clone)]
+pub(crate) enum Scope {
+    /// Scope is not shared with other templates.
+    /// Can set variables without wrapping in `{` and `}`.
+    Own,
+
+    /// Scope is shared with other templates.
+    /// Must wrap statements with `{` and `}`
+    /// to allow for variable shadowing
+    /// and prevent scope leakage.
+    Shared,
 }
 
 #[cfg(test)]
