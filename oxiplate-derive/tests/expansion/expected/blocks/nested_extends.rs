@@ -40,6 +40,12 @@ fn none() {
             oxiplate_formatter.write_str("</article>\n<footer>")?;
             oxiplate_formatter.write_str("Footer")?;
             oxiplate_formatter.write_str("</footer>\n")?;
+            let _ =
+                b"<!DOCTYPE html>\n<header>{% block title %}{% endblock %}</header>\n<article>{% block content %}{% endblock %}</article>\n<footer>{% block footer %}Footer{% endblock %}</footer>\n";
+            let _ =
+                b"{% extends \"block/layout.html.oxip\" %}\n\n{% block title -%}\n    Title:\n\n    {%_ block subtitle -%}\n        Subtitle\n    {%- endblock -%}\n{%- endblock %}\n";
+            let _ =
+                b"{% extends \"block/outer.html.oxip\" %}\n\n{% block content -%}\n    Content\n\n    {%_ block inner -%}\n        Inner\n    {%- endblock -%}\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -95,6 +101,12 @@ fn title() {
             use ::core::fmt::Write as _;
             oxiplate_formatter.write_str("Title: ")?;
             oxiplate_formatter.write_str("Subtitle")?;
+            let _ =
+                b"<!DOCTYPE html>\n<header>{% block title %}{% endblock %}</header>\n<article>{% block content %}{% endblock %}</article>\n<footer>{% block footer %}Footer{% endblock %}</footer>\n";
+            let _ =
+                b"{% extends \"block/layout.html.oxip\" %}\n\n{% block title -%}\n    Title:\n\n    {%_ block subtitle -%}\n        Subtitle\n    {%- endblock -%}\n{%- endblock %}\n";
+            let _ =
+                b"{% extends \"block/outer.html.oxip\" %}\n\n{% block content -%}\n    Content\n\n    {%_ block inner -%}\n        Inner\n    {%- endblock -%}\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -148,6 +160,12 @@ fn subtitle() {
             extern crate alloc;
             use ::core::fmt::Write as _;
             oxiplate_formatter.write_str("Subtitle")?;
+            let _ =
+                b"<!DOCTYPE html>\n<header>{% block title %}{% endblock %}</header>\n<article>{% block content %}{% endblock %}</article>\n<footer>{% block footer %}Footer{% endblock %}</footer>\n";
+            let _ =
+                b"{% extends \"block/layout.html.oxip\" %}\n\n{% block title -%}\n    Title:\n\n    {%_ block subtitle -%}\n        Subtitle\n    {%- endblock -%}\n{%- endblock %}\n";
+            let _ =
+                b"{% extends \"block/outer.html.oxip\" %}\n\n{% block content -%}\n    Content\n\n    {%_ block inner -%}\n        Inner\n    {%- endblock -%}\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -202,6 +220,12 @@ fn content() {
             use ::core::fmt::Write as _;
             oxiplate_formatter.write_str("Content ")?;
             oxiplate_formatter.write_str("Inner")?;
+            let _ =
+                b"<!DOCTYPE html>\n<header>{% block title %}{% endblock %}</header>\n<article>{% block content %}{% endblock %}</article>\n<footer>{% block footer %}Footer{% endblock %}</footer>\n";
+            let _ =
+                b"{% extends \"block/layout.html.oxip\" %}\n\n{% block title -%}\n    Title:\n\n    {%_ block subtitle -%}\n        Subtitle\n    {%- endblock -%}\n{%- endblock %}\n";
+            let _ =
+                b"{% extends \"block/outer.html.oxip\" %}\n\n{% block content -%}\n    Content\n\n    {%_ block inner -%}\n        Inner\n    {%- endblock -%}\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -255,6 +279,12 @@ fn inner() {
             extern crate alloc;
             use ::core::fmt::Write as _;
             oxiplate_formatter.write_str("Inner")?;
+            let _ =
+                b"<!DOCTYPE html>\n<header>{% block title %}{% endblock %}</header>\n<article>{% block content %}{% endblock %}</article>\n<footer>{% block footer %}Footer{% endblock %}</footer>\n";
+            let _ =
+                b"{% extends \"block/layout.html.oxip\" %}\n\n{% block title -%}\n    Title:\n\n    {%_ block subtitle -%}\n        Subtitle\n    {%- endblock -%}\n{%- endblock %}\n";
+            let _ =
+                b"{% extends \"block/outer.html.oxip\" %}\n\n{% block content -%}\n    Content\n\n    {%_ block inner -%}\n        Inner\n    {%- endblock -%}\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -308,6 +338,12 @@ fn footer() {
             extern crate alloc;
             use ::core::fmt::Write as _;
             oxiplate_formatter.write_str("Footer")?;
+            let _ =
+                b"<!DOCTYPE html>\n<header>{% block title %}{% endblock %}</header>\n<article>{% block content %}{% endblock %}</article>\n<footer>{% block footer %}Footer{% endblock %}</footer>\n";
+            let _ =
+                b"{% extends \"block/layout.html.oxip\" %}\n\n{% block title -%}\n    Title:\n\n    {%_ block subtitle -%}\n        Subtitle\n    {%- endblock -%}\n{%- endblock %}\n";
+            let _ =
+                b"{% extends \"block/outer.html.oxip\" %}\n\n{% block content -%}\n    Content\n\n    {%_ block inner -%}\n        Inner\n    {%- endblock -%}\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }

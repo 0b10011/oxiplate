@@ -35,6 +35,8 @@ fn none() {
             oxiplate_formatter.write_str("<h1>Title</h1>")?;
             oxiplate_formatter.write_str("<h2>Title2</h2>")?;
             oxiplate_formatter.write_str("<p>Content2</p>")?;
+            let _ =
+                b"{%- block title -%}\n    <h2>Title2</h2>\n{%- endblock %}\n{%- block content -%}\n    <p>Content2</p>\n{%- endblock -%}\n";
             oxiplate_formatter.write_str("<p>Content</p>")?;
             {
                 {
@@ -48,7 +50,11 @@ fn none() {
                 oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(content)))?;
                 oxiplate_formatter.write_str("</p>")?;
             }
+            let _ =
+                b"{%- block title -%}\n    {% let title = \"Title3\" -%}\n    <h2>{{ title }}</h2>\n{%- endblock %}\n{%- let content = \"Content3\" -%}\n{%- block content -%}\n    <p>{{ content }}</p>\n{%- endblock -%}\n";
             oxiplate_formatter.write_str("\n")?;
+            let _ =
+                b"<!DOCTYPE html>\n{%- block title -%}\n    <h1>Title</h1>\n\n    {%- include \"block/include-inner.html.oxip\" -%}\n{%- endblock -%}\n{%- block content -%}\n    <p>Content</p>\n\n    {%- include \"block/include-inner-let.html.oxip\" -%}\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -105,6 +111,8 @@ fn title() {
             oxiplate_formatter.write_str("<h1>Title</h1>")?;
             oxiplate_formatter.write_str("<h2>Title2</h2>")?;
             oxiplate_formatter.write_str("<p>Content2</p>")?;
+            let _ =
+                b"{%- block title -%}\n    <h2>Title2</h2>\n{%- endblock %}\n{%- block content -%}\n    <p>Content2</p>\n{%- endblock -%}\n";
             {
                 {
                     let title = "Title3";
@@ -113,6 +121,10 @@ fn title() {
                 let content = "Content3";
                 let _ = content;
             }
+            let _ =
+                b"{%- block title -%}\n    {% let title = \"Title3\" -%}\n    <h2>{{ title }}</h2>\n{%- endblock %}\n{%- let content = \"Content3\" -%}\n{%- block content -%}\n    <p>{{ content }}</p>\n{%- endblock -%}\n";
+            let _ =
+                b"<!DOCTYPE html>\n{%- block title -%}\n    <h1>Title</h1>\n\n    {%- include \"block/include-inner.html.oxip\" -%}\n{%- endblock -%}\n{%- block content -%}\n    <p>Content</p>\n\n    {%- include \"block/include-inner-let.html.oxip\" -%}\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -165,6 +177,8 @@ fn content() {
         fn fmt(&self, oxiplate_formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
             extern crate alloc;
             use ::core::fmt::Write as _;
+            let _ =
+                b"{%- block title -%}\n    <h2>Title2</h2>\n{%- endblock %}\n{%- block content -%}\n    <p>Content2</p>\n{%- endblock -%}\n";
             oxiplate_formatter.write_str("<p>Content</p>")?;
             {
                 {
@@ -178,6 +192,10 @@ fn content() {
                 oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(content)))?;
                 oxiplate_formatter.write_str("</p>")?;
             }
+            let _ =
+                b"{%- block title -%}\n    {% let title = \"Title3\" -%}\n    <h2>{{ title }}</h2>\n{%- endblock %}\n{%- let content = \"Content3\" -%}\n{%- block content -%}\n    <p>{{ content }}</p>\n{%- endblock -%}\n";
+            let _ =
+                b"<!DOCTYPE html>\n{%- block title -%}\n    <h1>Title</h1>\n\n    {%- include \"block/include-inner.html.oxip\" -%}\n{%- endblock -%}\n{%- block content -%}\n    <p>Content</p>\n\n    {%- include \"block/include-inner-let.html.oxip\" -%}\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }

@@ -14,6 +14,10 @@ impl ::core::fmt::Display for Data {
         oxiplate_formatter.write_str("</main>\n<footer>")?;
         oxiplate_formatter.write_str("footer")?;
         oxiplate_formatter.write_str("</footer>")?;
+        let _ =
+            b"<!DOCTYPE html>\n<header>{% block header %}{% endblock %}</header>\n<main>{% block main %}{% endblock %}</main>\n<footer>{% block footer %}{% endblock %}</footer>";
+        let _ =
+            b"{% extends \"multiple-blocks.html.oxip\" %}\n\n{% block header %}header{% endblock %}\n{% block main %}main{% endblock %}\n{% block footer %}footer{% endblock %}";
         ::core::result::Result::Ok(())
     }
 }

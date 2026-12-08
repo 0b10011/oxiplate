@@ -58,6 +58,8 @@ impl ::oxiplate::Render for AbsoluteData {
             )?;
         oxiplate_formatter.write_str("</p>")?;
         oxiplate_formatter.write_str("\n")?;
+        let _ = b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
+        let _ = b"{% extends \"extends-wrapper.html.oxip\" %}\n{% block content -%}\n  <h1>{{ title }}</h1>\n  <p>{{ message }}</p>\n{%- endblock %}\n";
         ::core::result::Result::Ok(())
     }
 }

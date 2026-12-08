@@ -19,6 +19,10 @@ impl ::core::fmt::Display for AbsoluteData {
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
         oxiplate_formatter.write_str("</p>")?;
         oxiplate_formatter.write_str("\n")?;
+        let _ =
+            b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
+        let _ =
+            b"{% extends \"extends-wrapper.html.oxip\" %}\n{% block content -%}\n  <h1>{{ title }}</h1>\n  <p>{{ message }}</p>\n{%- endblock %}\n";
         ::core::result::Result::Ok(())
     }
 }
@@ -157,6 +161,10 @@ fn attribute_list_vs_name_value() {
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
             oxiplate_formatter.write_str("</p>")?;
             oxiplate_formatter.write_str("\n")?;
+            let _ =
+                b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
+            let _ =
+                b"{% extends \"extends-wrapper.html.oxip\" %}\n{% block content -%}\n  <h1>{{ title }}</h1>\n  <p>{{ message }}</p>\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -178,6 +186,10 @@ fn attribute_list_vs_name_value() {
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
             oxiplate_formatter.write_str("</p>")?;
             oxiplate_formatter.write_str("\n")?;
+            let _ =
+                b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
+            let _ =
+                b"{% extends \"extends-wrapper.html.oxip\" %}\n{% block content -%}\n  <h1>{{ title }}</h1>\n  <p>{{ message }}</p>\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -278,6 +290,8 @@ impl ::core::fmt::Display for Comments {
         oxiplate_formatter.write_str("</p>")?;
         oxiplate_formatter.write_str("test")?;
         oxiplate_formatter.write_str("\n")?;
+        let _ =
+            b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
         ::core::result::Result::Ok(())
     }
 }
@@ -352,6 +366,8 @@ impl ::core::fmt::Display for Prefix {
         oxiplate_formatter.write_str("</p>")?;
         oxiplate_formatter.write_str("test")?;
         oxiplate_formatter.write_str("\n")?;
+        let _ =
+            b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
         ::core::result::Result::Ok(())
     }
 }
@@ -424,6 +440,8 @@ impl ::core::fmt::Display for Replace {
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
         oxiplate_formatter.write_str("</p>")?;
         oxiplate_formatter.write_str("\n")?;
+        let _ =
+            b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
         ::core::result::Result::Ok(())
     }
 }
@@ -498,6 +516,8 @@ impl ::core::fmt::Display for Suffix {
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
         oxiplate_formatter.write_str("</p>")?;
         oxiplate_formatter.write_str("\n")?;
+        let _ =
+            b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
         ::core::result::Result::Ok(())
     }
 }
@@ -600,6 +620,8 @@ fn named_endblock() {
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
             oxiplate_formatter.write_str("</p>")?;
             oxiplate_formatter.write_str("\n")?;
+            let _ =
+                b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }

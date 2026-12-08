@@ -340,6 +340,9 @@ struct ParsedTokens {
     /// - External without spans: `"template"`
     code: proc_macro2::TokenStream,
 
+    /// Tokens to include external template when spans are turned off.
+    include: Option<proc_macro2::TokenStream>,
+
     /// Block to display content from.
     block: Option<Ident>,
 
@@ -385,6 +388,7 @@ fn process_parsed_tokens<'a: 'b, 'b>(
         Ok(ParsedTokens {
             span,
             code: input,
+            include,
             block,
             path: origin,
             escaper_group_name: inferred_escaper_group_name,
@@ -419,7 +423,7 @@ fn process_parsed_tokens<'a: 'b, 'b>(
 
             // Build the `::std::fmt::Display` implementation for the struct.
             // (This is where the template is actually parsed.)
-            Ok(parse(state, tokens))
+            Ok(parse(state, tokens, include))
         }
     }
 }
@@ -629,6 +633,7 @@ fn parse_source_tokens_from_template(
         TemplateType::Inline => Ok(ParsedTokens {
             span,
             code: quote::quote_spanned! {span=> #template },
+            include: None,
             block,
             path: None,
             escaper_group_name: parse_escaper_group_name(escaper_group, template_type, state)?,
@@ -638,7 +643,7 @@ fn parse_source_tokens_from_template(
 
             let Expr::Lit(ExprLit {
                 attrs: _,
-                lit: Lit::Str(path),
+                lit: Lit::Str(relative_path),
             }) = template
             else {
                 let attr_span = attr.span();
@@ -647,32 +652,39 @@ fn parse_source_tokens_from_template(
                 }));
             };
 
-            let span = path.span();
-            let full_path = template_path(path, span)?;
+            let span = relative_path.span();
+            let absolute_path = template_path(relative_path, span)?;
 
             let escaper_group_name: Option<String> =
-                infer_escaper_group_name_from_path(&full_path, span, state)?;
+                infer_escaper_group_name_from_path(&absolute_path, span, state)?;
+            let path_literal = syn::LitStr::new(&absolute_path.to_string_lossy(), span);
 
             #[cfg(feature = "external-template-spans")]
-            let code = {
-                let path = syn::LitStr::new(&full_path.to_string_lossy(), span);
-                quote_spanned! {span=> include_str!(#path) }
-            };
+            let (code, include) = { (quote_spanned! {span=> include_str!(#path_literal) }, None) };
 
             #[cfg(not(feature = "external-template-spans"))]
-            let code = {
-                let template_string = fs::read_to_string(&full_path).expect(
+            let (code, include) = {
+                let template_string = fs::read_to_string(&absolute_path).expect(
                     "Template has already been checked to exist; perhaps a permissions issue?",
                 );
 
-                quote_spanned! {span=> #template_string }
+                (
+                    quote_spanned! {span=> #template_string },
+                    // Include file to ensure rustc is aware it affects compilation.
+                    // Immediately discard because the contents are unneeded.
+                    // Include bytes instead of str to avoid unnecessary overhead.
+                    Some(quote_spanned! {span=>
+                        let _ = include_bytes!(#path_literal);
+                    }),
+                )
             };
 
             Ok(ParsedTokens {
                 span,
                 code,
+                include,
                 block,
-                path: Some(full_path),
+                path: Some(absolute_path),
                 escaper_group_name,
             })
         }

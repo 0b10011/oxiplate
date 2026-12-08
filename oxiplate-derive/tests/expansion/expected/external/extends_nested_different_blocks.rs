@@ -21,6 +21,12 @@ impl ::core::fmt::Display for AbsoluteData {
         oxiplate_formatter.write_str("</p>")?;
         oxiplate_formatter.write_str("</main>")?;
         oxiplate_formatter.write_str("</body>\n")?;
+        let _ =
+            b"<DOCTYPE html>\n<head>\n  <title>{{ title }}</title>\n</head>\n<body>\n  {%- block body -%}{%- endblock -%}\n</body>\n";
+        let _ =
+            b"{% extends \"extends-nested-different-blocks-layout.html.oxip\" %}\n{% block body -%}\n  <main>\n    {%- block content -%}{%- endblock -%}\n  </main>\n{%- endblock %}";
+        let _ =
+            b"{% extends \"extends-nested-different-blocks-wrapper.html.oxip\" %}\n{% block content -%}\n  <h1>{{ title }}</h1>\n  <p>{{ message }}</p>\n{%- endblock %}\n";
         ::core::result::Result::Ok(())
     }
 }

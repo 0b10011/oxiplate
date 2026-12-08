@@ -43,6 +43,8 @@ fn block_none() {
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
             oxiplate_formatter.write_str("</p>")?;
             oxiplate_formatter.write_str("\n")?;
+            let _ =
+                b"<!DOCTYPE html>\n{% block title -%}\n    <h1>{{ title }}</h1>\n{%- endblock %}\n{% block content -%}\n    <p>{{ message }}</p>\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -110,6 +112,8 @@ fn block_title() {
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
             oxiplate_formatter.write_str("</h1>")?;
             let _ = self.message;
+            let _ =
+                b"<!DOCTYPE html>\n{% block title -%}\n    <h1>{{ title }}</h1>\n{%- endblock %}\n{% block content -%}\n    <p>{{ message }}</p>\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -177,6 +181,8 @@ fn block_content() {
             oxiplate_formatter.write_str("<p>")?;
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
             oxiplate_formatter.write_str("</p>")?;
+            let _ =
+                b"<!DOCTYPE html>\n{% block title -%}\n    <h1>{{ title }}</h1>\n{%- endblock %}\n{% block content -%}\n    <p>{{ message }}</p>\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }
@@ -246,6 +252,10 @@ fn block_extends() {
             oxiplate_formatter.write_str("</h1>\n  <p>")?;
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
             oxiplate_formatter.write_str("</p>")?;
+            let _ =
+                b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
+            let _ =
+                b"{% extends \"extends-wrapper.html.oxip\" %}\n{% block content -%}\n  <h1>{{ title }}</h1>\n  <p>{{ message }}</p>\n{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }

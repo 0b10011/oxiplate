@@ -152,6 +152,7 @@ fn replace() {
                     &::oxiplate::escapers::your_group::YourEscaper::bar,
                 )?;
             oxiplate_formatter.write_str("\n")?;
+            let _ = b"{% replace_escaper_group your_group %}\n{{ name }}\n{{ foo: name }}\n{{ bar: name }}\n";
             ::core::result::Result::Ok(())
         }
     }
