@@ -2,8 +2,10 @@
 resolver = "2"
 members = [
     "oxiplate",
+    "oxiplate-adapters",
     "oxiplate-derive",
     "oxiplate-traits",
+    "oxiplate-adapters/tests/crates/*",
     "oxiplate-derive/tests/crates/*",
     "oxiplate-derive/tests/config/crates/*",
     "oxiplate/tests/crates/*",

@@ -1,0 +1,26 @@
+[package]
+name = "oxiplate-adapters"
+version = "0.1.0"
+description = "Crate containing third-party adapters for Oxiplate."
+authors.workspace = true
+homepage.workspace = true
+repository.workspace = true
+categories.workspace = true
+keywords.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+axum_core_0_5 = { package = "axum-core", version = "0.5.6", optional = true }
+http = { version = "1", default-features = false }
+oxiplate-traits = { version = "0.3.0", path = "../oxiplate-traits" }
+
+[features]
+
+default = ["axum_core_0_5"]
+
+axum_core_0_5 = ["dep:axum_core_0_5"]
+
+[lints]
+workspace = true
