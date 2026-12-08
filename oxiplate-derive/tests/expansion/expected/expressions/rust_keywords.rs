@@ -165,9 +165,12 @@ Referee: {{ ref }}
             oxiplate_formatter.write_str("</title>\n<article>")?;
             oxiplate_formatter.write_str("Referee: ")?;
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.r#ref)))?;
+            let _ = b"Referee: {{ ref }}";
             oxiplate_formatter.write_str("\nshould be the same as:\nReferee: ")?;
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.r#ref)))?;
             oxiplate_formatter.write_str("</article>\n")?;
+            let _ =
+                b"<!DOCTYPE html>\n<title>{{ ref }}</title>\n<article>\n    {%- block body -%}\n        {% include \"rust-keywords/include.html.oxip\" -%}\n    {% endblock -%}\n</article>\n";
             ::core::result::Result::Ok(())
         }
     }

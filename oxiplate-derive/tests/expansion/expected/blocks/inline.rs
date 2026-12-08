@@ -278,6 +278,8 @@ fn block_extends() {
             oxiplate_formatter.write_str("</h1>\n  <p>")?;
             oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
             oxiplate_formatter.write_str("</p>")?;
+            let _ =
+                b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
             ::core::result::Result::Ok(())
         }
     }

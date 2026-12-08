@@ -49,6 +49,7 @@ impl ::oxiplate::Render for Html {
                 &::oxiplate::escapers::html::HtmlEscaper::text,
             )?;
         oxiplate_formatter.write_str("!</p>\n")?;
+        let _ = b"{% default_escaper_group html -%}\n<!DOCTYPE html>\n<p title=\"Hello {{ attr: name }}\">Hello {{ name }}!</p>\n<p>Goodbye {{ text: name }}!</p>\n";
         ::core::result::Result::Ok(())
     }
 }

@@ -611,6 +611,8 @@ impl ::core::fmt::Display for Extends {
         oxiplate_formatter.write_str(" ")?;
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
         oxiplate_formatter.write_str("</footer>\n")?;
+        let _ =
+            b"<!DOCTYPE html>\n<header>{{ value }}</header>\n<main>\n    {%- block content %}\n        {{- value }}\n        {%- let value = 19 %}\n        {{_ value }}\n    {%- endblock %}\n    {{_ value -}}\n</main>\n{% let value = 42 -%}\n<footer>\n    {%- block footer %}\n        {{- value }}\n        {%- let value = 89 %}\n        {{_ value }}\n    {%- endblock %}\n    {{_ value -}}\n</footer>\n";
         ::core::result::Result::Ok(())
     }
 }
@@ -694,6 +696,8 @@ impl ::core::fmt::Display for ExtendsDefault {
         oxiplate_formatter.write_str(" ")?;
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(value)))?;
         oxiplate_formatter.write_str("</footer>\n")?;
+        let _ =
+            b"<!DOCTYPE html>\n<header>{{ value }}</header>\n<main>\n    {%- block content %}\n        {{- value }}\n        {%- let value = 19 %}\n        {{_ value }}\n    {%- endblock %}\n    {{_ value -}}\n</main>\n{% let value = 42 -%}\n<footer>\n    {%- block footer %}\n        {{- value }}\n        {%- let value = 89 %}\n        {{_ value }}\n    {%- endblock %}\n    {{_ value -}}\n</footer>\n";
         ::core::result::Result::Ok(())
     }
 }

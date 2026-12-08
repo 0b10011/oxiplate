@@ -19,6 +19,11 @@ impl ::core::fmt::Display for AbsoluteData {
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
         oxiplate_formatter.write_str("</div>")?;
         oxiplate_formatter.write_str("\n")?;
+        let _ =
+            b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
+        let _ = b"{% extends \"extends-wrapper.html.oxip\" %}\n";
+        let _ =
+            b"{% extends \"extends-inner-wrapper-without-block.html.oxip\" %}\n{% block content -%}\n  <h2>{{ title }}</h2>\n  <div>{{ message }}</div>\n{%- endblock %}\n";
         ::core::result::Result::Ok(())
     }
 }

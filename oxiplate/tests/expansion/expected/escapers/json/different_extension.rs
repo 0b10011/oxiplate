@@ -40,6 +40,7 @@ impl ::oxiplate::Render for Json {
                 &::oxiplate::escapers::json::JsonEscaper::substring,
             )?;
         oxiplate_formatter.write_str("\"\n}\n")?;
+        let _ = b"{% default_escaper_group json -%}\n{\n    \"foo\": \"hello {{ name }}\",\n    \"bar\": \"goodbye {{ substring: name }}\"\n}\n";
         ::core::result::Result::Ok(())
     }
 }

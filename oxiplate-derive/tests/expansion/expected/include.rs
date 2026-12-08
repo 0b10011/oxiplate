@@ -19,6 +19,10 @@ impl ::core::fmt::Display for Include {
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
         oxiplate_formatter.write_str("</p>")?;
         oxiplate_formatter.write_str("\n")?;
+        let _ =
+            b"<!DOCTYPE html>\n<title>{{ title }}</title>\n{% block content -%}test{%- endblock %}\n";
+        let _ =
+            b"{% extends \"extends-wrapper.html.oxip\" %}\n{% block content -%}\n  <h1>{{ title }}</h1>\n  <p>{{ message }}</p>\n{%- endblock %}\n";
         ::core::result::Result::Ok(())
     }
 }
@@ -83,9 +87,12 @@ impl ::core::fmt::Display for IncludeDeep {
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.title)))?;
         oxiplate_formatter.write_str("</h1>\n")?;
         oxiplate_formatter.write_str("<p>foo</p>\n")?;
+        let _ = b"<p>foo</p>\n";
         oxiplate_formatter.write_str("\n<p>")?;
         oxiplate_formatter.write_str(&alloc::string::ToString::to_string(&(self.message)))?;
         oxiplate_formatter.write_str("</p>\n")?;
+        let _ =
+            b"<h1>{{ title }}</h1>\n{% include \"include.html.oxip\" %}\n<p>{{ message }}</p>\n";
         ::core::result::Result::Ok(())
     }
 }

@@ -89,9 +89,19 @@ impl<'a> ToTokensWithMutState<'a> for Template<'a> {
     }
 }
 
-pub(crate) fn parse<'a, 'b: 'a>(state: &mut State<'b>, tokens: TokenSlice<'a>) -> BuiltTokens {
+pub(crate) fn parse<'a, 'b: 'a>(
+    state: &mut State<'b>,
+    tokens: TokenSlice<'a>,
+    include: Option<TokenStream>,
+) -> BuiltTokens {
     match try_parse(state, tokens) {
-        Ok((_, template)) => template,
+        Ok((_, mut template)) => {
+            if let Some(include) = include {
+                template.0.append_all(include);
+            }
+
+            template
+        }
         Err(error) => Into::<Template>::into(error).to_tokens_with_mut_state(state),
     }
 }

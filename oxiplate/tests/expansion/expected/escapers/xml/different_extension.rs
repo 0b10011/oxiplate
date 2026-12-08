@@ -49,6 +49,7 @@ impl ::oxiplate::Render for Xml {
                 &::oxiplate::escapers::xml::XmlEscaper::text,
             )?;
         oxiplate_formatter.write_str("!</farewell>\n")?;
+        let _ = b"{% default_escaper_group xml -%}\n<?xml version=\"1.1\"?>\n<greeting name=\"{{ attr: name }}\">Hello {{ name }}!</greeting>\n<farewell>Goodbye {{ text: name }}!</farewell>\n";
         ::core::result::Result::Ok(())
     }
 }
