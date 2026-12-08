@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 
 use proc_macro::TokenStream;
 use proc_macro2::Span;
-use quote::{TokenStreamExt, quote, quote_spanned};
+use quote::{ToTokens, TokenStreamExt, quote, quote_spanned};
 use syn::parse::Parse;
 use syn::spanned::Spanned;
 use syn::token::Colon;
@@ -30,7 +30,7 @@ use syn::{
     Attribute, Data, DeriveInput, Expr, ExprLit, Ident, Lit, LitStr, MetaList, MetaNameValue,
 };
 
-use self::config::OptimizedRenderer;
+use self::config::{EscaperGroup, OptimizedRenderer};
 pub(crate) use self::source::Source;
 use self::source::SourceOwned;
 pub(crate) use self::state::State;
@@ -147,9 +147,17 @@ fn parse_input(
         ident, generics, ..
     } = &input;
 
-    let (mut template, estimated_length, template_type, optimized_renderer, block_to_output_status): (
+    let (
+        mut template,
+        estimated_length,
+        content_type,
+        template_type,
+        optimized_renderer,
+        block_to_output_status,
+    ): (
         proc_macro2::TokenStream,
         EstimatedLength,
+        ContentType,
         TemplateType,
         OptimizedRenderer,
         BlockToOutputStatus,
@@ -158,6 +166,9 @@ fn parse_input(
         Err((err, template_type, optimized_renderer)) => (
             err.to_compile_error(),
             EstimatedLength::new(0),
+            ContentType::new(
+                LitStr::new("text/plain; charset=utf-8", Span::call_site()).into_token_stream(),
+            ),
             template_type.unwrap_or(TemplateType::Inline),
             optimized_renderer,
             BlockToOutputStatus::Found,
@@ -184,6 +195,8 @@ fn parse_input(
 
     let where_clause = &generics.where_clause;
     let expanded = if *optimized_renderer {
+        #[cfg(not(feature = "_oxiplate"))]
+        let _ = content_type;
         #[cfg(not(feature = "_oxiplate"))]
         quote! {
             compile_error!(
@@ -224,6 +237,11 @@ fn parse_input(
 
                     ::core::result::Result::Ok(())
                 }
+
+                #[inline]
+                fn content_type(&self) -> &'static str {
+                    #content_type
+                }
             }
         }
     } else {
@@ -252,6 +270,7 @@ fn parse_input(
 type ParsedTemplate = (
     proc_macro2::TokenStream,
     EstimatedLength,
+    ContentType,
     TemplateType,
     OptimizedRenderer,
     BlockToOutputStatus,
@@ -315,9 +334,43 @@ fn parse_template_and_data(
     )
     .map_err(|err: syn::Error| (err, Some(template_type.clone()), optimized_renderer.clone()))?;
 
+    let escaper_group: Option<EscaperGroup> =
+        if let Some((_, ref escaper_group)) = state.default_escaper_group {
+            Some(escaper_group.to_owned())
+        } else if let Some((_, ref escaper_group)) = state.inferred_escaper_group {
+            Some(escaper_group.to_owned())
+        } else if let Some(ref escaper_group_name) = state.config.fallback_escaper_group {
+            state
+                .config
+                .escaper_groups
+                .get(escaper_group_name.as_str())
+                .cloned()
+        } else {
+            None
+        };
+
+    let content_type = if let Some(escaper_group) = escaper_group {
+        if let Ok(escaper_group_literal) =
+            syn::LitStr::new(&escaper_group.escaper, Span::call_site()).parse::<syn::Path>()
+        {
+            ContentType::new(
+                quote! { <#escaper_group_literal as ::oxiplate::Escaper> :: CONTENT_TYPE },
+            )
+        } else {
+            ContentType::new(
+                LitStr::new("text/plain; charset=utf-8", Span::call_site()).into_token_stream(),
+            )
+        }
+    } else {
+        ContentType::new(
+            LitStr::new("text/plain; charset=utf-8", Span::call_site()).into_token_stream(),
+        )
+    };
+
     Ok((
         template,
         estimated_length,
+        content_type,
         template_type,
         optimized_renderer,
         state.block_to_output_status(),
@@ -434,6 +487,20 @@ enum TemplateType {
     Inline,
     Extends,
     Include,
+}
+
+struct ContentType(proc_macro2::TokenStream);
+
+impl ContentType {
+    pub(crate) fn new(content_type: proc_macro2::TokenStream) -> Self {
+        Self(content_type)
+    }
+}
+
+impl ToTokens for ContentType {
+    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
+        tokens.append_all(self.0.clone());
+    }
 }
 
 /// Parse the attributes to figure out what type of template this struct references.

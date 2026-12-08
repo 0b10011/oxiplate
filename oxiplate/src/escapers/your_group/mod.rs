@@ -23,6 +23,8 @@ pub enum YourEscaper {
 impl Escaper for YourEscaper {
     const DEFAULT: Self = Self::foo;
 
+    const CONTENT_TYPE: &'static str = "text/plain; charset=utf-8";
+
     type TextHandler<'a, T: 'a> = TextHandlerForYourGroup<'a, T>;
 
     #[inline]
