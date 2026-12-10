@@ -125,13 +125,26 @@ where
     <Self as Parser<'a>>::TokenKind: Debug + PartialEq + Eq,
 {
     type TokenKind;
+    type IntermediateOutput;
     type Output;
 
     #[must_use]
     fn parse(
         &self,
         tokens: TokenSlice<'a, Self::TokenKind>,
-    ) -> Res<'a, Self::TokenKind, Self::Output>;
+    ) -> Res<'a, Self::TokenKind, Self::Output> {
+        let (tokens, value) = self.parser().parse(tokens)?;
+
+        Ok((tokens, self.convert(value)?))
+    }
+
+    #[must_use]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>;
+
+    #[must_use]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>>;
 }
 
 impl<'a, K, F> Parser<'a> for &F
@@ -140,10 +153,17 @@ where
     F: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;
+    type IntermediateOutput = <F as Parser<'a>>::IntermediateOutput;
     type Output = <F as Parser<'a>>::Output;
 
-    fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
-        (**self).parse(tokens)
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        <F as Parser>::parser(self)
+    }
+
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        <F as Parser>::convert(self, value)
     }
 }
 
@@ -178,13 +198,26 @@ macro_rules! tuple {
             $($generic: Parser<'a, TokenKind = K>),+
         {
             type TokenKind = K;
+            type IntermediateOutput = Option<()>;
             type Output = ($(<$generic as Parser<'a>>::Output,)+);
 
             #[inline]
-            fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+            fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output>
+            {
                 $(let (tokens, $var) = self.$id.parse(tokens)?;)+
 
                 Ok((tokens, ($($var,)+)))
+            }
+
+            #[expect(dead_code)]
+            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+            {
+                none()
+            }
+
+            #[expect(dead_code)]
+            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+                Err(Error::Multiple(vec![]))
             }
         }
     };
@@ -204,15 +237,28 @@ macro_rules! tuple {
             $generic2: Parser<'a, TokenKind = K>
         {
             type TokenKind = K;
+            type IntermediateOutput = Option<()>;
             type Output = ($(<$generic1 as Parser<'a>>::Output,)+ <$generic2 as Parser<'a>>::Output);
 
             #[inline]
-            fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+            fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output>
+            {
                 unimplemented!(
                     "Attempting to use a tuple with {} values for parsing, but only {} values are currently supported. Consider adding additional member tokens to the `tuple!()` invocation, or reducing the number of items in the tuple.",
                     $id2 + 1,
                     $id2
                 );
+            }
+
+            #[expect(dead_code)]
+            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+            {
+                none()
+            }
+
+            #[expect(dead_code)]
+            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+                Err(Error::Multiple(vec![]))
             }
         }
     };
