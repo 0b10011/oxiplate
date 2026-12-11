@@ -87,12 +87,9 @@ impl<'a> Parser<'a> for CowParser<'a> {
         &self,
         (prefix, expression): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            Cow {
-                prefix: prefix.source().clone(),
-                expression: Box::new(expression),
-            },
-        ))
+        Ok(Cow {
+            prefix: prefix.source().clone(),
+            expression: Box::new(expression),
+        })
     }
 }

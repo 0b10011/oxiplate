@@ -55,11 +55,8 @@ impl<'a> Parser<'a> for InferredTypeParser<'a> {
 
     #[inline]
     fn convert(&self, underscore: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            InferredType {
-                source: underscore.source().to_owned(),
-            },
-        ))
+        Ok(InferredType {
+            source: underscore.source().to_owned(),
+        })
     }
 }

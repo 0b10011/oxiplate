@@ -222,7 +222,7 @@ impl<'a> Parser<'a> for PossiblyNegativeLiteralExpressionParser<'a> {
         &self,
         (sign, literal): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((tokens, PossiblyNegativeLiteralExpression { sign, literal }))
+        Ok(PossiblyNegativeLiteralExpression { sign, literal })
     }
 }
 

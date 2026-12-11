@@ -155,12 +155,9 @@ impl<'a> Parser<'a> for FloatParser<'a> {
 
     #[inline]
     fn convert(&self, float: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            Float {
-                source: float.source().clone(),
-            },
-        ))
+        Ok(Float {
+            source: float.source().clone(),
+        })
     }
 }
 

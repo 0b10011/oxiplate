@@ -76,12 +76,9 @@ impl<'a> Parser<'a> for ImplTraitTypeOneBoundParser<'a> {
         &self,
         (r#impl, trait_bound): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            ImplTraitTypeOneBound {
-                r#impl: r#impl.source().clone(),
-                trait_bound,
-            },
-        ))
+        Ok(ImplTraitTypeOneBound {
+            r#impl: r#impl.source().clone(),
+            trait_bound,
+        })
     }
 }

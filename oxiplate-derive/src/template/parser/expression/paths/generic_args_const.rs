@@ -98,7 +98,7 @@ impl<'a> Parser<'a> for GenericArgsConstParser<'a> {
         &self,
         generic_args_const: Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((tokens, generic_args_const))
+        Ok(generic_args_const)
     }
 }
 

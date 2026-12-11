@@ -101,6 +101,6 @@ impl<'a> Parser<'a> for SimplePathSegmentParser<'a> {
         &self,
         simple_path_segment: Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((tokens, simple_path_segment))
+        Ok(simple_path_segment)
     }
 }

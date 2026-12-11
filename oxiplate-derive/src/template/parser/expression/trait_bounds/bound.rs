@@ -83,6 +83,6 @@ impl<'a> Parser<'a> for BoundParser<'a> {
 
     #[inline]
     fn convert(&self, bound: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok((tokens, bound))
+        Ok(bound)
     }
 }
