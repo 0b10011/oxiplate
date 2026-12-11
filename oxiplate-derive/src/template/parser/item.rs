@@ -175,7 +175,6 @@ impl<'a> Parser<'a> for TagParser<'a> {
         Ok((tokens, items))
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
@@ -183,7 +182,6 @@ impl<'a> Parser<'a> for TagParser<'a> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
@@ -258,7 +256,6 @@ impl<'a> Parser<'a> for TagStartParser<'a> {
         Ok((tokens, (whitespace.map(Item::Whitespace), open, source)))
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
@@ -266,7 +263,6 @@ impl<'a> Parser<'a> for TagStartParser<'a> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
@@ -389,7 +385,6 @@ impl<'a> Parser<'a> for TrailingWhitespaceParser<'a> {
         }
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
@@ -397,7 +392,6 @@ impl<'a> Parser<'a> for TrailingWhitespaceParser<'a> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
@@ -486,7 +480,6 @@ impl<'a> Parser<'a> for TagEndParser<'a> {
         Ok((tokens, (trailing_whitespace, token.source().clone())))
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
@@ -494,7 +487,6 @@ impl<'a> Parser<'a> for TagEndParser<'a> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
@@ -540,7 +532,6 @@ impl<'a> Parser<'a> for TagOpenParser<'a> {
         ))
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
@@ -548,7 +539,6 @@ impl<'a> Parser<'a> for TagOpenParser<'a> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
