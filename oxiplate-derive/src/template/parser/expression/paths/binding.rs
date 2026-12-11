@@ -75,13 +75,10 @@ impl<'a> Parser<'a> for GenericArgsBindingParser<'a> {
         &self,
         (path_segment, equals, r#type): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            GenericArgsBinding {
-                path_segment,
-                equals,
-                r#type,
-            },
-        ))
+        Ok(GenericArgsBinding {
+            path_segment,
+            equals,
+            r#type,
+        })
     }
 }

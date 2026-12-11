@@ -72,7 +72,7 @@ impl<'a> Parser<'a> for TraitBoundInnerParser<'a> {
         &self,
         (prefix, type_path): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((tokens, TraitBoundInner { prefix, type_path }))
+        Ok(TraitBoundInner { prefix, type_path })
     }
 }
 

@@ -70,12 +70,9 @@ impl<'a> Parser<'a> for LifetimeParser<'a> {
         &self,
         (apostrophe, identifier): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            Lifetime {
-                apostrophe: apostrophe.source().clone(),
-                identifier,
-            },
-        ))
+        Ok(Lifetime {
+            apostrophe: apostrophe.source().clone(),
+            identifier,
+        })
     }
 }

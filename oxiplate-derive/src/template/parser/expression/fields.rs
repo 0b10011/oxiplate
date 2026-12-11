@@ -75,16 +75,13 @@ impl<'a> Parser<'a> for FieldsParser<'a> {
         &self,
         (period, ident): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            Box::new(|expression: Expression<'a>| {
-                Fields {
-                    expression: Box::new(expression),
-                    period,
-                    ident,
-                }
-                .into()
-            }),
-        ))
+        Ok(Box::new(|expression: Expression<'a>| {
+            Fields {
+                expression: Box::new(expression),
+                period,
+                ident,
+            }
+            .into()
+        }))
     }
 }

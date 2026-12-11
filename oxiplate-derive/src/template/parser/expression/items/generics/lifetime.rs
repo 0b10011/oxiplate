@@ -87,6 +87,6 @@ impl<'a> Parser<'a> for LifetimeParamParser<'a> {
         &self,
         (lifetime, bounds): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((tokens, LifetimeParam { lifetime, bounds }))
+        Ok(LifetimeParam { lifetime, bounds })
     }
 }

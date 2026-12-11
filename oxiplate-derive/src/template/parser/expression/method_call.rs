@@ -81,16 +81,13 @@ impl<'a> Parser<'a> for MethodCallParser<'a> {
         &self,
         (period, segment, arguments): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            Box::new(|expression: Expression<'a>| {
-                Expression::MethodCall(MethodCall {
-                    expression: Box::new(expression),
-                    period,
-                    segment,
-                    arguments,
-                })
-            }),
-        ))
+        Ok(Box::new(|expression: Expression<'a>| {
+            Expression::MethodCall(MethodCall {
+                expression: Box::new(expression),
+                period,
+                segment,
+                arguments,
+            })
+        }))
     }
 }

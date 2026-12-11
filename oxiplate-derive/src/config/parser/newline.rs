@@ -26,6 +26,6 @@ impl<'a> Parser<'a> for NewlineParser<'a> {
 
     #[inline]
     fn convert(&self, newline: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok((tokens, Item::Newline(newline.source().clone())))
+        Ok(Item::Newline(newline.source().clone()))
     }
 }

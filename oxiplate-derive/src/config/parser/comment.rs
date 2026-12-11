@@ -15,7 +15,7 @@ pub(in crate::config::parser) struct CommentParser<'a> {
 
 impl<'a> Parser<'a> for CommentParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (&'a Token<'a>, &'a Source<'a>);
     type Output = Item<'a>;
 
     #[inline]
@@ -36,14 +36,11 @@ impl<'a> Parser<'a> for CommentParser<'a> {
         &self,
         (comment, newline): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            Item::Comment(
-                comment
-                    .source()
-                    .clone()
-                    .merge(newline, "Newline expected after comment"),
-            ),
+        Ok(Item::Comment(
+            comment
+                .source()
+                .clone()
+                .merge(newline, "Newline expected after comment"),
         ))
     }
 }

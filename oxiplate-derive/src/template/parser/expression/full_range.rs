@@ -65,11 +65,8 @@ impl<'a> Parser<'a> for FullRangeParser<'a> {
 
     #[inline]
     fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            FullRange {
-                source: token.source().clone(),
-            },
-        ))
+        Ok(FullRange {
+            source: token.source().clone(),
+        })
     }
 }

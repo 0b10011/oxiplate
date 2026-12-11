@@ -103,13 +103,10 @@ impl<'a> Parser<'a> for TypeParamParser<'a> {
         &self,
         (identifier, bounds, r#type): Self::IntermediateOutput,
     ) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            TypeParam {
-                identifier,
-                bounds,
-                r#type,
-            },
-        ))
+        Ok(TypeParam {
+            identifier,
+            bounds,
+            r#type,
+        })
     }
 }
