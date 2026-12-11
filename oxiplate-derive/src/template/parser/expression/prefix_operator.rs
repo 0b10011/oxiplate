@@ -1,4 +1,5 @@
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(crate) struct PrefixOperator<'a> {
@@ -84,18 +85,14 @@ pub(in crate::template::parser) struct PrefixOperatorParser<'a> {
 
 impl<'a> Parser<'a> for PrefixOperatorParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = PrefixOperator<'a>;
 
     #[inline]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, token) = alt((
+        alt((
             take(TokenKind::Ampersand),
             take(TokenKind::And),
             take(TokenKind::Asterisk),
@@ -106,8 +103,10 @@ impl<'a> Parser<'a> for PrefixOperatorParser<'a> {
             #[cfg(feature = "_unreachable")]
             take(TokenKind::Equal),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let kind = match token.kind() {
             TokenKind::Ampersand => PrefixOperatorKind::Borrow,
             TokenKind::And => PrefixOperatorKind::DoubleBorrow,
@@ -124,12 +123,9 @@ impl<'a> Parser<'a> for PrefixOperatorParser<'a> {
             }
         };
 
-        Ok((
-            tokens,
-            PrefixOperator {
-                source: token.source(),
-                kind,
-            },
-        ))
+        Ok(PrefixOperator {
+            source: token.source(),
+            kind,
+        })
     }
 }
