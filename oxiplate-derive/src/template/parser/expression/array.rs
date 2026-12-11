@@ -70,11 +70,7 @@ impl<'a> Parser<'a> for ArrayParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (open, leading_items, trailing_item, length_expression, close)) = (
+        (
             take(TokenKind::OpenBracket),
             many0(ArrayItem::parse(true)),
             // Last array item doesn't need a comma after it,
@@ -92,8 +88,13 @@ impl<'a> Parser<'a> for ArrayParser<'a> {
                 take(TokenKind::CloseBracket),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open, leading_items, trailing_item, length_expression, close): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let mut source = open.source().clone();
 
         let mut items = vec![];
@@ -115,16 +116,12 @@ impl<'a> Parser<'a> for ArrayParser<'a> {
 
         source = source.merge(close.source(), "`]` should follow item");
 
-        Ok((
-            tokens,
-            Array {
-                items,
-                length_expression: length_expression.map(|(semicolon, expression)| {
-                    (semicolon.source().clone(), Box::new(expression))
-                }),
-                source,
-            },
-        ))
+        Ok(Array {
+            items,
+            length_expression: length_expression
+                .map(|(semicolon, expression)| (semicolon.source().clone(), Box::new(expression))),
+            source,
+        })
     }
 }
 

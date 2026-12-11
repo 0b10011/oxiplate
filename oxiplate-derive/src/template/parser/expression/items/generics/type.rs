@@ -80,7 +80,11 @@ pub(in crate::template::parser) struct TypeParamParser<'a> {
 
 impl<'a> Parser<'a> for TypeParamParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        Identifier<'a>,
+        Option<(Source<'a>, Option<Box<Bounds<'a>>>)>,
+        Option<(Source<'a>, Box<Type<'a>>)>,
+    );
     type Output = TypeParam<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-TypeParam>

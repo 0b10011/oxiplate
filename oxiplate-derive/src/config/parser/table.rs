@@ -26,7 +26,7 @@ impl<'a> Parser<'a> for TableParser<'a> {
         Vec<(Key<'a>, &'a Token<'a>)>,
         Key<'a>,
         &'a Token<'a>,
-        Source<'a>,
+        &'a Source<'a>,
     );
     type Output = Item<'a>;
 
@@ -77,6 +77,6 @@ impl<'a> Parser<'a> for TableParser<'a> {
 
         let expression = Expression::new(ancestor_keys, key, None, source);
 
-        Ok((tokens, Item::Expression(expression)))
+        Ok(Item::Expression(expression))
     }
 }

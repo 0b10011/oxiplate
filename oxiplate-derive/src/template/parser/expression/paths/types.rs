@@ -84,9 +84,19 @@ pub(in crate::template::parser) struct TypeListParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
+type FirstTypes<'a> = Vec<(Type<'a>, Source<'a>)>;
+type LastType<'a> = Option<(Type<'a>, Option<Source<'a>>)>;
+type OptionalTypeNoBounds<'a> = Option<(Source<'a>, Source<'a>, TypeNoBounds<'a>)>;
+
 impl<'a> Parser<'a> for TypeListParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        Source<'a>,
+        FirstTypes<'a>,
+        LastType<'a>,
+        Source<'a>,
+        OptionalTypeNoBounds<'a>,
+    );
     type Output = TypeList<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypeList>
@@ -94,17 +104,7 @@ impl<'a> Parser<'a> for TypeListParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        type FirstTypes<'a> = Vec<(Type<'a>, Source<'a>)>;
-        type LastType<'a> = Option<(Type<'a>, Option<Source<'a>>)>;
-        type OptionalTypeNoBounds<'a> = Option<(Source<'a>, Source<'a>, TypeNoBounds<'a>)>;
-        let (tokens, (open_paren, mut first_types, last_type, close_paren, type_no_bounds)): (
-            _,
-            (Source, FirstTypes, LastType, Source, OptionalTypeNoBounds),
-        ) = (
+        (
             into(take(TokenKind::OpenParenthese)),
             many0((Type::parser(), into(take(TokenKind::Comma)))),
             ignore_recoverable_errors((
@@ -118,8 +118,13 @@ impl<'a> Parser<'a> for TypeListParser<'a> {
                 TypeNoBounds::parser(),
             )),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_paren, mut first_types, last_type, close_paren, type_no_bounds): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let last_type = if last_type.is_some() {
             last_type
         } else {
@@ -151,14 +156,11 @@ impl<'a> Parser<'a> for TypeListParser<'a> {
             None
         };
 
-        Ok((
-            tokens,
-            TypeList {
-                first_types: first_types.into_iter().collect(),
-                last_type,
-                parentheses,
-                type_no_bounds,
-            },
-        ))
+        Ok(TypeList {
+            first_types: first_types.into_iter().collect(),
+            last_type,
+            parentheses,
+            type_no_bounds,
+        })
     }
 }

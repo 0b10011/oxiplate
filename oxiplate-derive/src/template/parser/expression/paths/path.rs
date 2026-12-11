@@ -1,6 +1,7 @@
 use super::path_segment::TypePathSegment;
 use crate::template::parser::expression::types::no_bounds::TypeNoBounds;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypePath>
 #[derive(Debug)]
@@ -83,7 +84,11 @@ pub(in crate::template::parser) struct TypePathParser<'a> {
 
 impl<'a> Parser<'a> for TypePathParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        Option<&'a Token<'a>>,
+        TypePathSegment<'a>,
+        Vec<(&'a Token<'a>, TypePathSegment<'a>)>,
+    );
     type Output = TypePath<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypePath>
@@ -114,13 +119,10 @@ impl<'a> Parser<'a> for TypePathParser<'a> {
             })
             .collect();
 
-        Ok((
-            tokens,
-            TypePath {
-                leading_separator,
-                first_segment,
-                additional_segments,
-            },
-        ))
+        Ok(TypePath {
+            leading_separator,
+            first_segment,
+            additional_segments,
+        })
     }
 }

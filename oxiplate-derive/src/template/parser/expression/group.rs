@@ -1,5 +1,6 @@
 use super::{Expression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// A parenthesized group.
 /// E.g., `(a + b)`.
@@ -47,7 +48,7 @@ pub(in crate::template::parser) struct GroupParser<'a> {
 
 impl<'a> Parser<'a> for GroupParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (&'a Token<'a>, Expression<'a>, &'a Token<'a>);
     type Output = Group<'a>;
 
     /// Parse a parenthesized group.
@@ -74,15 +75,12 @@ impl<'a> Parser<'a> for GroupParser<'a> {
             .source()
             .merge(close.source(), "`)` expected after expression");
 
-        Ok((
-            tokens,
-            Group {
-                expression: Box::new(expression),
-                source: open
-                    .source()
-                    .clone()
-                    .merge(&source, "Expression and `)` expected after `(`"),
-            },
-        ))
+        Ok(Group {
+            expression: Box::new(expression),
+            source: open
+                .source()
+                .clone()
+                .merge(&source, "Expression and `)` expected after `(`"),
+        })
     }
 }

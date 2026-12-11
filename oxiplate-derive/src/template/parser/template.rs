@@ -6,6 +6,7 @@ use super::r#static::parse_static;
 use super::{Item, Static};
 #[cfg(coverage_nightly)]
 use crate::Source;
+use crate::parser::Never;
 use crate::state::Scope;
 use crate::template::parser::item::parse_trailing_whitespace;
 use crate::template::tokenizer::WhitespaceAdjustmentTagPreference;

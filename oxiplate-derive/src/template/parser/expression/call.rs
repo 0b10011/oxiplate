@@ -50,7 +50,7 @@ pub(in crate::template::parser) struct CallParser<'a> {
 
 impl<'a> Parser<'a> for CallParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ArgumentsGroup<'a>;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a call expression (`expr(args)`).
@@ -64,14 +64,11 @@ impl<'a> Parser<'a> for CallParser<'a> {
 
     #[inline]
     fn convert(&self, arguments: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok((
-            tokens,
-            Box::new(|expression: Expression<'a>| {
-                Expression::Call(Call {
-                    expression: Box::new(expression),
-                    arguments,
-                })
-            }),
-        ))
+        Ok(Box::new(|expression: Expression<'a>| {
+            Expression::Call(Call {
+                expression: Box::new(expression),
+                arguments,
+            })
+        }))
     }
 }

@@ -1,5 +1,5 @@
 use super::no_bounds::TypeNoBounds;
-use crate::template::parser::expression::KeywordParser;
+use crate::template::parser::expression::{Keyword, KeywordParser};
 use crate::template::parser::prelude::*;
 
 /// See: <https://doc.rust-lang.org/reference/types/inferred.html#railroad-InferredType>
@@ -42,7 +42,7 @@ pub(in crate::template::parser) struct InferredTypeParser<'a> {
 
 impl<'a> Parser<'a> for InferredTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Keyword<'a>;
     type Output = InferredType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/inferred.html#railroad-InferredType>

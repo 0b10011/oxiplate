@@ -42,7 +42,7 @@ pub(in crate::template::parser) struct NeverParser<'a> {
 
 impl<'a> Parser<'a> for NeverParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Source<'a>;
     type Output = Never<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/never.html#railroad-NeverType>

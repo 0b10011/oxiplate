@@ -67,7 +67,7 @@ impl<'a> Parser<'a> for ExpressionParser<'a> {
         &'a Token<'a>,
         Value<'a>,
         Option<&'a Token<'a>>,
-        Source<'a>,
+        &'a Source<'a>,
     );
     type Output = Item<'a>;
 
@@ -125,7 +125,7 @@ impl<'a> Parser<'a> for ExpressionParser<'a> {
             source,
         };
 
-        Ok((tokens, Item::Expression(expression)))
+        Ok(Item::Expression(expression))
     }
 }
 

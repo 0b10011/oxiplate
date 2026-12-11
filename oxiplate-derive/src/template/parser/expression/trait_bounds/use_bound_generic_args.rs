@@ -67,11 +67,7 @@ impl<'a> Parser<'a> for UseBoundGenericArgsParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (less_than, (mut first_generics, last_generic), greater_than)) = (
+        (
             take(TokenKind::LessThan),
             (
                 many0((UseBoundGenericArg::parser(), take(TokenKind::Comma))),
@@ -85,8 +81,13 @@ impl<'a> Parser<'a> for UseBoundGenericArgsParser<'a> {
                 take(TokenKind::GreaterThan),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (less_than, (mut first_generics, last_generic), greater_than): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let last_generic = if last_generic.is_some() {
             last_generic
                 .map(|(generic, comma)| (generic, comma.map(|comma| comma.source().clone())))
@@ -112,17 +113,14 @@ impl<'a> Parser<'a> for UseBoundGenericArgsParser<'a> {
 
         source = source.merge(greater_than.source(), "`>` expected after generics");
 
-        Ok((
-            tokens,
-            UseBoundGenericArgs {
-                first_generics: first_generics
-                    .into_iter()
-                    .map(|(generic, comma)| (generic, comma.source().clone()))
-                    .collect(),
-                last_generic,
-                source,
-            },
-        ))
+        Ok(UseBoundGenericArgs {
+            first_generics: first_generics
+                .into_iter()
+                .map(|(generic, comma)| (generic, comma.source().clone()))
+                .collect(),
+            last_generic,
+            source,
+        })
     }
 }
 

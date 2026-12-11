@@ -3,6 +3,7 @@ use proc_macro2::Literal;
 use super::LiteralExpression;
 use crate::template::parser::expression::Expression;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(in crate::template::parser) struct Integer<'a> {
@@ -61,7 +62,7 @@ pub(in crate::template::parser) struct IntegerParser<'a> {
 
 impl<'a> Parser<'a> for IntegerParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = &Source<'a>;
+    type IntermediateOutput = &'a Source<'a>;
     type Output = Integer<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/tokens.html#number-literals>
@@ -69,12 +70,12 @@ impl<'a> Parser<'a> for IntegerParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        (alt((
+        alt((
             into(take(TokenKind::DecLiteral)),
             into(take(TokenKind::BinLiteral)),
             into(take(TokenKind::OctLiteral)),
             into(take(TokenKind::HexLiteral)),
-        )))
+        ))
     }
 
     #[inline]
@@ -94,7 +95,7 @@ impl<'a> Parser<'a> for IntegerParser<'a> {
         };
         literal.set_span(source.span_token());
 
-        Ok((tokens, Integer { source, literal }))
+        Ok(Integer { source, literal })
     }
 }
 
@@ -143,7 +144,7 @@ pub(in crate::template::parser) struct FloatParser<'a> {
 
 impl<'a> Parser<'a> for FloatParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = Float<'a>;
 
     #[inline]
@@ -193,7 +194,7 @@ pub(in crate::template::parser) struct NumberParser<'a> {
 
 impl<'a> Parser<'a> for NumberParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Self::Output;
     type Output = Number<'a>;
 
     /// Parse a number.
@@ -202,11 +203,12 @@ impl<'a> Parser<'a> for NumberParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((into(Integer::parser()), into(Float::parser())))
     }
 
     #[inline]
     fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        alt((into(Integer::parser()), into(Float::parser()))).parse(tokens)
+        Ok(value)
     }
 }
 

@@ -66,7 +66,7 @@ pub(in crate::template::parser) struct BoundParser<'a> {
 
 impl<'a> Parser<'a> for BoundParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Self::Output;
     type Output = Bound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-Bound>

@@ -68,7 +68,7 @@ pub(in crate::template::parser) struct TypeParser<'a> {
 
 impl<'a> Parser<'a> for TypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Self::Output;
     type Output = Type<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types.html#railroad-Type>
@@ -76,15 +76,15 @@ impl<'a> Parser<'a> for TypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         alt((
             into(ImplTraitType::parser()),
             into(TraitObjectType::parser()),
             into(TypeNoBounds::parser()),
         ))
-        .parse(tokens)
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(value)
     }
 }

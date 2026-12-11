@@ -1,6 +1,6 @@
-use crate::template::parser::expression::KeywordParser;
 use crate::template::parser::expression::trait_bounds::trait_bound::TraitBound;
 use crate::template::parser::expression::types::no_bounds::TypeNoBounds;
+use crate::template::parser::expression::{Keyword, KeywordParser};
 use crate::template::parser::prelude::*;
 
 /// See: <https://doc.rust-lang.org/reference/types/impl-trait.html#railroad-ImplTraitTypeOneBound>
@@ -54,7 +54,7 @@ pub(in crate::template::parser) struct ImplTraitTypeOneBoundParser<'a> {
 
 impl<'a> Parser<'a> for ImplTraitTypeOneBoundParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (Keyword<'a>, Option<TraitBound<'a>>);
     type Output = ImplTraitTypeOneBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/impl-trait.html#railroad-ImplTraitTypeOneBound>

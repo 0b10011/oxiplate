@@ -58,7 +58,7 @@ pub(in crate::template::parser) struct FieldsParser<'a> {
 
 impl<'a> Parser<'a> for FieldsParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (Source<'a>, Identifier<'a>);
     type Output = Box<NestedExpression<'a>>;
 
     /// Parse a field (`expr.ident`).

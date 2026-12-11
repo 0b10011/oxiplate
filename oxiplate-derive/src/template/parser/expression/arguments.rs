@@ -1,5 +1,6 @@
 use super::{Expression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 pub(crate) type FirstArgument<'a> = Box<Expression<'a>>;
 pub(crate) type RemainingArguments<'a> = Vec<(Source<'a>, Expression<'a>)>;
@@ -74,18 +75,24 @@ pub(in crate::template::parser) struct ArgumentsParser<'a> {
 
 impl<'a> Parser<'a> for ArgumentsParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        (
+            Option<(
+                Expression<'a>,
+                Vec<(&'a Token<'a>, Expression<'a>)>,
+                Option<&'a Token<'a>>,
+            )>,
+            &'a Token<'a>,
+        ),
+    );
     type Output = ArgumentsGroup<'a>;
 
     #[inline]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (open_paren, (parsed_arguments, close_paren))) = (
+        (
             take(TokenKind::OpenParenthese),
             cut(
                 "Expected comma-separated list of arguments followed by `)`",
@@ -99,8 +106,13 @@ impl<'a> Parser<'a> for ArgumentsParser<'a> {
                 ),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_paren, (parsed_arguments, close_paren)): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let arguments = if let Some((first_argument, parsed_remaining_arguments, trailing_comma)) =
             parsed_arguments
         {
@@ -118,13 +130,10 @@ impl<'a> Parser<'a> for ArgumentsParser<'a> {
             None
         };
 
-        Ok((
-            tokens,
-            ArgumentsGroup {
-                open_paren: open_paren.source().clone(),
-                arguments,
-                close_paren: close_paren.source().clone(),
-            },
-        ))
+        Ok(ArgumentsGroup {
+            open_paren: open_paren.source().clone(),
+            arguments,
+            close_paren: close_paren.source().clone(),
+        })
     }
 }

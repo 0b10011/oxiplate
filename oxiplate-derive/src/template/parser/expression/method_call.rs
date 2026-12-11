@@ -60,7 +60,7 @@ pub(in crate::template::parser) struct MethodCallParser<'a> {
 
 impl<'a> Parser<'a> for MethodCallParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (Source<'a>, PathExprSegment<'a>, ArgumentsGroup<'a>);
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a method call expression (`expr.method(args)`).

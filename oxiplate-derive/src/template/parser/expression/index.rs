@@ -1,5 +1,6 @@
 use super::{Expression, NestedExpression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// Index expression (`expr[expr]`).
 ///
@@ -61,7 +62,7 @@ pub(in crate::template::parser) struct IndexParser<'a> {
 
 impl<'a> Parser<'a> for IndexParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (&'a Token<'a>, Expression<'a>, &'a Token<'a>);
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses an index expression (`expr[expr]`).
@@ -91,15 +92,12 @@ impl<'a> Parser<'a> for IndexParser<'a> {
             .merge(&index.source(), "Index expected after `[`")
             .merge(close_bracket.source(), "`]` expected after index");
 
-        Ok((
-            tokens,
-            Box::new(|expression: Expression<'a>| {
-                Expression::Index(Index {
-                    expression: Box::new(expression),
-                    brackets,
-                    index: Box::new(index),
-                })
-            }),
-        ))
+        Ok(Box::new(|expression: Expression<'a>| {
+            Expression::Index(Index {
+                expression: Box::new(expression),
+                brackets,
+                index: Box::new(index),
+            })
+        }))
     }
 }

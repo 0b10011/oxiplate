@@ -2,6 +2,7 @@ use super::Type;
 use super::no_bounds::TypeNoBounds;
 use crate::template::parser::expression::{Expression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/types/array.html#railroad-ArrayType>
 #[derive(Debug)]
@@ -55,7 +56,13 @@ pub(in crate::template::parser) struct ArrayTypeParser<'a> {
 
 impl<'a> Parser<'a> for ArrayTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        Type<'a>,
+        Source<'a>,
+        Expression<'a>,
+        &'a Token<'a>,
+    );
     type Output = ArrayType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/array.html#railroad-ArrayType>
@@ -85,14 +92,11 @@ impl<'a> Parser<'a> for ArrayTypeParser<'a> {
             .merge(&expression.source(), "Expression should follow `;`")
             .merge(close_bracket.source(), "`]` should follow expression");
 
-        Ok((
-            tokens,
-            ArrayType {
-                r#type: Box::new(r#type),
-                semicolon,
-                expression: Box::new(expression),
-                source,
-            },
-        ))
+        Ok(ArrayType {
+            r#type: Box::new(r#type),
+            semicolon,
+            expression: Box::new(expression),
+            source,
+        })
     }
 }

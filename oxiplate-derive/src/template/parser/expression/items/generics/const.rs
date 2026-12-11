@@ -81,7 +81,13 @@ pub(in crate::template::parser) struct ConstParamParser<'a> {
 
 impl<'a> Parser<'a> for ConstParamParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        Keyword<'a>,
+        Identifier<'a>,
+        Source<'a>,
+        Type<'a>,
+        Option<(Source<'a>, ConstParamValue<'a>)>,
+    );
     type Output = ConstParam<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-ConstParam>

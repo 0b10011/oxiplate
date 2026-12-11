@@ -99,7 +99,7 @@ pub(in crate::template::parser) struct RawPointerTypeParser<'a> {
 
 impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = (_, Source<'a>, _);
+    type IntermediateOutput = (Source<'a>, Source<'a>, TypeNoBounds<'a>);
     type Output = RawPointerType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/pointer.html#railroad-RawPointerType>

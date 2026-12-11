@@ -55,7 +55,7 @@ pub(in crate::template::parser) struct GenericArgsBindingParser<'a> {
 
 impl<'a> Parser<'a> for GenericArgsBindingParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (TypePathSegment<'a>, Source<'a>, Type<'a>);
     type Output = GenericArgsBinding<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgsBinding>
