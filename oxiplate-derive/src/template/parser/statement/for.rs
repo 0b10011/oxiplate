@@ -155,18 +155,26 @@ pub(in crate::template::parser) struct ForParser<'a> {
 
 impl<'a> Parser<'a> for ForParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, Pattern<'a>, Keyword<'a>, Expression<'a>);
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, for_keyword) = KeywordParser::new("for").parse(tokens)?;
-
-        let (tokens, (pattern, in_keyword, expression)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
+            KeywordParser::new("for"),
             cut("Expected a pattern", Pattern::parser()),
             cut("Expected 'in'", KeywordParser::new("in")),
             cut("Expected an expression after `in`", expression(true)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (for_keyword, pattern, in_keyword, expression): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = for_keyword
             .source()
             .clone()
@@ -174,22 +182,19 @@ impl<'a> Parser<'a> for ForParser<'a> {
             .merge(in_keyword.source(), "`in` expected after whitespace")
             .merge(&expression.source(), "Expression expected after whitespace");
 
-        Ok((
-            tokens,
-            Statement {
-                kind: For {
-                    for_keyword,
-                    pattern,
-                    in_keyword,
-                    expression,
-                    template: Template(vec![]),
-                    otherwise: None,
-                    is_ended: false,
-                }
-                .into(),
-                source,
-            },
-        ))
+        Ok(Statement {
+            kind: For {
+                for_keyword,
+                pattern,
+                in_keyword,
+                expression,
+                template: Template(vec![]),
+                otherwise: None,
+                is_ended: false,
+            }
+            .into(),
+            source,
+        })
     }
 }
 
@@ -204,18 +209,22 @@ pub(in crate::template::parser) struct EndForParser<'a> {
 
 impl<'a> Parser<'a> for EndForParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, output) = KeywordParser::new("endfor").parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        KeywordParser::new("endfor")
+    }
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::EndFor,
-                source: output.source().clone(),
-            },
-        ))
+    #[inline]
+    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(Statement {
+            kind: StatementKind::EndFor,
+            source: output.source().clone(),
+        })
     }
 }
 
@@ -264,10 +273,19 @@ pub(in crate::template::parser) struct BreakParser<'a> {
 
 impl<'a> Parser<'a> for BreakParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Break<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        into(KeywordParser::new("break")).parse(tokens)
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        into(KeywordParser::new("break"))
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(value)
     }
 }
 
@@ -316,9 +334,18 @@ pub(in crate::template::parser) struct ContinueParser<'a> {
 
 impl<'a> Parser<'a> for ContinueParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Continue<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        into(KeywordParser::new("continue")).parse(tokens)
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        into(KeywordParser::new("continue"))
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(value)
     }
 }

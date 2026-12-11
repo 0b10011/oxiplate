@@ -5,7 +5,7 @@ use proc_macro2::{Ident, Literal};
 use super::{Statement, StatementKind, StaticType};
 use crate::state::Scope;
 use crate::template::parser::Item;
-use crate::template::parser::expression::{KeywordParser, String};
+use crate::template::parser::expression::{Keyword, KeywordParser, String};
 use crate::template::parser::prelude::*;
 use crate::template::parser::template::Template;
 
@@ -172,34 +172,40 @@ pub(in crate::template::parser) struct ExtendsParser<'a> {
 
 impl<'a> Parser<'a> for ExtendsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, String<'a>);
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (extends_keyword, path)) = (
-        KeywordParser::new("extends"),
-        cut(
-            r#"Expected path to template to extend (e.g., `{% extends "path/to/template.html.oxip" %}`)"#,
-            String::parser(),
-        ),
-    )
-        .parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
+            KeywordParser::new("extends"),
+            cut(
+                r#"Expected path to template to extend (e.g., `{% extends "path/to/template.html.oxip" %}`)"#,
+                String::parser(),
+            ),
+        )
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (extends_keyword, path): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = extends_keyword
             .source()
             .clone()
             .merge(path.source(), "Path expected after `\"`");
 
-        Ok((
-            tokens,
-            Statement {
-                kind: Extends {
-                    blocks: HashMap::new(),
-                    path,
-                    template: Template(vec![]),
-                }
-                .into(),
-                source,
-            },
-        ))
+        Ok(Statement {
+            kind: Extends {
+                blocks: HashMap::new(),
+                path,
+                template: Template(vec![]),
+            }
+            .into(),
+            source,
+        })
     }
 }

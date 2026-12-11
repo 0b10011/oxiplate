@@ -1,5 +1,6 @@
 use super::prefix_operator::PrefixOperator;
 use super::{Expression, expression};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 /// Prefixed expression.
@@ -47,9 +48,9 @@ pub(in crate::template::parser) struct PrefixedParser<'a> {
 
 impl<'a> Parser<'a> for PrefixedParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = Prefixed<'a>;
 
-    /// Parses an expression prefixed with an operator.
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         let (tokens, operator) = PrefixOperator::parser().parse(tokens)?;
 
@@ -70,5 +71,16 @@ impl<'a> Parser<'a> for PrefixedParser<'a> {
                 expression: Box::new(expression),
             },
         ))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

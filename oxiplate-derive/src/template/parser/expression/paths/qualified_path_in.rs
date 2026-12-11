@@ -67,11 +67,18 @@ pub(in crate::template::parser) struct QualifiedPathInTypeParser<'a> {
 
 impl<'a> Parser<'a> for QualifiedPathInTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        QualifiedPathType<'a>,
+        Vec<(Source<'a>, TypePathSegment<'a>)>,
+    );
     type Output = QualifiedPathInType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-QualifiedPathInType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (qualified_path, type_path_segments)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             QualifiedPathType::parser(),
             cut(
                 "`::` and type path segment expected after qualified path type",
@@ -81,14 +88,16 @@ impl<'a> Parser<'a> for QualifiedPathInTypeParser<'a> {
                 )),
             ),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            QualifiedPathInType {
-                qualified_path,
-                type_path_segments,
-            },
-        ))
+    #[inline]
+    fn convert(
+        &self,
+        (qualified_path, type_path_segments): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        Ok(QualifiedPathInType {
+            qualified_path,
+            type_path_segments,
+        })
     }
 }

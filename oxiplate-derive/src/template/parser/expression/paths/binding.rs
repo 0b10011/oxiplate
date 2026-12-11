@@ -55,24 +55,30 @@ pub(in crate::template::parser) struct GenericArgsBindingParser<'a> {
 
 impl<'a> Parser<'a> for GenericArgsBindingParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (TypePathSegment<'a>, Source<'a>, Type<'a>);
     type Output = GenericArgsBinding<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgsBinding>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (path_segment, equals, r#type)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             TypePathSegment::parser(),
             into(take(TokenKind::Equal)),
             cut("Expected type after `=`", Type::parser()),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            GenericArgsBinding {
-                path_segment,
-                equals,
-                r#type,
-            },
-        ))
+    #[inline]
+    fn convert(
+        &self,
+        (path_segment, equals, r#type): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        Ok(GenericArgsBinding {
+            path_segment,
+            equals,
+            r#type,
+        })
     }
 }

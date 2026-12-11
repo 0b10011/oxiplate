@@ -42,12 +42,19 @@ pub(in crate::template::parser) struct NeverParser<'a> {
 
 impl<'a> Parser<'a> for NeverParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Source<'a>;
     type Output = Never<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/never.html#railroad-NeverType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, source) = into(take(TokenKind::Exclamation)).parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        into(take(TokenKind::Exclamation))
+    }
 
-        Ok((tokens, Never { source }))
+    #[inline]
+    fn convert(&self, source: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(Never { source })
     }
 }

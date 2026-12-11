@@ -1,4 +1,5 @@
 use super::{Expression, expression};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::Token;
 
@@ -63,10 +64,20 @@ pub(in crate::template::parser) struct ArrayParser<'a> {
 
 impl<'a> Parser<'a> for ArrayParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        Vec<ArrayItem<'a>>,
+        Option<ArrayItem<'a>>,
+        Option<(&'a Token<'a>, Expression<'a>)>,
+        &'a Token<'a>,
+    );
     type Output = Array<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open, leading_items, trailing_item, length_expression, close)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenBracket),
             many0(ArrayItem::parse(true)),
             // Last array item doesn't need a comma after it,
@@ -84,8 +95,13 @@ impl<'a> Parser<'a> for ArrayParser<'a> {
                 take(TokenKind::CloseBracket),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open, leading_items, trailing_item, length_expression, close): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let mut source = open.source().clone();
 
         let mut items = vec![];
@@ -107,16 +123,12 @@ impl<'a> Parser<'a> for ArrayParser<'a> {
 
         source = source.merge(close.source(), "`]` should follow item");
 
-        Ok((
-            tokens,
-            Array {
-                items,
-                length_expression: length_expression.map(|(semicolon, expression)| {
-                    (semicolon.source().clone(), Box::new(expression))
-                }),
-                source,
-            },
-        ))
+        Ok(Array {
+            items,
+            length_expression: length_expression
+                .map(|(semicolon, expression)| (semicolon.source().clone(), Box::new(expression))),
+            source,
+        })
     }
 }
 
@@ -154,6 +166,7 @@ pub(in crate::template::parser) struct ArrayItemParser<'a> {
 
 impl<'a> Parser<'a> for ArrayItemParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = ArrayItem<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -185,5 +198,16 @@ impl<'a> Parser<'a> for ArrayItemParser<'a> {
                 source,
             },
         ))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

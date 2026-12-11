@@ -1,6 +1,6 @@
-use crate::template::parser::expression::KeywordParser;
 use crate::template::parser::expression::trait_bounds::trait_bound::TraitBound;
 use crate::template::parser::expression::types::no_bounds::TypeNoBounds;
+use crate::template::parser::expression::{Keyword, KeywordParser};
 use crate::template::parser::prelude::*;
 
 /// See: <https://doc.rust-lang.org/reference/types/impl-trait.html#railroad-ImplTraitTypeOneBound>
@@ -54,25 +54,31 @@ pub(in crate::template::parser) struct ImplTraitTypeOneBoundParser<'a> {
 
 impl<'a> Parser<'a> for ImplTraitTypeOneBoundParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, Option<TraitBound<'a>>);
     type Output = ImplTraitTypeOneBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/impl-trait.html#railroad-ImplTraitTypeOneBound>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (r#impl, trait_bound)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             KeywordParser::new("impl"),
             cut(
                 "Trait bound expected after `impl`",
                 ignore_recoverable_errors(TraitBound::parser()),
             ),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            ImplTraitTypeOneBound {
-                r#impl: r#impl.source().clone(),
-                trait_bound,
-            },
-        ))
+    #[inline]
+    fn convert(
+        &self,
+        (r#impl, trait_bound): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        Ok(ImplTraitTypeOneBound {
+            r#impl: r#impl.source().clone(),
+            trait_bound,
+        })
     }
 }

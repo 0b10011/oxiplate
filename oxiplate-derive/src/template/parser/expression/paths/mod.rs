@@ -56,10 +56,19 @@ pub(in crate::template::parser) struct GenericArgsParser<'a> {
 
 impl<'a> Parser<'a> for GenericArgsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = GenericArgs<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgs>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        alt((into(GenericArgList::parser()), into(TypeList::parser()))).parse(tokens)
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((into(GenericArgList::parser()), into(TypeList::parser())))
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(value)
     }
 }

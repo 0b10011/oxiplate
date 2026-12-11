@@ -1,6 +1,7 @@
 use super::Type;
 use super::no_bounds::TypeNoBounds;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/types.html#railroad-ParenthesizedType>
 #[derive(Debug)]
@@ -44,29 +45,35 @@ pub(in crate::template::parser) struct ParenthesizedTypeParser<'a> {
 
 impl<'a> Parser<'a> for ParenthesizedTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (&'a Token<'a>, Type<'a>, &'a Token<'a>);
     type Output = ParenthesizedType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types.html#railroad-ParenthesizedType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open, r#type, close)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenParenthese),
             cut("Type expected after `(`", Type::parser()),
             cut("`)` expected after type", take(TokenKind::CloseParenthese)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open, r#type, close): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = open
             .source()
             .clone()
             .merge(&r#type.source(), "Type expected after `(`")
             .merge(close.source(), "`)` expected after type");
 
-        Ok((
-            tokens,
-            ParenthesizedType {
-                r#type: Box::new(r#type),
-                source,
-            },
-        ))
+        Ok(ParenthesizedType {
+            r#type: Box::new(r#type),
+            source,
+        })
     }
 }

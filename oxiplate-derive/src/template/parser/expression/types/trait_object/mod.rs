@@ -1,6 +1,7 @@
 pub(in crate::template::parser) mod trait_object_one_bound;
 
 use super::Type;
+use crate::parser::Never;
 use crate::template::parser::expression::KeywordParser;
 use crate::template::parser::expression::trait_bounds::bounds::Bounds;
 use crate::template::parser::prelude::*;
@@ -76,6 +77,7 @@ pub(in crate::template::parser) struct TraitObjectTypeParser<'a> {
 
 impl<'a> Parser<'a> for TraitObjectTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = TraitObjectType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/trait-object.html#railroad-TraitObjectType>
@@ -91,5 +93,16 @@ impl<'a> Parser<'a> for TraitObjectTypeParser<'a> {
         let (tokens, bounds) = Bounds::parser().parse(tokens)?;
 
         Ok((tokens, TraitObjectType::Static { bounds }))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

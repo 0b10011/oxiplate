@@ -3,6 +3,7 @@ use proc_macro2::{Ident, Punct};
 use crate::template::parser::expression::Identifier;
 use crate::template::parser::expression::paths::args::GenericArg;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-Lifetime>
 #[derive(Debug)]
@@ -51,22 +52,28 @@ pub(in crate::template::parser) struct LifetimeParser<'a> {
 
 impl<'a> Parser<'a> for LifetimeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (&'a Token<'a>, Identifier<'a>);
     type Output = Lifetime<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-Lifetime>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (apostrophe, identifier)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::Apostrophe),
             cut("Expected identifier", Identifier::parser()),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            Lifetime {
-                apostrophe: apostrophe.source().clone(),
-                identifier,
-            },
-        ))
+    #[inline]
+    fn convert(
+        &self,
+        (apostrophe, identifier): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        Ok(Lifetime {
+            apostrophe: apostrophe.source().clone(),
+            identifier,
+        })
     }
 }

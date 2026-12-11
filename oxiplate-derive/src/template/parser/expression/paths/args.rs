@@ -5,6 +5,7 @@ use super::generic_args_const::GenericArgsConst;
 use crate::template::parser::expression::trait_bounds::lifetime::Lifetime;
 use crate::template::parser::expression::types::Type;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgList>
 #[derive(Debug)]
@@ -69,12 +70,23 @@ pub(in crate::template::parser) struct GenericArgListParser<'a> {
 
 impl<'a> Parser<'a> for GenericArgListParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        (
+            Vec<(GenericArg<'a>, Source<'a>)>,
+            Option<(GenericArg<'a>, Option<Source<'a>>)>,
+        ),
+        &'a Token<'a>,
+    );
     type Output = GenericArgList<'a>;
 
     /// `GenericArgList` plus wrapping `<` and `>`.
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgList>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (less_than, (mut first_generics, last_generic), greater_than)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::LessThan),
             (
                 many0((GenericArg::parser(), into(take(TokenKind::Comma)))),
@@ -88,8 +100,13 @@ impl<'a> Parser<'a> for GenericArgListParser<'a> {
                 take(TokenKind::GreaterThan),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (less_than, (mut first_generics, last_generic), greater_than): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let last_generic = if last_generic.is_some() {
             last_generic
         } else {
@@ -114,14 +131,11 @@ impl<'a> Parser<'a> for GenericArgListParser<'a> {
 
         source = source.merge(greater_than.source(), "`>` expected after generics");
 
-        Ok((
-            tokens,
-            GenericArgList {
-                first_generics,
-                last_generic,
-                source,
-            },
-        ))
+        Ok(GenericArgList {
+            first_generics,
+            last_generic,
+            source,
+        })
     }
 }
 
@@ -182,10 +196,14 @@ pub(in crate::template::parser) struct GenericArgParser<'a> {
 
 impl<'a> Parser<'a> for GenericArgParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = GenericArg<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArg>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
         alt((
             into(Lifetime::parser()),
             into(GenericArgsBinding::parser()),
@@ -193,6 +211,10 @@ impl<'a> Parser<'a> for GenericArgParser<'a> {
             into(Type::parser()),
             into(GenericArgsConst::parser()),
         ))
-        .parse(tokens)
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(value)
     }
 }

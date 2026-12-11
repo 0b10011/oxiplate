@@ -1,6 +1,7 @@
 use super::arguments::{ArgumentsGroup, arguments};
 use super::{Expression, Identifier, NestedExpression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// `expr | filter(args)`
 #[derive(Debug)]
@@ -117,18 +118,32 @@ pub(in crate::template::parser) struct FilterParser<'a> {
 
 impl<'a> Parser<'a> for FilterParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        Option<&'a Token<'a>>,
+        Identifier<'a>,
+        Option<ArgumentsGroup<'a>>,
+    );
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses filters (`expr | filter()`).
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (vertical_bar, cow_prefix, name, arguments)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::VerticalBar),
             ignore_recoverable_errors(take(TokenKind::GreaterThan)),
             cut("Expected a filter name", Identifier::parser()),
             ignore_recoverable_errors(arguments()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (vertical_bar, cow_prefix, name, arguments): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let callback = Box::new(move |expression: Expression<'a>| {
             Expression::Filter(Filter {
                 name,
@@ -139,6 +154,6 @@ impl<'a> Parser<'a> for FilterParser<'a> {
             })
         });
 
-        Ok((tokens, callback))
+        Ok(callback)
     }
 }

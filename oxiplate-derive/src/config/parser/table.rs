@@ -21,13 +21,20 @@ pub(in crate::config::parser) struct TableParser<'a> {
 
 impl<'a> Parser<'a> for TableParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        Vec<(Key<'a>, &'a Token<'a>)>,
+        Key<'a>,
+        &'a Token<'a>,
+        &'a Source<'a>,
+    );
     type Output = Item<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open_bracket, ancestors, key, close_bracket, newline)): (
-            _,
-            (_, Vec<(Key, _)>, Key, _, _),
-        ) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::BracketOpen),
             many0((into(string()), take(TokenKind::DotSeparator))),
             into(string()),
@@ -37,8 +44,13 @@ impl<'a> Parser<'a> for TableParser<'a> {
                 newline_or_eof(),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_bracket, ancestors, key, close_bracket, newline): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let mut ancestor_keys = Vec::with_capacity(ancestors.len());
         let mut ancestor_source = None;
         for (ancestor, dot) in ancestors {
@@ -65,6 +77,6 @@ impl<'a> Parser<'a> for TableParser<'a> {
 
         let expression = Expression::new(ancestor_keys, key, None, source);
 
-        Ok((tokens, Item::Expression(expression)))
+        Ok(Item::Expression(expression))
     }
 }

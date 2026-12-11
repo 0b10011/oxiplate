@@ -1,5 +1,6 @@
 use super::{Expression, NestedExpression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// Index expression (`expr[expr]`).
 ///
@@ -61,6 +62,7 @@ pub(in crate::template::parser) struct IndexParser<'a> {
 
 impl<'a> Parser<'a> for IndexParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (&'a Token<'a>, Expression<'a>, &'a Token<'a>);
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses an index expression (`expr[expr]`).
@@ -68,29 +70,34 @@ impl<'a> Parser<'a> for IndexParser<'a> {
     /// See:
     /// - <https://doc.rust-lang.org/reference/expressions/array-expr.html#array-and-slice-indexing-expressions>
     /// - <https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open_bracket, index, close_bracket)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenBracket),
             cut("Expected an expression after `[`", expression(true)),
             cut("Expected `]`", take(TokenKind::CloseBracket)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_bracket, index, close_bracket): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let brackets = open_bracket
             .source()
             .clone()
             .merge(&index.source(), "Index expected after `[`")
             .merge(close_bracket.source(), "`]` expected after index");
 
-        Ok((
-            tokens,
-            Box::new(|expression: Expression<'a>| {
-                Expression::Index(Index {
-                    expression: Box::new(expression),
-                    brackets,
-                    index: Box::new(index),
-                })
-            }),
-        ))
+        Ok(Box::new(|expression: Expression<'a>| {
+            Expression::Index(Index {
+                expression: Box::new(expression),
+                brackets,
+                index: Box::new(index),
+            })
+        }))
     }
 }

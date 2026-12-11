@@ -1,5 +1,5 @@
 use super::use_bound_generic_args::UseBoundGenericArgs;
-use crate::template::parser::expression::KeywordParser;
+use crate::template::parser::expression::{Keyword, KeywordParser};
 use crate::template::parser::prelude::*;
 
 /// Between `first_bounds` and `last_bound`,
@@ -48,21 +48,27 @@ pub(in crate::template::parser) struct UseBoundParser<'a> {
 
 impl<'a> Parser<'a> for UseBoundParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, UseBoundGenericArgs<'a>);
     type Output = UseBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-UseBound>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (r#use, use_bound_generic_args)) =
-            (KeywordParser::new("use"), UseBoundGenericArgs::parser()).parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (KeywordParser::new("use"), UseBoundGenericArgs::parser())
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (r#use, use_bound_generic_args): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let r#use = r#use.source().clone();
 
-        Ok((
-            tokens,
-            UseBound {
-                r#use,
-                use_bound_generic_args,
-            },
-        ))
+        Ok(UseBound {
+            r#use,
+            use_bound_generic_args,
+        })
     }
 }

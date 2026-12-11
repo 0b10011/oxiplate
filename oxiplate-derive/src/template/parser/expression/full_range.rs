@@ -1,5 +1,6 @@
 use super::Expression;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// `..` that represents a range
 /// where the start/end matches whatever it is applied to.
@@ -51,18 +52,22 @@ pub(in crate::template::parser) struct FullRangeParser<'a> {
 
 impl<'a> Parser<'a> for FullRangeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = FullRange<'a>;
 
     /// Parses a full range expression (`..`).
     /// See: <https://doc.rust-lang.org/core/ops/struct.RangeFull.html>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, token) = take(TokenKind::RangeExclusive).parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        take(TokenKind::RangeExclusive)
+    }
 
-        Ok((
-            tokens,
-            FullRange {
-                source: token.source().clone(),
-            },
-        ))
+    #[inline]
+    fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(FullRange {
+            source: token.source().clone(),
+        })
     }
 }

@@ -58,24 +58,30 @@ pub(in crate::template::parser) struct FieldsParser<'a> {
 
 impl<'a> Parser<'a> for FieldsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Source<'a>, Identifier<'a>);
     type Output = Box<NestedExpression<'a>>;
 
     /// Parse a field (`expr.ident`).
     /// See: <https://doc.rust-lang.org/reference/expressions/field-expr.html#railroad-FieldExpression>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (period, ident)) =
-            (into(take(TokenKind::Period)), Identifier::parser()).parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (into(take(TokenKind::Period)), Identifier::parser())
+    }
 
-        Ok((
-            tokens,
-            Box::new(|expression: Expression<'a>| {
-                Fields {
-                    expression: Box::new(expression),
-                    period,
-                    ident,
-                }
-                .into()
-            }),
-        ))
+    #[inline]
+    fn convert(
+        &self,
+        (period, ident): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        Ok(Box::new(|expression: Expression<'a>| {
+            Fields {
+                expression: Box::new(expression),
+                period,
+                ident,
+            }
+            .into()
+        }))
     }
 }

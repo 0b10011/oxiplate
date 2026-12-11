@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use super::{Parser, Res, TokenSlice};
+use super::{Error, Never, Parser, Res, TokenSlice};
 
 /// Builds a parser that matches the provided parser
 /// while ignoring recoverable errors.
@@ -38,6 +38,7 @@ where
     P: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;
+    type IntermediateOutput = Option<()>;
     type Output = Option<<P as Parser<'a>>::Output>;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
@@ -46,5 +47,16 @@ where
             Err(err) if err.is_recoverable() => Ok((tokens, None)),
             Err(err) => Err(err),
         }
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

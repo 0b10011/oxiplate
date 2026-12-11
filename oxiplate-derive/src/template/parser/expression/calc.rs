@@ -1,5 +1,6 @@
 use super::operator::Operator;
 use super::{Expression, NestedExpression, expression, parse_operator};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 /// A calculation (`a + b`).
@@ -54,6 +55,7 @@ pub(in crate::template::parser) struct CalcParser<'a> {
 
 impl<'a> Parser<'a> for CalcParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Operator<'a>;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a calculation (`a + b`).
@@ -80,5 +82,16 @@ impl<'a> Parser<'a> for CalcParser<'a> {
         });
 
         Ok((tokens, callback))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

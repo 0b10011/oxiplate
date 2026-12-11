@@ -3,6 +3,7 @@ use proc_macro2::Literal;
 use super::LiteralExpression;
 use crate::template::parser::expression::Expression;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(in crate::template::parser) struct Integer<'a> {
@@ -61,18 +62,24 @@ pub(in crate::template::parser) struct IntegerParser<'a> {
 
 impl<'a> Parser<'a> for IntegerParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = &'a Source<'a>;
     type Output = Integer<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/tokens.html#number-literals>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, source): (_, &Source) = (alt((
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
             into(take(TokenKind::DecLiteral)),
             into(take(TokenKind::BinLiteral)),
             into(take(TokenKind::OctLiteral)),
             into(take(TokenKind::HexLiteral)),
-        )))
-        .parse(tokens)?;
+        ))
+    }
 
+    #[inline]
+    fn convert(&self, source: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let mut literal = match source.as_str().parse::<Literal>() {
             Ok(literal) => literal,
             Err(error) => {
@@ -88,7 +95,7 @@ impl<'a> Parser<'a> for IntegerParser<'a> {
         };
         literal.set_span(source.span_token());
 
-        Ok((tokens, Integer { source, literal }))
+        Ok(Integer { source, literal })
     }
 }
 
@@ -137,17 +144,21 @@ pub(in crate::template::parser) struct FloatParser<'a> {
 
 impl<'a> Parser<'a> for FloatParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = Float<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, float) = take(TokenKind::Float).parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        take(TokenKind::Float)
+    }
 
-        Ok((
-            tokens,
-            Float {
-                source: float.source().clone(),
-            },
-        ))
+    #[inline]
+    fn convert(&self, float: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(Float {
+            source: float.source().clone(),
+        })
     }
 }
 
@@ -183,12 +194,21 @@ pub(in crate::template::parser) struct NumberParser<'a> {
 
 impl<'a> Parser<'a> for NumberParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Number<'a>;
 
     /// Parse a number.
     /// See: <https://doc.rust-lang.org/reference/tokens.html#number-literals>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        alt((into(Integer::parser()), into(Float::parser()))).parse(tokens)
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((into(Integer::parser()), into(Float::parser())))
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(value)
     }
 }
 

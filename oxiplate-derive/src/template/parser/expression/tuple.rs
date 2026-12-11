@@ -46,10 +46,19 @@ pub(in crate::template::parser) struct TupleParser<'a> {
 
 impl<'a> Parser<'a> for TupleParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        Vec<TupleItem<'a>>,
+        Option<TupleItem<'a>>,
+        &'a Token<'a>,
+    );
     type Output = Tuple<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open, leading_items, trailing_item, close)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenParenthese),
             context(
                 "Expected at least one tuple item",
@@ -63,8 +72,13 @@ impl<'a> Parser<'a> for TupleParser<'a> {
                 take(TokenKind::CloseParenthese),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open, leading_items, trailing_item, close): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let mut source = open.source().clone();
 
         let mut items = vec![];
@@ -80,7 +94,7 @@ impl<'a> Parser<'a> for TupleParser<'a> {
 
         source = source.merge(close.source(), "`)` should follow item");
 
-        Ok((tokens, Tuple { items, source }))
+        Ok(Tuple { items, source })
     }
 }
 
@@ -118,36 +132,41 @@ pub(in crate::template::parser) struct TupleItemParser<'a> {
 
 impl<'a> Parser<'a> for TupleItemParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Expression<'a>, Option<&'a Token<'a>>);
     type Output = TupleItem<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (expression, comma)) = if self.require_comma {
-            let (tokens, (expression, comma)) = (
-                context("Expected an expression", expression(true)),
-                context("Expected `,` after expression", take(TokenKind::Comma)),
-            )
-                .parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
+            context("Expected an expression", expression(true)),
+            ignore_recoverable_errors(take(TokenKind::Comma)),
+        )
+    }
 
-            (tokens, (expression, Some(comma)))
-        } else {
-            (
-                context("Expected an expression", expression(true)),
-                ignore_recoverable_errors(take(TokenKind::Comma)),
-            )
-                .parse(tokens)?
-        };
+    #[inline]
+    fn convert(
+        &self,
+        (expression, comma): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        if self.require_comma && comma.is_none() {
+            return Err(Error::Recoverable {
+                message: "Comma expected after expression".to_string(),
+                source: expression.source().clone(),
+                is_eof: false,
+                previous_error: None,
+            });
+        }
 
         let source = expression
             .source()
             .merge_some(comma.map(Token::source), "Comma expected after expression");
 
-        Ok((
-            tokens,
-            TupleItem {
-                expression,
-                comma: comma.map(|token| token.source().clone()),
-                source,
-            },
-        ))
+        Ok(TupleItem {
+            expression,
+            comma: comma.map(|token| token.source().clone()),
+            source,
+        })
     }
 }

@@ -3,6 +3,7 @@ use super::statement::{StatementKind, statement};
 use super::r#static::StaticType;
 use super::writ::writ;
 use super::{Statement, Static, Writ};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::{TagKind, WhitespacePreference};
 
@@ -145,6 +146,7 @@ pub(in crate::template::parser) struct TagParser<'a> {
 
 impl<'a> Parser<'a> for TagParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = Vec<Item<'a>>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -172,6 +174,17 @@ impl<'a> Parser<'a> for TagParser<'a> {
 
         Ok((tokens, items))
     }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 pub(in crate::template::parser) fn tag_start<'a>() -> TagStartParser<'a> {
@@ -185,6 +198,7 @@ pub(in crate::template::parser) struct TagStartParser<'a> {
 
 impl<'a> Parser<'a> for TagStartParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = (Option<Item<'a>>, TagOpen<'a>, Source<'a>);
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -241,6 +255,17 @@ impl<'a> Parser<'a> for TagStartParser<'a> {
 
         Ok((tokens, (whitespace.map(Item::Whitespace), open, source)))
     }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 pub(in crate::template::parser) fn parse_trailing_whitespace<'a>(
@@ -262,6 +287,7 @@ pub(in crate::template::parser) struct TrailingWhitespaceParser<'a> {
 
 impl<'a> Parser<'a> for TrailingWhitespaceParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = Option<Item<'a>>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -358,6 +384,17 @@ impl<'a> Parser<'a> for TrailingWhitespaceParser<'a> {
             WhitespacePreference::Indifferent => Ok((tokens, None)),
         }
     }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 pub(in crate::template::parser) fn tag_end<'a>(expected_kind: TagKind) -> TagEndParser<'a> {
@@ -373,6 +410,7 @@ pub(in crate::template::parser) struct TagEndParser<'a> {
 
 impl<'a> Parser<'a> for TagEndParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = (Option<Item<'a>>, Source<'a>);
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -441,6 +479,17 @@ impl<'a> Parser<'a> for TagEndParser<'a> {
 
         Ok((tokens, (trailing_whitespace, token.source().clone())))
     }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 pub(in crate::template::parser) fn tag_open<'a>() -> TagOpenParser<'a> {
@@ -454,6 +503,7 @@ pub(in crate::template::parser) struct TagOpenParser<'a> {
 
 impl<'a> Parser<'a> for TagOpenParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = TagOpen<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -480,6 +530,17 @@ impl<'a> Parser<'a> for TagOpenParser<'a> {
                 whitespace_preference: whitespace_preference.clone(),
             },
         ))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 

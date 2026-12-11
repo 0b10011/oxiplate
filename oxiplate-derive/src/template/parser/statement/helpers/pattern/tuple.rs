@@ -2,6 +2,7 @@ use std::collections::HashSet;
 
 use super::Pattern;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(crate) struct Tuple<'a> {
@@ -77,10 +78,21 @@ pub(in crate::template::parser) struct TupleParser<'a> {
 
 impl<'a> Parser<'a> for TupleParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        (
+            Vec<(Pattern<'a>, &'a Token<'a>)>,
+            Option<Pattern<'a>>,
+            &'a Token<'a>,
+        ),
+    );
     type Output = Tuple<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open_paren, (fields_and_commas, last_field, close_paren))) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenParenthese),
             (
                 many1((
@@ -91,8 +103,13 @@ impl<'a> Parser<'a> for TupleParser<'a> {
                 cut("Expected `)`", take(TokenKind::CloseParenthese)),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_paren, (fields_and_commas, last_field, close_paren)): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let mut source = open_paren.source().clone();
 
         let mut values = Vec::with_capacity(fields_and_commas.len());
@@ -116,14 +133,11 @@ impl<'a> Parser<'a> for TupleParser<'a> {
             "Closing brace expected after whitespace",
         );
 
-        Ok((
-            tokens,
-            Tuple {
-                values,
-                last_value,
-                remaining: None,
-                source,
-            },
-        ))
+        Ok(Tuple {
+            values,
+            last_value,
+            remaining: None,
+            source,
+        })
     }
 }

@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use super::{Error, Parser, Res, TokenSlice};
+use super::{Error, Never, Parser, Res, TokenSlice};
 
 /// Builds a parser that returns the first `Ok()` result
 /// from the parsers in the tuple.
@@ -57,10 +57,11 @@ macro_rules! alt {
     (impl $($id:tt $generic:ident),+) => {
         impl<'a, K, O, $($generic),+> Parser<'a> for Alt<($($generic,)+)>
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic: Parser<'a, TokenKind = K, Output = O>),+
         {
             type TokenKind = K;
+            type IntermediateOutput = ();
             type Output = O;
 
             #[inline]
@@ -75,6 +76,16 @@ macro_rules! alt {
 
                 Err(Error::Multiple(errors))
             }
+
+            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+            {
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
+                    as Never<Self::TokenKind, Self::IntermediateOutput>
+            }
+
+            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
+            }
         }
     };
 
@@ -88,11 +99,12 @@ macro_rules! alt {
         // Implement for all tokens
         impl<'a, K, O, $($generic1,)+ $generic2> Parser<'a> for Alt<($($generic1,)+ $generic2)>
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic1: Parser<'a, TokenKind = K, Output = O>,)+
             $generic2: Parser<'a, TokenKind = K, Output = O>
         {
             type TokenKind = K;
+            type IntermediateOutput = ();
             type Output = O;
 
             #[inline]
@@ -102,6 +114,16 @@ macro_rules! alt {
                     $id2 + 1,
                     $id2
                 );
+            }
+
+            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+            {
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
+                    as Never<Self::TokenKind, Self::IntermediateOutput>
+            }
+
+            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
     };

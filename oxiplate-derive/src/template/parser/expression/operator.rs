@@ -1,4 +1,5 @@
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 pub(in crate::template::parser) fn parse_operator<'a>() -> OperatorParser<'a> {
     OperatorParser {
@@ -11,10 +12,14 @@ pub(in crate::template::parser) struct OperatorParser<'a> {
 
 impl<'a> Parser<'a> for OperatorParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = Operator<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, token) = alt((
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
             take(TokenKind::Plus),
             take(TokenKind::Minus),
             take(TokenKind::Asterisk),
@@ -33,8 +38,10 @@ impl<'a> Parser<'a> for OperatorParser<'a> {
             #[cfg(feature = "_unreachable")]
             take(TokenKind::Exclamation),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         macro_rules! op {
             ($variant:ident, $operator:ident, $token:ident) => {
                 Operator {
@@ -70,7 +77,7 @@ impl<'a> Parser<'a> for OperatorParser<'a> {
             }
         };
 
-        Ok((tokens, operator))
+        Ok(operator)
     }
 }
 

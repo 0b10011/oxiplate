@@ -1,3 +1,4 @@
+use crate::parser::Never;
 use crate::template::parser::expression::KeywordParser;
 use crate::template::parser::expression::items::generics::GenericParams;
 use crate::template::parser::expression::paths::path::TypePath;
@@ -49,21 +50,30 @@ pub(in crate::template::parser) struct TraitBoundInnerParser<'a> {
 
 impl<'a> Parser<'a> for TraitBoundInnerParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Option<TraitBoundPrefix<'a>>, TypePath<'a>);
     type Output = TraitBoundInner<'a>;
 
     /// Non-parenthesized part of trait bound.
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-TraitBound>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (prefix, type_path)) = alt((
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
             (
                 some(TraitBoundPrefix::parser()),
                 cut("Type path expected in trait bound", TypePath::parser()),
             ),
             (none(), TypePath::parser()),
         ))
-        .parse(tokens)?;
+    }
 
-        Ok((tokens, TraitBoundInner { prefix, type_path }))
+    #[inline]
+    fn convert(
+        &self,
+        (prefix, type_path): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        Ok(TraitBoundInner { prefix, type_path })
     }
 }
 
@@ -129,6 +139,7 @@ pub(in crate::template::parser) struct TraitBoundPrefixParser<'a> {
 
 impl<'a> Parser<'a> for TraitBoundPrefixParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = TraitBoundPrefix<'a>;
 
     /// `?` or `ForLifetimes` from `TraitBound` definition.
@@ -136,7 +147,6 @@ impl<'a> Parser<'a> for TraitBoundPrefixParser<'a> {
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         let (tokens, question_mark) =
             ignore_recoverable_errors(take(TokenKind::QuestionMark)).parse(tokens)?;
-
         if let Some(question_mark) = question_mark {
             return Ok((
                 tokens,
@@ -160,5 +170,16 @@ impl<'a> Parser<'a> for TraitBoundPrefixParser<'a> {
                 generic_params: Box::new(generic_params),
             },
         ))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

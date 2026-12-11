@@ -1,6 +1,7 @@
 use std::marker::PhantomData;
 
 use super::prelude::*;
+use crate::parser::Never;
 
 pub(in crate::config::parser) fn newline_or_eof<'a>() -> NewlineOrEofParser<'a> {
     NewlineOrEofParser {
@@ -13,6 +14,7 @@ pub(in crate::config::parser) struct NewlineOrEofParser<'a> {
 
 impl<'a> Parser<'a> for NewlineOrEofParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = &'a Source<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -34,5 +36,16 @@ impl<'a> Parser<'a> for NewlineOrEofParser<'a> {
         }
 
         Ok((tokens, token.source()))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

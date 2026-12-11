@@ -66,17 +66,23 @@ pub(in crate::template::parser) struct BoundParser<'a> {
 
 impl<'a> Parser<'a> for BoundParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Bound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-Bound>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, bound) = alt((
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
             into(Lifetime::parser()),
             into(UseBound::parser()),
             into(TraitBound::parser()),
         ))
-        .parse(tokens)?;
+    }
 
-        Ok((tokens, bound))
+    #[inline]
+    fn convert(&self, bound: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(bound)
     }
 }

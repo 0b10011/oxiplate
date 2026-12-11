@@ -2,6 +2,7 @@ use super::Type;
 use super::no_bounds::TypeNoBounds;
 use crate::template::parser::expression::{Expression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/types/array.html#railroad-ArrayType>
 #[derive(Debug)]
@@ -55,19 +56,34 @@ pub(in crate::template::parser) struct ArrayTypeParser<'a> {
 
 impl<'a> Parser<'a> for ArrayTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        Type<'a>,
+        Source<'a>,
+        Expression<'a>,
+        &'a Token<'a>,
+    );
     type Output = ArrayType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/array.html#railroad-ArrayType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open_bracket, r#type, semicolon, expression, close_bracket)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenBracket),
             Type::parser(),
             into(take(TokenKind::Semicolon)),
             expression(true),
             take(TokenKind::CloseBracket),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_bracket, r#type, semicolon, expression, close_bracket): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = open_bracket
             .source()
             .to_owned()
@@ -76,14 +92,11 @@ impl<'a> Parser<'a> for ArrayTypeParser<'a> {
             .merge(&expression.source(), "Expression should follow `;`")
             .merge(close_bracket.source(), "`]` should follow expression");
 
-        Ok((
-            tokens,
-            ArrayType {
-                r#type: Box::new(r#type),
-                semicolon,
-                expression: Box::new(expression),
-                source,
-            },
-        ))
+        Ok(ArrayType {
+            r#type: Box::new(r#type),
+            semicolon,
+            expression: Box::new(expression),
+            source,
+        })
     }
 }

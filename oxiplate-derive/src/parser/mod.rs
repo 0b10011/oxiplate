@@ -13,6 +13,7 @@ mod some;
 mod take;
 
 use std::fmt::Debug;
+use std::marker::PhantomData;
 
 pub(crate) use alt::alt;
 pub(crate) use context::context;
@@ -125,13 +126,54 @@ where
     <Self as Parser<'a>>::TokenKind: Debug + PartialEq + Eq,
 {
     type TokenKind;
+    type IntermediateOutput;
     type Output;
 
     #[must_use]
     fn parse(
         &self,
         tokens: TokenSlice<'a, Self::TokenKind>,
-    ) -> Res<'a, Self::TokenKind, Self::Output>;
+    ) -> Res<'a, Self::TokenKind, Self::Output> {
+        let (tokens, value) = self.parser().parse(tokens)?;
+
+        Ok((tokens, self.convert(value)?))
+    }
+
+    #[must_use]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>;
+
+    #[must_use]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>>;
+}
+
+pub(crate) struct Never<K, O> {
+    phantom_data: PhantomData<(K, O)>,
+}
+
+impl<'a, K, O> Parser<'a> for Never<K, O>
+where
+    K: Debug + PartialEq + Eq + 'a,
+{
+    type TokenKind = K;
+    type IntermediateOutput = ();
+    type Output = O;
+
+    fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+        unimplemented!("`Never::parse()` should never be called");
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 impl<'a, K, F> Parser<'a> for &F
@@ -140,10 +182,21 @@ where
     F: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;
+    type IntermediateOutput = <F as Parser<'a>>::IntermediateOutput;
     type Output = <F as Parser<'a>>::Output;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
-        (**self).parse(tokens)
+        <F as Parser>::parse(self, tokens)
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        <F as Parser>::parser(self)
+    }
+
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        <F as Parser>::convert(self, value)
     }
 }
 
@@ -174,17 +227,29 @@ macro_rules! tuple {
     (impl $($id:tt $var:ident $generic:ident),+) => {
         impl<'a, K, $($generic),+> Parser<'a> for ($($generic,)+)
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic: Parser<'a, TokenKind = K>),+
         {
             type TokenKind = K;
+            type IntermediateOutput = ();
             type Output = ($(<$generic as Parser<'a>>::Output,)+);
 
             #[inline]
-            fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+            fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output>
+            {
                 $(let (tokens, $var) = self.$id.parse(tokens)?;)+
 
                 Ok((tokens, ($($var,)+)))
+            }
+
+            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+            {
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
+                    as Never<Self::TokenKind, Self::IntermediateOutput>
+            }
+
+            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
     };
@@ -199,20 +264,32 @@ macro_rules! tuple {
         // Implement for all tokens
         impl<'a, K, $($generic1,)+ $generic2> Parser<'a> for ($($generic1,)+ $generic2)
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic1: Parser<'a, TokenKind = K>,)+
             $generic2: Parser<'a, TokenKind = K>
         {
             type TokenKind = K;
+            type IntermediateOutput = ();
             type Output = ($(<$generic1 as Parser<'a>>::Output,)+ <$generic2 as Parser<'a>>::Output);
 
             #[inline]
-            fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+            fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output>
+            {
                 unimplemented!(
                     "Attempting to use a tuple with {} values for parsing, but only {} values are currently supported. Consider adding additional member tokens to the `tuple!()` invocation, or reducing the number of items in the tuple.",
                     $id2 + 1,
                     $id2
                 );
+            }
+
+            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+            {
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
+                    as Never<Self::TokenKind, Self::IntermediateOutput>
+            }
+
+            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
     };

@@ -1,6 +1,7 @@
 use super::Type;
 use super::no_bounds::TypeNoBounds;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/types/slice.html#railroad-SliceType>
 #[derive(Debug)]
@@ -47,29 +48,35 @@ pub(in crate::template::parser) struct SliceTypeParser<'a> {
 
 impl<'a> Parser<'a> for SliceTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (&'a Token<'a>, Type<'a>, &'a Token<'a>);
     type Output = SliceType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/slice.html#railroad-SliceType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open_bracket, r#type, close_bracket)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenBracket),
             Type::parser(),
             take(TokenKind::CloseBracket),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_bracket, r#type, close_bracket): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = open_bracket
             .source()
             .to_owned()
             .merge(&r#type.source(), "Type should follow `[`")
             .merge(close_bracket.source(), "`]` should follow expression");
 
-        Ok((
-            tokens,
-            SliceType {
-                r#type: Box::new(r#type),
-                source,
-            },
-        ))
+        Ok(SliceType {
+            r#type: Box::new(r#type),
+            source,
+        })
     }
 }

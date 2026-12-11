@@ -28,7 +28,7 @@ impl<'a> From<Keyword<'a>> for Source<'a> {
     }
 }
 
-pub(crate) struct KeywordParser {
+pub(in crate::template::parser) struct KeywordParser {
     keyword: &'static str,
 }
 
@@ -40,11 +40,18 @@ impl KeywordParser {
 
 impl<'a> Parser<'a> for KeywordParser {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Identifier<'a>;
     type Output = Keyword<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, ident) = Identifier::parser().parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        Identifier::parser()
+    }
 
+    #[inline]
+    fn convert(&self, ident: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if ident.as_str() != self.keyword {
             return Err(Error::Recoverable {
                 message: format!(
@@ -58,11 +65,8 @@ impl<'a> Parser<'a> for KeywordParser {
             });
         }
 
-        Ok((
-            tokens,
-            Keyword {
-                source: ident.source(),
-            },
-        ))
+        Ok(Keyword {
+            source: ident.source(),
+        })
     }
 }

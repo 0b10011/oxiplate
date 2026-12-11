@@ -1,5 +1,6 @@
 use super::{Expression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// A parenthesized group.
 /// E.g., `(a + b)`.
@@ -47,11 +48,15 @@ pub(in crate::template::parser) struct GroupParser<'a> {
 
 impl<'a> Parser<'a> for GroupParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (&'a Token<'a>, Expression<'a>, &'a Token<'a>);
     type Output = Group<'a>;
 
     /// Parse a parenthesized group.
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open, expression, close)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenParenthese),
             context("Expected an expression after `(`", expression(true)),
             context(
@@ -59,21 +64,23 @@ impl<'a> Parser<'a> for GroupParser<'a> {
                 take(TokenKind::CloseParenthese),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open, expression, close): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = expression
             .source()
             .merge(close.source(), "`)` expected after expression");
 
-        Ok((
-            tokens,
-            Group {
-                expression: Box::new(expression),
-                source: open
-                    .source()
-                    .clone()
-                    .merge(&source, "Expression and `)` expected after `(`"),
-            },
-        ))
+        Ok(Group {
+            expression: Box::new(expression),
+            source: open
+                .source()
+                .clone()
+                .merge(&source, "Expression and `)` expected after `(`"),
+        })
     }
 }

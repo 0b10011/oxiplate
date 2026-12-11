@@ -1,6 +1,7 @@
 use super::helpers::pattern::Pattern;
 use super::{Statement, StatementKind};
-use crate::template::parser::expression::{Expression, KeywordParser, expression};
+use crate::parser::Never;
+use crate::template::parser::expression::{Expression, Keyword, KeywordParser, expression};
 use crate::template::parser::prelude::*;
 use crate::template::parser::template::Template;
 use crate::template::parser::{Item, Res};
@@ -169,32 +170,38 @@ pub(in crate::template::parser) struct IfParser<'a> {
 
 impl<'a> Parser<'a> for IfParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, (IfType<'a>, Source<'a>));
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (keyword, (if_type, if_type_source))) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             KeywordParser::new("if"),
             cut("Expected an if expression", parse_if_generic()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (keyword, (if_type, if_type_source)): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = keyword
             .source()
             .clone()
             .merge(&if_type_source, "Type source expected after if");
 
-        Ok((
-            tokens,
-            Statement {
-                kind: If {
-                    ifs: vec![(if_type, Template(vec![]))],
-                    otherwise: None,
-                    is_ended: false,
-                }
-                .into(),
-                source,
-            },
-        ))
+        Ok(Statement {
+            kind: If {
+                ifs: vec![(if_type, Template(vec![]))],
+                otherwise: None,
+                is_ended: false,
+            }
+            .into(),
+            source,
+        })
     }
 }
 
@@ -209,6 +216,7 @@ pub(in crate::template::parser) struct IfGenericParser<'a> {
 
 impl<'a> Parser<'a> for IfGenericParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = ();
     type Output = (IfType<'a>, Source<'a>);
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -240,6 +248,17 @@ impl<'a> Parser<'a> for IfGenericParser<'a> {
             Ok((tokens, (IfType::If(output), source)))
         }
     }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 pub(in crate::template::parser) fn parse_elseif<'a>() -> ElseIfParser<'a> {
@@ -253,27 +272,33 @@ pub(in crate::template::parser) struct ElseIfParser<'a> {
 
 impl<'a> Parser<'a> for ElseIfParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, (IfType<'a>, Source<'a>));
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (keyword, (if_type, if_source))) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             KeywordParser::new("elseif"),
             cut("Expected an if expression", parse_if_generic()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (keyword, (if_type, if_source)): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = keyword
             .source()
             .clone()
             .merge(&if_source, "Expression expected after `elseif`");
 
-        Ok((
-            tokens,
-            Statement {
-                kind: ElseIf(if_type).into(),
-                source,
-            },
-        ))
+        Ok(Statement {
+            kind: ElseIf(if_type).into(),
+            source,
+        })
     }
 }
 
@@ -288,18 +313,22 @@ pub(in crate::template::parser) struct ElseParser<'a> {
 
 impl<'a> Parser<'a> for ElseParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, output) = KeywordParser::new("else").parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        KeywordParser::new("else")
+    }
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::Else,
-                source: output.source().clone(),
-            },
-        ))
+    #[inline]
+    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(Statement {
+            kind: StatementKind::Else,
+            source: output.source().clone(),
+        })
     }
 }
 
@@ -314,18 +343,22 @@ pub(in crate::template::parser) struct EndIfParser<'a> {
 
 impl<'a> Parser<'a> for EndIfParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, output) = KeywordParser::new("endif").parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        KeywordParser::new("endif")
+    }
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::EndIf,
-                source: output.source().clone(),
-            },
-        ))
+    #[inline]
+    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(Statement {
+            kind: StatementKind::EndIf,
+            source: output.source().clone(),
+        })
     }
 }
 

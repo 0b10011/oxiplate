@@ -2,6 +2,7 @@ use super::args::GenericArg;
 use super::path_segment::TypePathSegment;
 use crate::template::parser::expression::trait_bounds::bounds::Bounds;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgsBounds>
 #[derive(Debug)]
@@ -60,26 +61,32 @@ pub(in crate::template::parser) struct GenericArgsBoundsParser<'a> {
 
 impl<'a> Parser<'a> for GenericArgsBoundsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (TypePathSegment<'a>, &'a Token<'a>, Option<Bounds<'a>>);
     type Output = GenericArgsBounds<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgsBounds>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (path_segment, colon, bounds)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             TypePathSegment::parser(),
             take(TokenKind::Colon),
             ignore_recoverable_errors(Bounds::parser()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (path_segment, colon, bounds): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let colon = colon.source().clone();
 
-        Ok((
-            tokens,
-            GenericArgsBounds {
-                path_segment,
-                colon,
-                bounds,
-            },
-        ))
+        Ok(GenericArgsBounds {
+            path_segment,
+            colon,
+            bounds,
+        })
     }
 }

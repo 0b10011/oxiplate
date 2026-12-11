@@ -1,6 +1,7 @@
 use super::path_segment::TypePathSegment;
 use crate::template::parser::expression::types::no_bounds::TypeNoBounds;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypePath>
 #[derive(Debug)]
@@ -83,17 +84,30 @@ pub(in crate::template::parser) struct TypePathParser<'a> {
 
 impl<'a> Parser<'a> for TypePathParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Option<&'a Token<'a>>,
+        TypePathSegment<'a>,
+        Vec<(&'a Token<'a>, TypePathSegment<'a>)>,
+    );
     type Output = TypePath<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypePath>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (leading_separator, first_segment, additional_segments)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             ignore_recoverable_errors(take(TokenKind::PathSeparator)),
             TypePathSegment::parser(),
             many0((take(TokenKind::PathSeparator), TypePathSegment::parser())),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (leading_separator, first_segment, additional_segments): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let first_segment = Box::new(first_segment);
         let leading_separator = leading_separator.map(|separator| separator.source().clone());
         let additional_segments = additional_segments
@@ -105,13 +119,10 @@ impl<'a> Parser<'a> for TypePathParser<'a> {
             })
             .collect();
 
-        Ok((
-            tokens,
-            TypePath {
-                leading_separator,
-                first_segment,
-                additional_segments,
-            },
-        ))
+        Ok(TypePath {
+            leading_separator,
+            first_segment,
+            additional_segments,
+        })
     }
 }

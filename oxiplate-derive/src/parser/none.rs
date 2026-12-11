@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use super::{Parser, Res, TokenSlice};
+use super::{Error, Never, Parser, Res, TokenSlice};
 
 /// Generates `None` without consuming any tokens.
 ///
@@ -25,12 +25,24 @@ pub(crate) struct None<K, P> {
 
 impl<'a, K, P> Parser<'a> for None<K, P>
 where
-    K: Debug + PartialEq + Eq,
+    K: Debug + PartialEq + Eq + 'a,
 {
     type TokenKind = K;
+    type IntermediateOutput = Option<()>;
     type Output = Option<P>;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
         Ok((tokens, Option::None))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
