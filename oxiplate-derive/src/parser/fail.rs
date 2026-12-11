@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use super::{Error, Parser, Res, TokenSlice};
+use super::{Error, Parser, Res, TokenSlice, none};
 
 /// Builds a parser that always returns an error.
 ///
@@ -27,6 +27,7 @@ pub(crate) struct Fail<'a, K, P> {
 
 impl<'a, K: Debug + PartialEq + Eq, P> Parser<'a> for Fail<'a, K, P> {
     type TokenKind = K;
+    type IntermediateOutput = Option<()>;
     type Output = P;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
@@ -41,6 +42,17 @@ impl<'a, K: Debug + PartialEq + Eq, P> Parser<'a> for Fail<'a, K, P> {
             previous_error: None,
             is_eof: false,
         })
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+    {
+        none()
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Err(Error::Multiple(vec![]))
     }
 }
 
