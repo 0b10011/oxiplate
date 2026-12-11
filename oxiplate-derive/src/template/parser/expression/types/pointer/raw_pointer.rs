@@ -99,7 +99,7 @@ pub(in crate::template::parser) struct RawPointerTypeParser<'a> {
 
 impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (_, Source<'a>, _);
     type Output = RawPointerType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/pointer.html#railroad-RawPointerType>
@@ -107,11 +107,7 @@ impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (deref, keyword, type_no_bounds)): (_, (_, Source<'a>, _)) = (
+        (
             into(take(TokenKind::Asterisk)),
             alt((
                 into(KeywordParser::new("mut")),
@@ -121,8 +117,13 @@ impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
             )),
             TypeNoBounds::parser(),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (deref, keyword, type_no_bounds): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let raw_pointer = match keyword.as_str() {
             "mut" => RawPointerType::Mut {
                 deref,
@@ -140,6 +141,6 @@ impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
             ),
         };
 
-        Ok((tokens, raw_pointer))
+        Ok(raw_pointer)
     }
 }

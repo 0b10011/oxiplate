@@ -55,12 +55,11 @@ impl<'a> Parser<'a> for PrefixedParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        PrefixOperator::parser()
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, operator) = PrefixOperator::parser().parse(tokens)?;
-
+    fn convert(&self, operator: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, expression) = if operator.cut_if_not_followed_by_expression() {
             cut(
                 "Expected an expression after the operator",

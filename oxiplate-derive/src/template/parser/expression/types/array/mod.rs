@@ -63,19 +63,20 @@ impl<'a> Parser<'a> for ArrayTypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (open_bracket, r#type, semicolon, expression, close_bracket)) = (
+        (
             take(TokenKind::OpenBracket),
             Type::parser(),
             into(take(TokenKind::Semicolon)),
             expression(true),
             take(TokenKind::CloseBracket),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_bracket, r#type, semicolon, expression, close_bracket): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = open_bracket
             .source()
             .to_owned()

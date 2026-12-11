@@ -58,19 +58,20 @@ impl<'a> Parser<'a> for TraitBoundInnerParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (prefix, type_path)) = alt((
+        alt((
             (
                 some(TraitBoundPrefix::parser()),
                 cut("Type path expected in trait bound", TypePath::parser()),
             ),
             (none(), TypePath::parser()),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (prefix, type_path): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((tokens, TraitBoundInner { prefix, type_path }))
     }
 }
@@ -146,13 +147,11 @@ impl<'a> Parser<'a> for TraitBoundPrefixParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        ignore_recoverable_errors(take(TokenKind::QuestionMark))
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, question_mark) =
-            ignore_recoverable_errors(take(TokenKind::QuestionMark)).parse(tokens)?;
-
+    fn convert(&self, question_mark: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if let Some(question_mark) = question_mark {
             return Ok((
                 tokens,

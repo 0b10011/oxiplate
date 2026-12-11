@@ -73,19 +73,20 @@ impl<'a> Parser<'a> for LifetimeParamParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (lifetime, bounds)) = (
+        (
             Lifetime::parser(),
             ignore_recoverable_errors((
                 into(take(TokenKind::Colon)),
                 ignore_recoverable_errors(into(LifetimeBounds::parser())),
             )),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (lifetime, bounds): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((tokens, LifetimeParam { lifetime, bounds }))
     }
 }

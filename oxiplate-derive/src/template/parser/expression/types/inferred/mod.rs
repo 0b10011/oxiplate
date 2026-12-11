@@ -50,12 +50,11 @@ impl<'a> Parser<'a> for InferredTypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        KeywordParser::new("_")
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, underscore) = KeywordParser::new("_").parse(tokens)?;
-
+    fn convert(&self, underscore: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             InferredType {

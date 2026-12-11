@@ -64,17 +64,15 @@ impl<'a> Parser<'a> for TraitBoundParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, result) = ignore_recoverable_errors((
+        ignore_recoverable_errors((
             take(TokenKind::OpenParenthese),
             TraitBoundInner::parser(),
             take(TokenKind::CloseParenthese),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, result: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, trait_bound) = if let Some((open, trait_bound, close)) = result {
             let source = open
                 .source()

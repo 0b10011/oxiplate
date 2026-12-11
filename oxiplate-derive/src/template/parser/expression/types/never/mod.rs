@@ -50,12 +50,11 @@ impl<'a> Parser<'a> for NeverParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        into(take(TokenKind::Exclamation))
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, source) = into(take(TokenKind::Exclamation)).parse(tokens)?;
-
+    fn convert(&self, source: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         Ok((tokens, Never { source }))
     }
 }

@@ -18,11 +18,7 @@ impl<'a> Parser<'a> for OperatorParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, token) = alt((
+        alt((
             take(TokenKind::Plus),
             take(TokenKind::Minus),
             take(TokenKind::Asterisk),
@@ -41,8 +37,10 @@ impl<'a> Parser<'a> for OperatorParser<'a> {
             #[cfg(feature = "_unreachable")]
             take(TokenKind::Exclamation),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         macro_rules! op {
             ($variant:ident, $operator:ident, $token:ident) => {
                 Operator {

@@ -59,12 +59,11 @@ impl<'a> Parser<'a> for CallParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        arguments()
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, arguments) = arguments().parse(tokens)?;
-
+    fn convert(&self, arguments: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             Box::new(|expression: Expression<'a>| {

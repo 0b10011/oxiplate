@@ -96,16 +96,14 @@ impl<'a> Parser<'a> for ConcatParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, concats) = many1((
+        many1((
             take(TokenKind::Tilde),
             cut("Expected an expression after `~`", expression(false)),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, concats: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let callback = Box::new(|left: Expression<'a>| {
             Expression::Concat(Concat {
                 first_expression: Box::new(left),

@@ -127,7 +127,7 @@ pub(in crate::template::parser) struct LiteralExpressionParser<'a> {
 
 impl<'a> Parser<'a> for LiteralExpressionParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = LiteralExpression;
     type Output = LiteralExpression<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/expressions/literal-expr.html#railroad-LiteralExpression>
@@ -135,20 +135,18 @@ impl<'a> Parser<'a> for LiteralExpressionParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, literal): (_, LiteralExpression) = alt((
+        alt((
             into(Char::parser()),
             into(String::parser()),
             into(Integer::parser()),
             into(Float::parser()),
             into(Bool::parser()),
         ))
-        .parse(tokens)?;
+    }
 
-        Ok((tokens, literal))
+    #[inline]
+    fn convert(&self, literal: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(literal)
     }
 }
 
@@ -213,16 +211,17 @@ impl<'a> Parser<'a> for PossiblyNegativeLiteralExpressionParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (sign, literal)) = (
+        (
             ignore_recoverable_errors(into(take(TokenKind::Minus))),
             LiteralExpression::parser(),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (sign, literal): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((tokens, PossiblyNegativeLiteralExpression { sign, literal }))
     }
 }

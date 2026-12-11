@@ -87,16 +87,17 @@ impl<'a> Parser<'a> for GenericArgsConstParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, generic_args_const) = alt((
+        alt((
             into(PossiblyNegativeLiteralExpression::parser()),
             into(SimplePathSegment::parser()),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        generic_args_const: Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((tokens, generic_args_const))
     }
 }

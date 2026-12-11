@@ -125,18 +125,19 @@ impl<'a> Parser<'a> for FilterParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (vertical_bar, cow_prefix, name, arguments)) = (
+        (
             take(TokenKind::VerticalBar),
             ignore_recoverable_errors(take(TokenKind::GreaterThan)),
             cut("Expected a filter name", Identifier::parser()),
             ignore_recoverable_errors(arguments()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (vertical_bar, cow_prefix, name, arguments): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let callback = Box::new(move |expression: Expression<'a>| {
             Expression::Filter(Filter {
                 name,

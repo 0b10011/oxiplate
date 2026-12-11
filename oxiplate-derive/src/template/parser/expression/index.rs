@@ -73,17 +73,18 @@ impl<'a> Parser<'a> for IndexParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (open_bracket, index, close_bracket)) = (
+        (
             take(TokenKind::OpenBracket),
             cut("Expected an expression after `[`", expression(true)),
             cut("Expected `]`", take(TokenKind::CloseBracket)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_bracket, index, close_bracket): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let brackets = open_bracket
             .source()
             .clone()

@@ -62,12 +62,11 @@ impl<'a> Parser<'a> for CalcParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        parse_operator()
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, operator) = parse_operator().parse(tokens)?;
-
+    fn convert(&self, operator: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, right) = if operator.requires_expression_after() {
             let (tokens, expression) = cut(
                 "Expected an expression after the operator",

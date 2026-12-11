@@ -67,13 +67,14 @@ impl<'a> Parser<'a> for FieldsParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (into(take(TokenKind::Period)), Identifier::parser())
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (period, ident)) =
-            (into(take(TokenKind::Period)), Identifier::parser()).parse(tokens)?;
-
+    fn convert(
+        &self,
+        (period, ident): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             Box::new(|expression: Expression<'a>| {

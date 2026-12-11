@@ -79,18 +79,19 @@ impl<'a> Parser<'a> for ReferenceTypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (borrow, lifetime, r#mut, type_no_bounds)) = (
+        (
             into(take(TokenKind::Ampersand)),
             ignore_recoverable_errors(Lifetime::parser()),
             ignore_recoverable_errors(into(KeywordParser::new("mut"))),
             TypeNoBounds::parser(),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (borrow, lifetime, r#mut, type_no_bounds): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             ReferenceType {

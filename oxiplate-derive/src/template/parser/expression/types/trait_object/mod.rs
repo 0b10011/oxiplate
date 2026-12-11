@@ -84,13 +84,11 @@ impl<'a> Parser<'a> for TraitObjectTypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        ignore_recoverable_errors(into(KeywordParser::new("dyn")))
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, r#dyn) =
-            ignore_recoverable_errors(into(KeywordParser::new("dyn"))).parse(tokens)?;
-
+    fn convert(&self, r#dyn: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if let Some(r#dyn) = r#dyn {
             let (tokens, bounds) = ignore_recoverable_errors(Bounds::parser()).parse(tokens)?;
             return Ok((tokens, TraitObjectType::Dynamic { r#dyn, bounds }));

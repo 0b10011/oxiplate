@@ -61,21 +61,21 @@ pub(in crate::config::parser) struct ExpressionParser<'a> {
 
 impl<'a> Parser<'a> for ExpressionParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        Vec<(Key<'a>, &'a Token<'a>)>,
+        Key<'a>,
+        &'a Token<'a>,
+        Value<'a>,
+        Option<&'a Token<'a>>,
+        Source<'a>,
+    );
     type Output = Item<'a>;
 
     #[inline]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (ancestors, key, equal, value, comment, newline)): (
-            _,
-            (Vec<(Key, _)>, Key, _, _, _, _),
-        ) = (
+        (
             many0((into(string()), take(TokenKind::DotSeparator))),
             into(string()),
             cut("`=` expected after key", take(TokenKind::Equal)),
@@ -86,8 +86,13 @@ impl<'a> Parser<'a> for ExpressionParser<'a> {
                 newline_or_eof(),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (ancestors, key, equal, value, comment, newline): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let mut ancestor_keys = Vec::with_capacity(ancestors.len());
         let mut ancestor_source = None;
         for (ancestor, dot) in ancestors {

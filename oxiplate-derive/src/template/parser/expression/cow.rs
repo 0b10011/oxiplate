@@ -73,19 +73,20 @@ impl<'a> Parser<'a> for CowParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (prefix, expression)) = (
+        (
             take(TokenKind::GreaterThan),
             cut(
                 "Expected an expression after cow prefix (`>`)",
                 expression(false),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (prefix, expression): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             Cow {

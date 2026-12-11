@@ -70,18 +70,19 @@ impl<'a> Parser<'a> for TupleTypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (open_paren, first_types, last_type, close_paren)) = (
+        (
             into(take(TokenKind::OpenParenthese)),
             many1((Type::parser(), into(take(TokenKind::Comma)))),
             ignore_recoverable_errors(Type::parser()),
             into(take(TokenKind::CloseParenthese)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_paren, first_types, last_type, close_paren): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let mut source: Source<'a> = open_paren;
 
         for (r#type, comma) in &first_types {

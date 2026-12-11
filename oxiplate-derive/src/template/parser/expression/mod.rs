@@ -659,11 +659,7 @@ impl<'a> Parser<'a> for ExpressionParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, mut expression) = alt((
+        alt((
             into(Cow::parser()),
             into(Char::parser()),
             into(String::parser()),
@@ -676,8 +672,10 @@ impl<'a> Parser<'a> for ExpressionParser<'a> {
             into(Array::parser()),
             into(FullRange::parser()),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, mut expression: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if !self.allow_nesting {
             return Ok((tokens, expression));
         }

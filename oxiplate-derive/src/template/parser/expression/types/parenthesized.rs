@@ -52,17 +52,18 @@ impl<'a> Parser<'a> for ParenthesizedTypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (open, r#type, close)) = (
+        (
             take(TokenKind::OpenParenthese),
             cut("Type expected after `(`", Type::parser()),
             cut("`)` expected after type", take(TokenKind::CloseParenthese)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open, r#type, close): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = open
             .source()
             .clone()

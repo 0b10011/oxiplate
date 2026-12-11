@@ -47,12 +47,11 @@ impl<'a> Parser<'a> for KeywordParser {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        Identifier::parser()
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, ident) = Identifier::parser().parse(tokens)?;
-
+    fn convert(&self, ident: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if ident.as_str() != self.keyword {
             return Err(Error::Recoverable {
                 message: format!(

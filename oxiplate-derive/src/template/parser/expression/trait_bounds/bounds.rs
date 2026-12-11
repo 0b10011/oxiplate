@@ -77,16 +77,17 @@ impl<'a> Parser<'a> for BoundsParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (first_bounds, last_bound)) = (
+        (
             many0((Bound::parser(), into(take(TokenKind::Plus)))),
             ignore_recoverable_errors(Bound::parser()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (first_bounds, last_bound): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         if first_bounds.is_empty() && last_bound.is_none() {
             return context("Expected one or more bounds", fail()).parse(tokens);
         }

@@ -88,18 +88,19 @@ impl<'a> Parser<'a> for SimplePathSegmentParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, simple_path_segment) = alt((
+        alt((
             into(Identifier::parser()),
             into(Super::parser()),
             into(SelfCurrentModule::parser()),
             into(Crate::parser()),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        simple_path_segment: Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((tokens, simple_path_segment))
     }
 }

@@ -61,7 +61,7 @@ pub(in crate::template::parser) struct IntegerParser<'a> {
 
 impl<'a> Parser<'a> for IntegerParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = &Source<'a>;
     type Output = Integer<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/tokens.html#number-literals>
@@ -69,18 +69,16 @@ impl<'a> Parser<'a> for IntegerParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, source): (_, &Source) = (alt((
+        (alt((
             into(take(TokenKind::DecLiteral)),
             into(take(TokenKind::BinLiteral)),
             into(take(TokenKind::OctLiteral)),
             into(take(TokenKind::HexLiteral)),
         )))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, source: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let mut literal = match source.as_str().parse::<Literal>() {
             Ok(literal) => literal,
             Err(error) => {
@@ -152,12 +150,11 @@ impl<'a> Parser<'a> for FloatParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        take(TokenKind::Float)
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, float) = take(TokenKind::Float).parse(tokens)?;
-
+    fn convert(&self, float: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             Float {
