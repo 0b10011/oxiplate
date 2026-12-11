@@ -1,6 +1,7 @@
 use proc_macro2::Literal;
 
 use super::LiteralExpression;
+use crate::parser::Never;
 use crate::template::parser::expression::{Expression, Res};
 use crate::template::parser::prelude::*;
 
@@ -57,18 +58,11 @@ pub(in crate::template::parser) struct StringParser<'a> {
 
 impl<'a> Parser<'a> for StringParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = String<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/tokens.html#railroad-STRING_LITERAL>
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         let (tokens, token) = tokens.take()?;
 
         let (TokenKind::String(value) | TokenKind::RawString(value)) = token.kind() else {
@@ -87,5 +81,18 @@ impl<'a> Parser<'a> for StringParser<'a> {
                 source: token.source(),
             },
         ))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

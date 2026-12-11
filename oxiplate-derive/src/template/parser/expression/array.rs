@@ -1,4 +1,5 @@
 use super::{Expression, expression};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::Token;
 
@@ -63,7 +64,13 @@ pub(in crate::template::parser) struct ArrayParser<'a> {
 
 impl<'a> Parser<'a> for ArrayParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        Vec<ArrayItem<'a>>,
+        Option<ArrayItem<'a>>,
+        Option<(&'a Token<'a>, Expression<'a>)>,
+        &'a Token<'a>,
+    );
     type Output = Array<'a>;
 
     #[inline]
@@ -159,17 +166,10 @@ pub(in crate::template::parser) struct ArrayItemParser<'a> {
 
 impl<'a> Parser<'a> for ArrayItemParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = ArrayItem<'a>;
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         let (tokens, (expression, comma)) = if self.require_comma {
             let (tokens, (expression, comma)) = (
                 context("Expected an expression", expression(true)),
@@ -198,5 +198,18 @@ impl<'a> Parser<'a> for ArrayItemParser<'a> {
                 source,
             },
         ))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

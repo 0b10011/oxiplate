@@ -1,4 +1,5 @@
 use super::bound::Bound;
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 /// Between `first_bounds` and `last_bound`,
@@ -69,25 +70,17 @@ pub(in crate::template::parser) struct BoundsParser<'a> {
 
 impl<'a> Parser<'a> for BoundsParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = Bounds<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-Bounds>
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        (
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, (first_bounds, last_bound)) = (
             many0((Bound::parser(), into(take(TokenKind::Plus)))),
             ignore_recoverable_errors(Bound::parser()),
         )
-    }
+            .parse(tokens)?;
 
-    #[inline]
-    fn convert(
-        &self,
-        (first_bounds, last_bound): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
         if first_bounds.is_empty() && last_bound.is_none() {
             return context("Expected one or more bounds", fail()).parse(tokens);
         }
@@ -99,5 +92,18 @@ impl<'a> Parser<'a> for BoundsParser<'a> {
                 last_bound,
             },
         ))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

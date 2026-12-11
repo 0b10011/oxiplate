@@ -1,7 +1,9 @@
 use super::lifetime::Lifetime;
+use crate::parser::Never;
 use crate::template::parser::expression::Identifier;
 use crate::template::parser::expression::path::SelfCurrentType;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-UseBoundGenericArgs>
 #[derive(Debug)]
@@ -59,7 +61,14 @@ pub(in crate::template::parser) struct UseBoundGenericArgsParser<'a> {
 
 impl<'a> Parser<'a> for UseBoundGenericArgsParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        (
+            Vec<(UseBoundGenericArg<'a>, &'a Token<'a>)>,
+            Option<(UseBoundGenericArg<'a>, Option<&'a Token<'a>>)>,
+        ),
+        &'a Token<'a>,
+    );
     type Output = UseBoundGenericArgs<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-UseBoundGenericArgs>
@@ -183,23 +192,31 @@ pub(in crate::template::parser) struct UseBoundGenericArgParser<'a> {
 
 impl<'a> Parser<'a> for UseBoundGenericArgParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = UseBoundGenericArg<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArg>
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        ignore_recoverable_errors(SelfCurrentType::parser())
-    }
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, keyword) =
+            ignore_recoverable_errors(SelfCurrentType::parser()).parse(tokens)?;
 
-    #[inline]
-    fn convert(&self, keyword: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if let Some(keyword) = keyword {
             return Ok((tokens, UseBoundGenericArg::SelfKeyword(keyword)));
         }
 
         alt((into(Lifetime::parser()), into(Identifier::parser()))).parse(tokens)
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

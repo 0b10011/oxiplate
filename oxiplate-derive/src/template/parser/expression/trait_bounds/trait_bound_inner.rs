@@ -1,3 +1,4 @@
+use crate::parser::Never;
 use crate::template::parser::expression::KeywordParser;
 use crate::template::parser::expression::items::generics::GenericParams;
 use crate::template::parser::expression::paths::path::TypePath;
@@ -138,20 +139,14 @@ pub(in crate::template::parser) struct TraitBoundPrefixParser<'a> {
 
 impl<'a> Parser<'a> for TraitBoundPrefixParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = TraitBoundPrefix<'a>;
 
     /// `?` or `ForLifetimes` from `TraitBound` definition.
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-TraitBound>
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        ignore_recoverable_errors(take(TokenKind::QuestionMark))
-    }
-
-    #[inline]
-    fn convert(&self, question_mark: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, question_mark) =
+            ignore_recoverable_errors(take(TokenKind::QuestionMark)).parse(tokens)?;
         if let Some(question_mark) = question_mark {
             return Ok((
                 tokens,
@@ -175,5 +170,18 @@ impl<'a> Parser<'a> for TraitBoundPrefixParser<'a> {
                 generic_params: Box::new(generic_params),
             },
         ))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

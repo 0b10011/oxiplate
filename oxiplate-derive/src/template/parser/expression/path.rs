@@ -2,6 +2,7 @@ use proc_macro2::Ident;
 
 use super::Expression;
 use super::paths::GenericArgs;
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::Token;
 
@@ -281,7 +282,7 @@ pub(in crate::template::parser) struct IdentifierNoReservedParser<'a> {
 
 impl<'a> Parser<'a> for IdentifierNoReservedParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = Identifier<'a>;
 
     /// Parses an identifier while returning an error for reserved keywords.
@@ -291,14 +292,7 @@ impl<'a> Parser<'a> for IdentifierNoReservedParser<'a> {
     /// - self
     /// - Self
     /// - super
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         let backup_tokens = tokens.clone();
         let (tokens, token) = alt((
             take(TokenKind::Ident),
@@ -316,6 +310,19 @@ impl<'a> Parser<'a> for IdentifierNoReservedParser<'a> {
         let source = token.source();
 
         Ok((tokens, Identifier { source }))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 
