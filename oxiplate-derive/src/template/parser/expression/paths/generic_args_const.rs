@@ -79,7 +79,7 @@ pub(in crate::template::parser) struct GenericArgsConstParser<'a> {
 
 impl<'a> Parser<'a> for GenericArgsConstParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Self::Output;
     type Output = GenericArgsConst<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgsConst>

@@ -34,17 +34,18 @@ pub(in crate::config::parser) struct ItemParser<'a> {
 
 impl<'a> Parser<'a> for ItemParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Self::Output;
     type Output = Item<'a>;
 
     #[inline]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((expression(), table(), comment(), newline()))
     }
 
     #[inline]
     fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        alt((expression(), table(), comment(), newline())).parse(tokens)
+        Ok(value)
     }
 }

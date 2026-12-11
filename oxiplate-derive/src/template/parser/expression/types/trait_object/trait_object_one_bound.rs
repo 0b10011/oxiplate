@@ -76,7 +76,7 @@ pub(in crate::template::parser) struct TraitObjectTypeOneBoundParser<'a> {
 
 impl<'a> Parser<'a> for TraitObjectTypeOneBoundParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Option<Source<'a>>;
     type Output = TraitObjectTypeOneBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/trait-object.html#railroad-TraitObjectTypeOneBound>

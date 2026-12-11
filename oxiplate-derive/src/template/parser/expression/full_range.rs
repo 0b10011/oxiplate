@@ -1,5 +1,6 @@
 use super::Expression;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// `..` that represents a range
 /// where the start/end matches whatever it is applied to.
@@ -51,7 +52,7 @@ pub(in crate::template::parser) struct FullRangeParser<'a> {
 
 impl<'a> Parser<'a> for FullRangeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = FullRange<'a>;
 
     /// Parses a full range expression (`..`).

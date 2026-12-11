@@ -127,7 +127,7 @@ pub(in crate::template::parser) struct LiteralExpressionParser<'a> {
 
 impl<'a> Parser<'a> for LiteralExpressionParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = LiteralExpression;
+    type IntermediateOutput = LiteralExpression<'a>;
     type Output = LiteralExpression<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/expressions/literal-expr.html#railroad-LiteralExpression>
@@ -201,7 +201,7 @@ pub(in crate::template::parser) struct PossiblyNegativeLiteralExpressionParser<'
 
 impl<'a> Parser<'a> for PossiblyNegativeLiteralExpressionParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (Option<Source<'a>>, LiteralExpression<'a>);
     type Output = PossiblyNegativeLiteralExpression<'a>;
 
     /// `LiteralExpression` with an optional leading `-`.

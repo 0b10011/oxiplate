@@ -65,7 +65,10 @@ pub(in crate::template::parser) struct LifetimeParamParser<'a> {
 
 impl<'a> Parser<'a> for LifetimeParamParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        Lifetime<'a>,
+        Option<(Source<'a>, Option<Box<LifetimeBounds<'a>>>)>,
+    );
     type Output = LifetimeParam<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-LifetimeParam>

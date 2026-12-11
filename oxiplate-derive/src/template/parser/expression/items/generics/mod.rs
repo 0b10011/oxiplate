@@ -6,6 +6,7 @@ use self::r#const::ConstParam;
 use self::lifetime::LifetimeParam;
 use self::r#type::TypeParam;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-GenericParams>
 #[derive(Debug)]
@@ -67,7 +68,14 @@ pub(in crate::template::parser) struct GenericParamsParser<'a> {
 
 impl<'a> Parser<'a> for GenericParamsParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        (
+            Vec<(GenericParam<'a>, &'a Token<'a>)>,
+            Option<(GenericParam<'a>, Option<&'a Token<'a>>)>,
+        ),
+        &'a Token<'a>,
+    );
     type Output = GenericParams<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-GenericParams>
@@ -75,11 +83,7 @@ impl<'a> Parser<'a> for GenericParamsParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (less_than, (mut first_generics, last_generic), greater_than)) = (
+        (
             take(TokenKind::LessThan),
             (
                 many0((GenericParam::parser(), take(TokenKind::Comma))),
@@ -93,8 +97,13 @@ impl<'a> Parser<'a> for GenericParamsParser<'a> {
                 take(TokenKind::GreaterThan),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (less_than, (mut first_generics, last_generic), greater_than): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let last_generic = if last_generic.is_some() {
             last_generic
                 .map(|(generic, comma)| (generic, comma.map(|comma| comma.source().clone())))
@@ -120,17 +129,14 @@ impl<'a> Parser<'a> for GenericParamsParser<'a> {
 
         source = source.merge(greater_than.source(), "`>` expected after generics");
 
-        Ok((
-            tokens,
-            GenericParams {
-                first_generics: first_generics
-                    .into_iter()
-                    .map(|(generic, comma)| (generic, comma.source().clone()))
-                    .collect(),
-                last_generic,
-                source,
-            },
-        ))
+        Ok(GenericParams {
+            first_generics: first_generics
+                .into_iter()
+                .map(|(generic, comma)| (generic, comma.source().clone()))
+                .collect(),
+            last_generic,
+            source,
+        })
     }
 }
 
@@ -181,7 +187,7 @@ pub(in crate::template::parser) struct GenericParamParser<'a> {
 
 impl<'a> Parser<'a> for GenericParamParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Self::Output;
     type Output = GenericParam<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-GenericParams>
@@ -189,15 +195,15 @@ impl<'a> Parser<'a> for GenericParamParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         alt((
             into(LifetimeParam::parser()),
             into(ConstParam::parser()),
             into(TypeParam::parser()),
         ))
-        .parse(tokens)
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(value)
     }
 }

@@ -1,6 +1,7 @@
 use super::GenericArgs;
 use crate::template::parser::expression::path::PathIdentSegment;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypePathSegment>
 #[derive(Debug)]
@@ -73,7 +74,10 @@ pub(in crate::template::parser) struct TypePathSegmentParser<'a> {
 
 impl<'a> Parser<'a> for TypePathSegmentParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        PathIdentSegment<'a>,
+        Option<(Option<&'a Token<'a>>, GenericArgs<'a>)>,
+    );
     type Output = TypePathSegment<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypePathSegment>
@@ -102,12 +106,9 @@ impl<'a> Parser<'a> for TypePathSegmentParser<'a> {
             (separator, generics)
         });
 
-        Ok((
-            tokens,
-            TypePathSegment {
-                ident_segment,
-                generics,
-            },
-        ))
+        Ok(TypePathSegment {
+            ident_segment,
+            generics,
+        })
     }
 }

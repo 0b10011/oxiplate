@@ -1,5 +1,6 @@
 use super::{Expression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// Cow prefixed expression (`>expr`).
 #[derive(Debug)]
@@ -65,7 +66,7 @@ pub(in crate::template::parser) struct CowParser<'a> {
 
 impl<'a> Parser<'a> for CowParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (&'a Token<'a>, Expression<'a>);
     type Output = Cow<'a>;
 
     /// Parses a cow prefixed expression (`>expr`).

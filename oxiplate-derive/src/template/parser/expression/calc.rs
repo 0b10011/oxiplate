@@ -54,7 +54,7 @@ pub(in crate::template::parser) struct CalcParser<'a> {
 
 impl<'a> Parser<'a> for CalcParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Operator<'a>;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a calculation (`a + b`).

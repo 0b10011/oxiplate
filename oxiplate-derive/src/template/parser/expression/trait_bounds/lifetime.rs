@@ -3,6 +3,7 @@ use proc_macro2::{Ident, Punct};
 use crate::template::parser::expression::Identifier;
 use crate::template::parser::expression::paths::args::GenericArg;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-Lifetime>
 #[derive(Debug)]
@@ -51,7 +52,7 @@ pub(in crate::template::parser) struct LifetimeParser<'a> {
 
 impl<'a> Parser<'a> for LifetimeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (&'a Token<'a>, Identifier<'a>);
     type Output = Lifetime<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-Lifetime>

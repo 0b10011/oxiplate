@@ -2,6 +2,7 @@ use proc_macro2::Literal;
 
 use super::{Expression, NestedExpression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(crate) struct Concat<'a> {
@@ -88,7 +89,7 @@ pub(in crate::template::parser) struct ConcatParser<'a> {
 
 impl<'a> Parser<'a> for ConcatParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Vec<(&'a Token<'a>, Expression<'a>)>;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parser for concat expressions.
@@ -114,6 +115,6 @@ impl<'a> Parser<'a> for ConcatParser<'a> {
             })
         });
 
-        Ok((tokens, callback))
+        Ok(callback)
     }
 }

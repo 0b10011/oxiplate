@@ -62,7 +62,12 @@ pub(in crate::template::parser) struct TupleTypeParser<'a> {
 
 impl<'a> Parser<'a> for TupleTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        Source<'a>,
+        Vec<(Type<'a>, Source<'a>)>,
+        Option<Type<'a>>,
+        Source<'a>,
+    );
     type Output = TupleType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/tuple.html#railroad-TupleType>
@@ -98,13 +103,10 @@ impl<'a> Parser<'a> for TupleTypeParser<'a> {
             )
             .merge(&close_paren, "`)` expected after last type");
 
-        Ok((
-            tokens,
-            TupleType {
-                first_types,
-                last_type: last_type.map(Box::new),
-                source,
-            },
-        ))
+        Ok(TupleType {
+            first_types,
+            last_type: last_type.map(Box::new),
+            source,
+        })
     }
 }

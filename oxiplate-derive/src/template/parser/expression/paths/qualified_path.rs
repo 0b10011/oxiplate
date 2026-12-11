@@ -56,7 +56,12 @@ pub(in crate::template::parser) struct QualifiedPathTypeParser<'a> {
 
 impl<'a> Parser<'a> for QualifiedPathTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = (_, _, _, Source);
+    type IntermediateOutput = (
+        Source<'a>,
+        Type<'a>,
+        Option<(Source<'a>, TypePath<'a>)>,
+        Source<'a>,
+    );
     type Output = QualifiedPathType<'a>;
 
     #[inline]

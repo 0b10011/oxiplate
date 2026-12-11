@@ -71,7 +71,12 @@ pub(in crate::template::parser) struct ReferenceTypeParser<'a> {
 
 impl<'a> Parser<'a> for ReferenceTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        Source<'a>,
+        Option<Lifetime<'a>>,
+        Option<Source<'a>>,
+        TypeNoBounds<'a>,
+    );
     type Output = ReferenceType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/pointer.html#railroad-ReferenceType>

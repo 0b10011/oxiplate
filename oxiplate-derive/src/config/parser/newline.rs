@@ -14,7 +14,7 @@ pub(in crate::config::parser) struct NewlineParser<'a> {
 
 impl<'a> Parser<'a> for NewlineParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = Item<'a>;
 
     #[inline]

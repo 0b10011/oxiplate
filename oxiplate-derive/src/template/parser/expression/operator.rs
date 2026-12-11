@@ -1,4 +1,5 @@
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 pub(in crate::template::parser) fn parse_operator<'a>() -> OperatorParser<'a> {
     OperatorParser {
@@ -11,7 +12,7 @@ pub(in crate::template::parser) struct OperatorParser<'a> {
 
 impl<'a> Parser<'a> for OperatorParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = Operator<'a>;
 
     #[inline]
@@ -76,7 +77,7 @@ impl<'a> Parser<'a> for OperatorParser<'a> {
             }
         };
 
-        Ok((tokens, operator))
+        Ok(operator)
     }
 }
 

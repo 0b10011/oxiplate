@@ -1,6 +1,7 @@
 use super::Type;
 use super::no_bounds::TypeNoBounds;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/types/slice.html#railroad-SliceType>
 #[derive(Debug)]
@@ -47,7 +48,7 @@ pub(in crate::template::parser) struct SliceTypeParser<'a> {
 
 impl<'a> Parser<'a> for SliceTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (&'a Token<'a>, Type<'a>, &'a Token<'a>);
     type Output = SliceType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/slice.html#railroad-SliceType>
@@ -73,12 +74,9 @@ impl<'a> Parser<'a> for SliceTypeParser<'a> {
             .merge(&r#type.source(), "Type should follow `[`")
             .merge(close_bracket.source(), "`]` should follow expression");
 
-        Ok((
-            tokens,
-            SliceType {
-                r#type: Box::new(r#type),
-                source,
-            },
-        ))
+        Ok(SliceType {
+            r#type: Box::new(r#type),
+            source,
+        })
     }
 }

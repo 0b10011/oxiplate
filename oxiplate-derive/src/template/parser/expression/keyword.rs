@@ -40,7 +40,7 @@ impl KeywordParser {
 
 impl<'a> Parser<'a> for KeywordParser {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Identifier<'a>;
     type Output = Keyword<'a>;
 
     #[inline]
@@ -65,11 +65,8 @@ impl<'a> Parser<'a> for KeywordParser {
             });
         }
 
-        Ok((
-            tokens,
-            Keyword {
-                source: ident.source(),
-            },
-        ))
+        Ok(Keyword {
+            source: ident.source(),
+        })
     }
 }

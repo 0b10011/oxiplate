@@ -49,7 +49,7 @@ pub(in crate::template::parser) struct TraitBoundInnerParser<'a> {
 
 impl<'a> Parser<'a> for TraitBoundInnerParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (Option<TraitBoundPrefix<'a>>, TypePath<'a>);
     type Output = TraitBoundInner<'a>;
 
     /// Non-parenthesized part of trait bound.

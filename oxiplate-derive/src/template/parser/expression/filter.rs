@@ -1,6 +1,7 @@
 use super::arguments::{ArgumentsGroup, arguments};
 use super::{Expression, Identifier, NestedExpression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// `expr | filter(args)`
 #[derive(Debug)]
@@ -117,7 +118,12 @@ pub(in crate::template::parser) struct FilterParser<'a> {
 
 impl<'a> Parser<'a> for FilterParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        Option<&'a Token<'a>>,
+        Identifier<'a>,
+        Option<ArgumentsGroup<'a>>,
+    );
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses filters (`expr | filter()`).
@@ -148,6 +154,6 @@ impl<'a> Parser<'a> for FilterParser<'a> {
             })
         });
 
-        Ok((tokens, callback))
+        Ok(callback)
     }
 }

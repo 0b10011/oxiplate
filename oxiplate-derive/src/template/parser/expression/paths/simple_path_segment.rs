@@ -80,7 +80,7 @@ pub(in crate::template::parser) struct SimplePathSegmentParser<'a> {
 
 impl<'a> Parser<'a> for SimplePathSegmentParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Self::Output;
     type Output = SimplePathSegment<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-SimplePathSegment>

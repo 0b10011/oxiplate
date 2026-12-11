@@ -1,6 +1,7 @@
 use super::Type;
 use super::no_bounds::TypeNoBounds;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/types.html#railroad-ParenthesizedType>
 #[derive(Debug)]
@@ -44,7 +45,7 @@ pub(in crate::template::parser) struct ParenthesizedTypeParser<'a> {
 
 impl<'a> Parser<'a> for ParenthesizedTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (&'a Token<'a>, Type<'a>, &'a Token<'a>);
     type Output = ParenthesizedType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types.html#railroad-ParenthesizedType>
@@ -70,12 +71,9 @@ impl<'a> Parser<'a> for ParenthesizedTypeParser<'a> {
             .merge(&r#type.source(), "Type expected after `(`")
             .merge(close.source(), "`)` expected after type");
 
-        Ok((
-            tokens,
-            ParenthesizedType {
-                r#type: Box::new(r#type),
-                source,
-            },
-        ))
+        Ok(ParenthesizedType {
+            r#type: Box::new(r#type),
+            source,
+        })
     }
 }
