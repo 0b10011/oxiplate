@@ -1,5 +1,5 @@
 use super::types::no_bounds::TypeNoBounds;
-use super::{Expression, KeywordParser, NestedExpression};
+use super::{Expression, Keyword, KeywordParser, NestedExpression};
 use crate::template::parser::prelude::*;
 
 /// A type cast expression (`expr as Type`).
@@ -59,7 +59,7 @@ pub(in crate::template::parser) struct TypeCastParser<'a> {
 
 impl<'a> Parser<'a> for TypeCastParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (Source<'a>, TypeNoBounds<'a>);
     type Output = Box<NestedExpression<'a>>;
 
     /// Parse a type cast expression (`expr as Type`).
@@ -68,29 +68,27 @@ impl<'a> Parser<'a> for TypeCastParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (r#as, type_no_bounds)) = (
+        (
             into(KeywordParser::new("as")),
             cut(
                 "Expected type to cast expression into",
                 TypeNoBounds::parser(),
             ),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            Box::new(|expression: Expression<'a>| {
-                TypeCast {
-                    expression: Box::new(expression),
-                    r#as,
-                    type_no_bounds,
-                }
-                .into()
-            }),
-        ))
+    #[inline]
+    fn convert(
+        &self,
+        (r#as, type_no_bounds): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        Ok(Box::new(|expression: Expression<'a>| {
+            TypeCast {
+                expression: Box::new(expression),
+                r#as,
+                type_no_bounds,
+            }
+            .into()
+        }))
     }
 }

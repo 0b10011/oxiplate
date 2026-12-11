@@ -58,7 +58,7 @@ pub(in crate::template::parser) struct TupleIndexingExpressionParser<'a> {
 
 impl<'a> Parser<'a> for TupleIndexingExpressionParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (Source<'a>, TupleIndex<'a>);
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a tuple index expression (`expr.tuple_index`).
@@ -69,23 +69,21 @@ impl<'a> Parser<'a> for TupleIndexingExpressionParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (into(take(TokenKind::Period)), TupleIndex::parser())
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (period, index)) =
-            (into(take(TokenKind::Period)), TupleIndex::parser()).parse(tokens)?;
-
-        Ok((
-            tokens,
-            Box::new(|expression: Expression<'a>| {
-                Expression::TupleIndex(TupleIndexingExpression {
-                    expression: Box::new(expression),
-                    period,
-                    index,
-                })
-            }),
-        ))
+    fn convert(
+        &self,
+        (period, index): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        Ok(Box::new(|expression: Expression<'a>| {
+            Expression::TupleIndex(TupleIndexingExpression {
+                expression: Box::new(expression),
+                period,
+                index,
+            })
+        }))
     }
 }
 
@@ -128,25 +126,23 @@ pub(in crate::template::parser) struct TupleIndexParser<'a> {
 
 impl<'a> Parser<'a> for TupleIndexParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Source<'a>;
     type Output = TupleIndex<'a>;
 
     #[inline]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, index): (_, Source) = (alt((
+        alt((
             into(take(TokenKind::DecLiteral)),
             into(take(TokenKind::BinLiteral)),
             into(take(TokenKind::OctLiteral)),
             into(take(TokenKind::HexLiteral)),
-        )))
-        .parse(tokens)?;
+        ))
+    }
 
+    #[inline]
+    fn convert(&self, index: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let mut literal = match index.as_str().parse::<Literal>() {
             Ok(literal) => literal,
             Err(error) => {
@@ -162,7 +158,7 @@ impl<'a> Parser<'a> for TupleIndexParser<'a> {
         };
         literal.set_span(index.span_token());
 
-        Ok((tokens, TupleIndex { index, literal }))
+        Ok(TupleIndex { index, literal })
     }
 }
 
