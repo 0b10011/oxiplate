@@ -1,7 +1,7 @@
 use std::mem;
 
 use super::{Statement, StatementKind};
-use crate::template::parser::expression::KeywordParser;
+use crate::template::parser::expression::{Keyword, KeywordParser};
 use crate::template::parser::item::Item;
 use crate::template::parser::prelude::*;
 use crate::template::parser::r#static::Static;
@@ -158,27 +158,34 @@ pub(in crate::template::parser) struct PlainTextParser<'a> {
 
 impl<'a> Parser<'a> for PlainTextParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, plaintext_keyword) = KeywordParser::new("plaintext").parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        KeywordParser::new("plaintext")
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        plaintext_keyword: Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = plaintext_keyword.source().to_owned();
 
-        Ok((
-            tokens,
-            Statement {
-                kind: PlainText {
-                    leading_whitespace: None,
-                    text: None,
-                    trailing_whitespace: None,
-                    errors: Template(Vec::new()),
-                    is_ended: false,
-                }
-                .into(),
-                source,
-            },
-        ))
+        Ok(Statement {
+            kind: PlainText {
+                leading_whitespace: None,
+                text: None,
+                trailing_whitespace: None,
+                errors: Template(Vec::new()),
+                is_ended: false,
+            }
+            .into(),
+            source,
+        })
     }
 }
 
@@ -188,17 +195,21 @@ pub(in crate::template::parser) struct PlainTextEndParser<'a> {
 
 impl<'a> Parser<'a> for PlainTextEndParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, output) = KeywordParser::new("endplaintext").parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        KeywordParser::new("endplaintext")
+    }
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::EndPlainText,
-                source: output.source().clone(),
-            },
-        ))
+    #[inline]
+    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(Statement {
+            kind: StatementKind::EndPlainText,
+            source: output.source().clone(),
+        })
     }
 }

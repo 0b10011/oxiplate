@@ -48,10 +48,18 @@ pub(in crate::template::parser) struct UseBoundParser<'a> {
 
 impl<'a> Parser<'a> for UseBoundParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = UseBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-UseBound>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (r#use, use_bound_generic_args)) =
             (KeywordParser::new("use"), UseBoundGenericArgs::parser()).parse(tokens)?;
 

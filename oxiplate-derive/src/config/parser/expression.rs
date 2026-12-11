@@ -61,9 +61,17 @@ pub(in crate::config::parser) struct ExpressionParser<'a> {
 
 impl<'a> Parser<'a> for ExpressionParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Item<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (ancestors, key, equal, value, comment, newline)): (
             _,
             (Vec<(Key, _)>, Key, _, _, _, _),

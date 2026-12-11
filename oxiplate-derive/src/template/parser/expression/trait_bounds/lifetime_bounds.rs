@@ -68,10 +68,18 @@ pub(in crate::template::parser) struct LifetimeBoundsParser<'a> {
 
 impl<'a> Parser<'a> for LifetimeBoundsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = LifetimeBounds<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-LifetimeBounds>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (first_bounds, last_bound)) = (
             many0((Lifetime::parser(), into(take(TokenKind::Plus)))),
             ignore_recoverable_errors(Lifetime::parser()),

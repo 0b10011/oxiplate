@@ -44,10 +44,18 @@ pub(in crate::template::parser) struct ParenthesizedTypeParser<'a> {
 
 impl<'a> Parser<'a> for ParenthesizedTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = ParenthesizedType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types.html#railroad-ParenthesizedType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (open, r#type, close)) = (
             take(TokenKind::OpenParenthese),
             cut("Type expected after `(`", Type::parser()),

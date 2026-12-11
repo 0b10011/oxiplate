@@ -42,10 +42,18 @@ pub(in crate::template::parser) struct InferredTypeParser<'a> {
 
 impl<'a> Parser<'a> for InferredTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = InferredType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/inferred.html#railroad-InferredType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, underscore) = KeywordParser::new("_").parse(tokens)?;
 
         Ok((

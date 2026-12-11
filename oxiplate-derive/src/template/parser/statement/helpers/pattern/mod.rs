@@ -91,9 +91,13 @@ pub(in crate::template::parser) struct PatternParser<'a> {
 
 impl<'a> Parser<'a> for PatternParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Pattern<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
         alt((
             into(Range::parser()),
             into(Literal::parser()),
@@ -103,6 +107,10 @@ impl<'a> Parser<'a> for PatternParser<'a> {
             into(Bind::parser()),
             into(Identifier::parse_prevent_reserved_keywords()),
         ))
-        .parse(tokens)
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(value)
     }
 }

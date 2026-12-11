@@ -56,10 +56,18 @@ pub(in crate::template::parser) struct TraitBoundParser<'a> {
 
 impl<'a> Parser<'a> for TraitBoundParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TraitBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-TraitBound>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, result) = ignore_recoverable_errors((
             take(TokenKind::OpenParenthese),
             TraitBoundInner::parser(),

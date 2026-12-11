@@ -74,9 +74,17 @@ pub(in crate::template::parser) struct ArgumentsParser<'a> {
 
 impl<'a> Parser<'a> for ArgumentsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = ArgumentsGroup<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (open_paren, (parsed_arguments, close_paren))) = (
             take(TokenKind::OpenParenthese),
             cut(

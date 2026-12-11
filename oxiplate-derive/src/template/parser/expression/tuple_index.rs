@@ -58,13 +58,21 @@ pub(in crate::template::parser) struct TupleIndexingExpressionParser<'a> {
 
 impl<'a> Parser<'a> for TupleIndexingExpressionParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a tuple index expression (`expr.tuple_index`).
     ///
     /// See:
     /// - <https://doc.rust-lang.org/reference/expressions/tuple-expr.html#railroad-TupleIndexingExpression>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (period, index)) =
             (into(take(TokenKind::Period)), TupleIndex::parser()).parse(tokens)?;
 
@@ -120,9 +128,17 @@ pub(in crate::template::parser) struct TupleIndexParser<'a> {
 
 impl<'a> Parser<'a> for TupleIndexParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TupleIndex<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, index): (_, Source) = (alt((
             into(take(TokenKind::DecLiteral)),
             into(take(TokenKind::BinLiteral)),

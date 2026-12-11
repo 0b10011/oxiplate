@@ -132,20 +132,26 @@ pub(in crate::template::parser) struct DefaultEscaperGroupParser<'a> {
 
 impl<'a> Parser<'a> for DefaultEscaperGroupParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, Identifier<'a>);
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, tag) = alt((
-            KeywordParser::new("default_escaper_group"),
-            KeywordParser::new("replace_escaper_group"),
-            #[cfg(feature = "_unreachable")]
-            KeywordParser::new("unreachable_escaper_group"),
-        ))
-        .parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
+            alt((
+                KeywordParser::new("default_escaper_group"),
+                KeywordParser::new("replace_escaper_group"),
+                #[cfg(feature = "_unreachable")]
+                KeywordParser::new("unreachable_escaper_group"),
+            )),
+            cut("Expected an escaper group name", Identifier::parser()),
+        )
+    }
 
-        let (tokens, escaper) =
-            cut("Expected an escaper group name", Identifier::parser()).parse(tokens)?;
-
+    #[inline]
+    fn convert(&self, (tag, escaper): Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let can_replace_inferred_escaper = match tag.source().as_str() {
             "default_escaper_group" => false,
             "replace_escaper_group" => true,
@@ -160,17 +166,14 @@ impl<'a> Parser<'a> for DefaultEscaperGroupParser<'a> {
             .clone()
             .merge(escaper.source(), "Escaper name expected after whitespace");
 
-        Ok((
-            tokens,
-            Statement {
-                kind: DefaultEscaper {
-                    tag,
-                    escaper,
-                    can_replace_inferred_escaper,
-                }
-                .into(),
-                source,
-            },
-        ))
+        Ok(Statement {
+            kind: DefaultEscaper {
+                tag,
+                escaper,
+                can_replace_inferred_escaper,
+            }
+            .into(),
+            source,
+        })
     }
 }

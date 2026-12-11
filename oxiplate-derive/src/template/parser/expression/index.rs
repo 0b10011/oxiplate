@@ -61,6 +61,7 @@ pub(in crate::template::parser) struct IndexParser<'a> {
 
 impl<'a> Parser<'a> for IndexParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses an index expression (`expr[expr]`).
@@ -68,7 +69,14 @@ impl<'a> Parser<'a> for IndexParser<'a> {
     /// See:
     /// - <https://doc.rust-lang.org/reference/expressions/array-expr.html#array-and-slice-indexing-expressions>
     /// - <https://doc.rust-lang.org/book/ch04-03-slices.html#string-slices>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (open_bracket, index, close_bracket)) = (
             take(TokenKind::OpenBracket),
             cut("Expected an expression after `[`", expression(true)),

@@ -67,10 +67,18 @@ pub(in crate::template::parser) struct GenericParamsParser<'a> {
 
 impl<'a> Parser<'a> for GenericParamsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = GenericParams<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-GenericParams>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (less_than, (mut first_generics, last_generic), greater_than)) = (
             take(TokenKind::LessThan),
             (
@@ -173,10 +181,18 @@ pub(in crate::template::parser) struct GenericParamParser<'a> {
 
 impl<'a> Parser<'a> for GenericParamParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = GenericParam<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-GenericParams>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         alt((
             into(LifetimeParam::parser()),
             into(ConstParam::parser()),

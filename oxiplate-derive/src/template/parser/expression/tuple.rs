@@ -46,9 +46,17 @@ pub(in crate::template::parser) struct TupleParser<'a> {
 
 impl<'a> Parser<'a> for TupleParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Tuple<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (open, leading_items, trailing_item, close)) = (
             take(TokenKind::OpenParenthese),
             context(
@@ -118,9 +126,17 @@ pub(in crate::template::parser) struct TupleItemParser<'a> {
 
 impl<'a> Parser<'a> for TupleItemParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TupleItem<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (expression, comma)) = if self.require_comma {
             let (tokens, (expression, comma)) = (
                 context("Expected an expression", expression(true)),

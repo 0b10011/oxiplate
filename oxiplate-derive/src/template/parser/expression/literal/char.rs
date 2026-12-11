@@ -60,11 +60,19 @@ pub(in crate::template::parser) struct CharParser<'a> {
 
 impl<'a> Parser<'a> for CharParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Char<'a>;
 
     /// Parse char literal (e.g., `'a'`).
     /// See: <https://doc.rust-lang.org/reference/tokens.html#character-literals>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, token) = tokens.take()?;
 
         let TokenKind::Char(char) = token.kind() else {

@@ -73,10 +73,18 @@ pub(in crate::template::parser) struct TypePathSegmentParser<'a> {
 
 impl<'a> Parser<'a> for TypePathSegmentParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TypePathSegment<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypePathSegment>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (ident_segment, generics)) = (
             PathIdentSegment::parser(),
             ignore_recoverable_errors((

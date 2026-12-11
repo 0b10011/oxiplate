@@ -13,6 +13,7 @@ mod some;
 mod take;
 
 use std::fmt::Debug;
+use std::marker::PhantomData;
 
 pub(crate) use alt::alt;
 pub(crate) use context::context;
@@ -147,6 +148,32 @@ where
     fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>>;
 }
 
+pub(crate) struct Never<K, O> {
+    phantom_data: PhantomData<(K, O)>,
+}
+
+impl<'a, K, O> Parser<'a> for Never<K, O>
+where
+    K: Debug + PartialEq + Eq + 'a,
+{
+    type TokenKind = K;
+    type IntermediateOutput = Option<()>;
+    type Output = O;
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
+}
+
 impl<'a, K, F> Parser<'a> for &F
 where
     K: Debug + PartialEq + Eq + 'a,
@@ -194,7 +221,7 @@ macro_rules! tuple {
     (impl $($id:tt $var:ident $generic:ident),+) => {
         impl<'a, K, $($generic),+> Parser<'a> for ($($generic,)+)
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic: Parser<'a, TokenKind = K>),+
         {
             type TokenKind = K;
@@ -232,7 +259,7 @@ macro_rules! tuple {
         // Implement for all tokens
         impl<'a, K, $($generic1,)+ $generic2> Parser<'a> for ($($generic1,)+ $generic2)
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic1: Parser<'a, TokenKind = K>,)+
             $generic2: Parser<'a, TokenKind = K>
         {

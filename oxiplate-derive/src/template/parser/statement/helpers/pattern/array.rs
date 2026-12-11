@@ -2,6 +2,7 @@ use std::collections::HashSet;
 
 use super::Pattern;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(crate) struct Array<'a> {
@@ -77,10 +78,21 @@ pub(in crate::template::parser) struct ArrayParser<'a> {
 
 impl<'a> Parser<'a> for ArrayParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        (
+            Vec<(Pattern<'a>, &'a Token<'a>)>,
+            Option<Pattern<'a>>,
+            &'a Token<'a>,
+        ),
+    );
     type Output = Array<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open_bracket, (fields_and_commas, last_field, close_bracket))) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenBracket),
             cut(
                 "Expected a pattern or `]`",
@@ -94,8 +106,13 @@ impl<'a> Parser<'a> for ArrayParser<'a> {
                 ),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_bracket, (fields_and_commas, last_field, close_bracket)): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let mut source = open_bracket.source().clone();
 
         let mut values = Vec::with_capacity(fields_and_commas.len());
@@ -119,14 +136,11 @@ impl<'a> Parser<'a> for ArrayParser<'a> {
             "Closing brace expected after whitespace",
         );
 
-        Ok((
-            tokens,
-            Array {
-                values,
-                last_value,
-                remaining: None,
-                source,
-            },
-        ))
+        Ok(Array {
+            values,
+            last_value,
+            remaining: None,
+            source,
+        })
     }
 }

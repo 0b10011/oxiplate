@@ -88,10 +88,18 @@ pub(in crate::template::parser) struct ConcatParser<'a> {
 
 impl<'a> Parser<'a> for ConcatParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parser for concat expressions.
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, concats) = many1((
             take(TokenKind::Tilde),
             cut("Expected an expression after `~`", expression(false)),

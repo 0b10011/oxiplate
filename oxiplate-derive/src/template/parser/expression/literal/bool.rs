@@ -52,11 +52,19 @@ pub(in crate::template::parser) struct BoolParser<'a> {
 
 impl<'a> Parser<'a> for BoolParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Bool<'a>;
 
     /// Parses a bool value: `true` or `false`.
     /// See: <https://doc.rust-lang.org/reference/types/boolean.html>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, token) = tokens.take()?;
 
         let TokenKind::Bool(value) = token.kind() else {

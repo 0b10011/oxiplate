@@ -86,10 +86,18 @@ pub(in crate::template::parser) struct TypeListParser<'a> {
 
 impl<'a> Parser<'a> for TypeListParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TypeList<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypeList>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         type FirstTypes<'a> = Vec<(Type<'a>, Source<'a>)>;
         type LastType<'a> = Option<(Type<'a>, Option<Source<'a>>)>;
         type OptionalTypeNoBounds<'a> = Option<(Source<'a>, Source<'a>, TypeNoBounds<'a>)>;

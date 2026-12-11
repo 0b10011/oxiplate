@@ -1,5 +1,6 @@
 use super::Item;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(crate) struct Static<'a>(pub &'a str, pub Source<'a>);
@@ -45,25 +46,28 @@ pub(in crate::template::parser) struct StaticParser<'a> {
 
 impl<'a> Parser<'a> for StaticParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = Vec<Item<'a>>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, item) = alt((
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
             take(TokenKind::StaticText),
             take(TokenKind::StaticWhitespace),
         ))
-        .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            vec![Item::Static(
-                Static(item.source().as_str(), item.source().clone()),
-                if let TokenKind::StaticWhitespace = *item.kind() {
-                    StaticType::Whitespace
-                } else {
-                    StaticType::Text
-                },
-            )],
-        ))
+    #[inline]
+    fn convert(&self, item: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(vec![Item::Static(
+            Static(item.source().as_str(), item.source().clone()),
+            if let TokenKind::StaticWhitespace = *item.kind() {
+                StaticType::Whitespace
+            } else {
+                StaticType::Text
+            },
+        )])
     }
 }

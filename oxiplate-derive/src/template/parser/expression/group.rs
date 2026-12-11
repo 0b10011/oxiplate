@@ -47,10 +47,18 @@ pub(in crate::template::parser) struct GroupParser<'a> {
 
 impl<'a> Parser<'a> for GroupParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Group<'a>;
 
     /// Parse a parenthesized group.
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (open, expression, close)) = (
             take(TokenKind::OpenParenthese),
             context("Expected an expression after `(`", expression(true)),

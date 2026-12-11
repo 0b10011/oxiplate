@@ -1,8 +1,8 @@
 use super::{State, Statement, StatementKind};
 use crate::template::parser::Item;
 use crate::template::parser::expression::{
-    Cow, Expression, Filter, Identifier, Keyword, KeywordParser, PathExprSegment, PathIdentSegment,
-    PathInExpression,
+    Cow, Expression, Filter, Identifier, Keyword, KeywordParser, NestedExpression, PathExprSegment,
+    PathIdentSegment, PathInExpression,
 };
 use crate::template::parser::prelude::*;
 use crate::template::parser::template::Template;
@@ -154,13 +154,19 @@ pub(in crate::template::parser) struct FilterBlockParser<'a> {
 
 impl<'a> Parser<'a> for FilterBlockParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Keyword<'a>,
+        Option<(Identifier<'a>, Source<'a>)>,
+        Identifier<'a>,
+        Vec<Box<NestedExpression<'a>>>,
+    );
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (filter_keyword, escaper_group, escaper, expression_callbacks)): (
-            _,
-            (_, Option<(_, Source)>, _, _),
-        ) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             KeywordParser::new("filter"),
             ignore_recoverable_errors((Identifier::parser(), into(take(TokenKind::Period)))),
             cut("Expected escaper or escaper group", Identifier::parser()),
@@ -169,8 +175,13 @@ impl<'a> Parser<'a> for FilterBlockParser<'a> {
                 many1(Filter::parser()),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (filter_keyword, escaper_group, escaper, expression_callbacks): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let escaper_source = if let Some((escaper_group, dot)) = &escaper_group {
             escaper_group
                 .source()
@@ -211,20 +222,17 @@ impl<'a> Parser<'a> for FilterBlockParser<'a> {
 
         let source = filter_expression.source();
 
-        Ok((
-            tokens,
-            Statement {
-                kind: FilterBlock {
-                    filter_keyword,
-                    escaper,
-                    filter_expression,
-                    template: Template(Vec::new()),
-                    is_ended: false,
-                }
-                .into(),
-                source,
-            },
-        ))
+        Ok(Statement {
+            kind: FilterBlock {
+                filter_keyword,
+                escaper,
+                filter_expression,
+                template: Template(Vec::new()),
+                is_ended: false,
+            }
+            .into(),
+            source,
+        })
     }
 }
 
@@ -234,17 +242,21 @@ pub(in crate::template::parser) struct EndFilterBlockParser<'a> {
 
 impl<'a> Parser<'a> for EndFilterBlockParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, output) = KeywordParser::new("endfilter").parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        KeywordParser::new("endfilter")
+    }
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::EndFilter,
-                source: output.source().clone(),
-            },
-        ))
+    #[inline]
+    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(Statement {
+            kind: StatementKind::EndFilter,
+            source: output.source().clone(),
+        })
     }
 }

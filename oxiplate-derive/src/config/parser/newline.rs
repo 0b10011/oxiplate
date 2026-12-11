@@ -14,9 +14,17 @@ pub(in crate::config::parser) struct NewlineParser<'a> {
 
 impl<'a> Parser<'a> for NewlineParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Item<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, newline) = take(TokenKind::Newline).parse(tokens)?;
 
         Ok((tokens, Item::Newline(newline.source().clone())))

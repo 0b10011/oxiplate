@@ -54,10 +54,18 @@ pub(in crate::template::parser) struct CalcParser<'a> {
 
 impl<'a> Parser<'a> for CalcParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a calculation (`a + b`).
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, operator) = parse_operator().parse(tokens)?;
 
         let (tokens, right) = if operator.requires_expression_after() {
