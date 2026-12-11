@@ -13,7 +13,7 @@ use core::fmt::{Result, Write};
 /// Per <https://www.w3.org/TR/2006/REC-xml11-20060816/#sec-comments>:
 /// > For compatibility, the string "--" (double-hyphen) MUST NOT occur within comments.
 /// > [...]
-/// > [15] Comment ::= '<!--' ((Char - '-') | ('-' (Char - '-')))* '-->'
+/// > \[15] Comment ::= '<!--' ((Char - '-') | ('-' (Char - '-')))* '-->'
 /// > [...]
 /// > Note that the grammar does not allow a comment ending in --->.
 ///
