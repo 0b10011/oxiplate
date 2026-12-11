@@ -4,6 +4,8 @@ use std::marker::PhantomData;
 use crate::parser::{Error, Parser, Res, TokenSlice};
 use crate::tokenizer::Token;
 
+use super::none;
+
 /// Builds a parser that matches the next token's kind.
 ///
 /// ```rust,ignore
@@ -24,6 +26,7 @@ pub(crate) struct Take<'a, K> {
 
 impl<'a, K: Debug + PartialEq + Eq + 'a> Parser<'a> for Take<'a, K> {
     type TokenKind = K;
+    type IntermediateOutput = Option<()>;
     type Output = &'a Token<'a, K>;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
@@ -43,5 +46,16 @@ impl<'a, K: Debug + PartialEq + Eq + 'a> Parser<'a> for Take<'a, K> {
                 is_eof: false,
             })
         }
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+    {
+        none()
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Err(Error::Multiple(vec![]))
     }
 }

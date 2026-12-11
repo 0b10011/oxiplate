@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use super::{Error, Parser, Res, TokenSlice};
+use super::{Error, Parser, none, Res, TokenSlice};
 
 /// Builds a parser that returns the first `Ok()` result
 /// from the parsers in the tuple.
@@ -61,6 +61,7 @@ macro_rules! alt {
             $($generic: Parser<'a, TokenKind = K, Output = O>),+
         {
             type TokenKind = K;
+            type IntermediateOutput = Option<()>;
             type Output = O;
 
             #[inline]
@@ -74,6 +75,17 @@ macro_rules! alt {
                 )+
 
                 Err(Error::Multiple(errors))
+            }
+
+            #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+            {
+                none()
+            }
+
+            #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+                Err(Error::Multiple(vec![]))
             }
         }
     };
@@ -93,6 +105,7 @@ macro_rules! alt {
             $generic2: Parser<'a, TokenKind = K, Output = O>
         {
             type TokenKind = K;
+            type IntermediateOutput = Option<()>;
             type Output = O;
 
             #[inline]
@@ -102,6 +115,17 @@ macro_rules! alt {
                     $id2 + 1,
                     $id2
                 );
+            }
+
+            #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+            {
+                none()
+            }
+
+            #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+                Err(Error::Multiple(vec![]))
             }
         }
     };

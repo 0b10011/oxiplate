@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use super::{Parser, Res, TokenSlice};
+use super::{Error, Parser, Res, TokenSlice, none};
 
 /// Wraps result of parser in `Some()`.
 ///
@@ -34,11 +34,23 @@ where
     P: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;
+    type IntermediateOutput = Option<()>;
     type Output = Option<<P as Parser<'a>>::Output>;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
         let (tokens, output) = self.parser.parse(tokens.clone())?;
 
         Ok((tokens, Some(output)))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+    {
+        none()
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Err(Error::Multiple(vec![]))
     }
 }
