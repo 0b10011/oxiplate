@@ -1,3 +1,4 @@
+use crate::parser::Never;
 use crate::template::parser::expression::KeywordParser;
 use crate::template::parser::expression::trait_bounds::trait_bound::TraitBound;
 use crate::template::parser::expression::types::no_bounds::TypeNoBounds;
@@ -76,19 +77,14 @@ pub(in crate::template::parser) struct TraitObjectTypeOneBoundParser<'a> {
 
 impl<'a> Parser<'a> for TraitObjectTypeOneBoundParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = Option<Source<'a>>;
+    type IntermediateOutput = ();
     type Output = TraitObjectTypeOneBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/trait-object.html#railroad-TraitObjectTypeOneBound>
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        ignore_recoverable_errors(into(KeywordParser::new("dyn")))
-    }
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, r#dyn) =
+            ignore_recoverable_errors(into(KeywordParser::new("dyn"))).parse(tokens)?;
 
-    #[inline]
-    fn convert(&self, r#dyn: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if let Some(r#dyn) = r#dyn {
             let (tokens, bounds) = ignore_recoverable_errors(TraitBound::parser()).parse(tokens)?;
             return Ok((tokens, TraitObjectTypeOneBound::Dynamic { r#dyn, bounds }));
@@ -97,5 +93,18 @@ impl<'a> Parser<'a> for TraitObjectTypeOneBoundParser<'a> {
         let (tokens, bounds) = TraitBound::parser().parse(tokens)?;
 
         Ok((tokens, TraitObjectTypeOneBound::Static { bounds }))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

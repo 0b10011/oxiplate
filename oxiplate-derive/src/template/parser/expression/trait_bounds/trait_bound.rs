@@ -1,4 +1,5 @@
 use super::trait_bound_inner::TraitBoundInner;
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-TraitBound>
@@ -56,23 +57,18 @@ pub(in crate::template::parser) struct TraitBoundParser<'a> {
 
 impl<'a> Parser<'a> for TraitBoundParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = TraitBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-TraitBound>
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        ignore_recoverable_errors((
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, result) = ignore_recoverable_errors((
             take(TokenKind::OpenParenthese),
             TraitBoundInner::parser(),
             take(TokenKind::CloseParenthese),
         ))
-    }
+        .parse(tokens)?;
 
-    #[inline]
-    fn convert(&self, result: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, trait_bound) = if let Some((open, trait_bound, close)) = result {
             let source = open
                 .source()
@@ -97,5 +93,18 @@ impl<'a> Parser<'a> for TraitBoundParser<'a> {
         };
 
         Ok((tokens, trait_bound))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

@@ -46,6 +46,7 @@ use self::tuple_index::TupleIndexingExpression;
 use self::type_cast::TypeCast;
 use super::Res;
 use super::expression::operator::parse_operator;
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 pub(in crate::template::parser) type NestedExpression<'a> =
@@ -652,14 +653,11 @@ pub(in crate::template::parser) struct ExpressionParser<'a> {
 
 impl<'a> Parser<'a> for ExpressionParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = Expression<'a>;
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        alt((
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, mut expression) = alt((
             into(Cow::parser()),
             into(Char::parser()),
             into(String::parser()),
@@ -672,10 +670,8 @@ impl<'a> Parser<'a> for ExpressionParser<'a> {
             into(Array::parser()),
             into(FullRange::parser()),
         ))
-    }
+        .parse(tokens)?;
 
-    #[inline]
-    fn convert(&self, mut expression: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if !self.allow_nesting {
             return Ok((tokens, expression));
         }
@@ -703,6 +699,19 @@ impl<'a> Parser<'a> for ExpressionParser<'a> {
         expression.merge_joinable();
 
         Ok((tokens, expression))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 

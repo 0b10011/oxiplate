@@ -1,6 +1,7 @@
 use proc_macro2::Ident;
 
 use super::LiteralExpression;
+use crate::parser::Never;
 use crate::template::parser::expression::Expression;
 use crate::template::parser::prelude::*;
 
@@ -52,19 +53,12 @@ pub(in crate::template::parser) struct BoolParser<'a> {
 
 impl<'a> Parser<'a> for BoolParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = Bool<'a>;
 
     /// Parses a bool value: `true` or `false`.
     /// See: <https://doc.rust-lang.org/reference/types/boolean.html>
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         let (tokens, token) = tokens.take()?;
 
         let TokenKind::Bool(value) = token.kind() else {
@@ -83,5 +77,18 @@ impl<'a> Parser<'a> for BoolParser<'a> {
                 source: token.source(),
             },
         ))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

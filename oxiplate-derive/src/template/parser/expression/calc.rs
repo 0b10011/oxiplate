@@ -1,5 +1,6 @@
 use super::operator::Operator;
 use super::{Expression, NestedExpression, expression, parse_operator};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 /// A calculation (`a + b`).
@@ -58,15 +59,9 @@ impl<'a> Parser<'a> for CalcParser<'a> {
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a calculation (`a + b`).
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        parse_operator()
-    }
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, operator) = parse_operator().parse(tokens)?;
 
-    #[inline]
-    fn convert(&self, operator: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, right) = if operator.requires_expression_after() {
             let (tokens, expression) = cut(
                 "Expected an expression after the operator",
@@ -87,5 +82,18 @@ impl<'a> Parser<'a> for CalcParser<'a> {
         });
 
         Ok((tokens, callback))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

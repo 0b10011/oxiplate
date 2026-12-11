@@ -3,6 +3,7 @@ use super::statement::{StatementKind, statement};
 use super::r#static::StaticType;
 use super::writ::writ;
 use super::{Statement, Static, Writ};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::{TagKind, WhitespacePreference};
 
@@ -145,21 +146,12 @@ pub(in crate::template::parser) struct TagParser<'a> {
 
 impl<'a> Parser<'a> for TagParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = Vec<Item<'a>>;
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        tag_start()
-    }
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, (leading_whitespace, open, source)) = tag_start().parse(tokens)?;
 
-    #[inline]
-    fn convert(
-        &self,
-        (leading_whitespace, open, source): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
         let (tokens, (tag, trailing_whitespace)) = match open.kind {
             TagKind::Writ => {
                 cut("Expected an expression or escaper", writ(source)).parse(tokens)?
@@ -182,6 +174,19 @@ impl<'a> Parser<'a> for TagParser<'a> {
 
         Ok((tokens, items))
     }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 pub(in crate::template::parser) fn tag_start<'a>() -> TagStartParser<'a> {
@@ -195,24 +200,16 @@ pub(in crate::template::parser) struct TagStartParser<'a> {
 
 impl<'a> Parser<'a> for TagStartParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = (Option<Item<'a>>, TagOpen<'a>, Source<'a>);
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        (
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, (leading_whitespace, open)) = (
             ignore_recoverable_errors(take(TokenKind::StaticWhitespace)),
             tag_open(),
         )
-    }
+            .parse(tokens)?;
 
-    #[inline]
-    fn convert(
-        &self,
-        (leading_whitespace, open): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
         let (whitespace, removed_whitespace) = match open.whitespace_preference {
             WhitespacePreference::Replace => {
                 if leading_whitespace
@@ -260,6 +257,19 @@ impl<'a> Parser<'a> for TagStartParser<'a> {
 
         Ok((tokens, (whitespace.map(Item::Whitespace), open, source)))
     }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 pub(in crate::template::parser) fn parse_trailing_whitespace<'a>(
@@ -281,17 +291,10 @@ pub(in crate::template::parser) struct TrailingWhitespaceParser<'a> {
 
 impl<'a> Parser<'a> for TrailingWhitespaceParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = Option<Item<'a>>;
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         // Clone tokens to prevent taking anything until later
         let peek_tokens = tokens.clone();
 
@@ -385,6 +388,19 @@ impl<'a> Parser<'a> for TrailingWhitespaceParser<'a> {
             WhitespacePreference::Indifferent => Ok((tokens, None)),
         }
     }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 pub(in crate::template::parser) fn tag_end<'a>(expected_kind: TagKind) -> TagEndParser<'a> {
@@ -400,17 +416,10 @@ pub(in crate::template::parser) struct TagEndParser<'a> {
 
 impl<'a> Parser<'a> for TagEndParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = (Option<Item<'a>>, Source<'a>);
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         let (tokens, token) = match tokens.clone().take() {
             Err(err) if err.is_eof() => {
                 let message = match self.expected_kind {
@@ -476,6 +485,19 @@ impl<'a> Parser<'a> for TagEndParser<'a> {
 
         Ok((tokens, (trailing_whitespace, token.source().clone())))
     }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
 }
 
 pub(in crate::template::parser) fn tag_open<'a>() -> TagOpenParser<'a> {
@@ -489,17 +511,10 @@ pub(in crate::template::parser) struct TagOpenParser<'a> {
 
 impl<'a> Parser<'a> for TagOpenParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = TagOpen<'a>;
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         let (tokens, token) = tokens.take()?;
 
         let TokenKind::TagStart {
@@ -523,6 +538,19 @@ impl<'a> Parser<'a> for TagOpenParser<'a> {
                 whitespace_preference: whitespace_preference.clone(),
             },
         ))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 

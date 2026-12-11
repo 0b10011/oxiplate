@@ -28,7 +28,7 @@ impl<'a> From<Keyword<'a>> for Source<'a> {
     }
 }
 
-pub(crate) struct KeywordParser {
+pub(in crate::template::parser) struct KeywordParser {
     keyword: &'static str,
 }
 

@@ -1,5 +1,6 @@
 use super::prefix_operator::PrefixOperator;
 use super::{Expression, expression};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 /// Prefixed expression.
@@ -47,19 +48,12 @@ pub(in crate::template::parser) struct PrefixedParser<'a> {
 
 impl<'a> Parser<'a> for PrefixedParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = Prefixed<'a>;
 
-    /// Parses an expression prefixed with an operator.
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        PrefixOperator::parser()
-    }
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, operator) = PrefixOperator::parser().parse(tokens)?;
 
-    #[inline]
-    fn convert(&self, operator: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, expression) = if operator.cut_if_not_followed_by_expression() {
             cut(
                 "Expected an expression after the operator",
@@ -77,5 +71,18 @@ impl<'a> Parser<'a> for PrefixedParser<'a> {
                 expression: Box::new(expression),
             },
         ))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

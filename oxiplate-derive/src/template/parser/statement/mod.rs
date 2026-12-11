@@ -19,6 +19,7 @@ use super::item::tag_end;
 use super::r#static::StaticType;
 use super::template::parse_item;
 use super::{Error, Item, Res};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::TagKind;
 
@@ -220,17 +221,10 @@ pub(in crate::template::parser) struct StatementParser<'a> {
 
 impl<'a> Parser<'a> for StatementParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = ();
     type Output = (Item<'a>, Option<Item<'a>>);
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         // Parse statements
         let (tokens, mut statement): (TokenSlice<'a>, Statement<'a>) = cut(
             "Expected one of: default_escaper_group, replace_escaper_group, extends, block, \
@@ -323,6 +317,19 @@ impl<'a> Parser<'a> for StatementParser<'a> {
 
         // Return the statement and trailing whitespace
         Ok((tokens, (statement.into(), trailing_whitespace)))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 
