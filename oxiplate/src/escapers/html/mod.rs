@@ -42,6 +42,8 @@ pub enum HtmlEscaper {
 impl Escaper for HtmlEscaper {
     const DEFAULT: Self = Self::text;
 
+    const CONTENT_TYPE: &'static str = "text/html; charset=utf-8";
+
     type TextHandler<'a, T: 'a> = TextHandlerForHtml<'a, T>;
 
     #[inline]
