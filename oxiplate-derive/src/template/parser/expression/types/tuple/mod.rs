@@ -62,10 +62,18 @@ pub(in crate::template::parser) struct TupleTypeParser<'a> {
 
 impl<'a> Parser<'a> for TupleTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TupleType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/tuple.html#railroad-TupleType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (open_paren, first_types, last_type, close_paren)) = (
             into(take(TokenKind::OpenParenthese)),
             many1((Type::parser(), into(take(TokenKind::Comma)))),

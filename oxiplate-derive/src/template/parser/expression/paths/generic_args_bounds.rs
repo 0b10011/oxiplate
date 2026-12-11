@@ -60,10 +60,18 @@ pub(in crate::template::parser) struct GenericArgsBoundsParser<'a> {
 
 impl<'a> Parser<'a> for GenericArgsBoundsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = GenericArgsBounds<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgsBounds>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (path_segment, colon, bounds)) = (
             TypePathSegment::parser(),
             take(TokenKind::Colon),

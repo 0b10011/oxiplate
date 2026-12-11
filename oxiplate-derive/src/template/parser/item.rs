@@ -145,9 +145,17 @@ pub(in crate::template::parser) struct TagParser<'a> {
 
 impl<'a> Parser<'a> for TagParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Vec<Item<'a>>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (leading_whitespace, open, source)) = tag_start().parse(tokens)?;
 
         let (tokens, (tag, trailing_whitespace)) = match open.kind {
@@ -185,9 +193,17 @@ pub(in crate::template::parser) struct TagStartParser<'a> {
 
 impl<'a> Parser<'a> for TagStartParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = (Option<Item<'a>>, TagOpen<'a>, Source<'a>);
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (leading_whitespace, open)) = (
             ignore_recoverable_errors(take(TokenKind::StaticWhitespace)),
             tag_open(),
@@ -262,9 +278,17 @@ pub(in crate::template::parser) struct TrailingWhitespaceParser<'a> {
 
 impl<'a> Parser<'a> for TrailingWhitespaceParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Option<Item<'a>>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         // Clone tokens to prevent taking anything until later
         let peek_tokens = tokens.clone();
 
@@ -373,9 +397,17 @@ pub(in crate::template::parser) struct TagEndParser<'a> {
 
 impl<'a> Parser<'a> for TagEndParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = (Option<Item<'a>>, Source<'a>);
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, token) = match tokens.clone().take() {
             Err(err) if err.is_eof() => {
                 let message = match self.expected_kind {
@@ -454,9 +486,17 @@ pub(in crate::template::parser) struct TagOpenParser<'a> {
 
 impl<'a> Parser<'a> for TagOpenParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TagOpen<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, token) = tokens.take()?;
 
         let TokenKind::TagStart {

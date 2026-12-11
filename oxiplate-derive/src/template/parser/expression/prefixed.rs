@@ -47,10 +47,18 @@ pub(in crate::template::parser) struct PrefixedParser<'a> {
 
 impl<'a> Parser<'a> for PrefixedParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Prefixed<'a>;
 
     /// Parses an expression prefixed with an operator.
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, operator) = PrefixOperator::parser().parse(tokens)?;
 
         let (tokens, expression) = if operator.cut_if_not_followed_by_expression() {

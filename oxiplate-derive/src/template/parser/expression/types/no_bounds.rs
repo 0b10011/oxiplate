@@ -150,10 +150,18 @@ pub(in crate::template::parser) struct TypeNoBoundsParser<'a> {
 
 impl<'a> Parser<'a> for TypeNoBoundsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TypeNoBounds<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types.html#railroad-TypeNoBounds>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         alt((
             into(InferredType::parser()),
             into(TupleType::parser()),

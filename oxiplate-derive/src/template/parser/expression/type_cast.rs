@@ -59,11 +59,19 @@ pub(in crate::template::parser) struct TypeCastParser<'a> {
 
 impl<'a> Parser<'a> for TypeCastParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parse a type cast expression (`expr as Type`).
     /// See: <https://doc.rust-lang.org/reference/expressions/operator-expr.html#railroad-TypeCastExpression>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (r#as, type_no_bounds)) = (
             into(KeywordParser::new("as")),
             cut(

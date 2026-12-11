@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use super::Pattern;
 use crate::template::parser::expression::Identifier;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(crate) struct Bind<'a> {
@@ -50,30 +51,36 @@ pub(in crate::template::parser) struct BindParser<'a> {
 
 impl<'a> Parser<'a> for BindParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Identifier<'a>, &'a Token<'a>, Pattern<'a>);
     type Output = Bind<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (ident, at, pattern)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             Identifier::parser(),
             take(TokenKind::At),
             cut("Expected patter after `@`", Pattern::parser()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (ident, at, pattern): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = ident
             .source()
             .clone()
             .merge(at.source(), "Expected `@` after identifier")
             .merge(&pattern.source(), "Expected pattern after `@`");
 
-        Ok((
-            tokens,
-            Bind {
-                ident,
-                at: at.source().clone(),
-                pattern: Box::new(pattern),
-                source,
-            },
-        ))
+        Ok(Bind {
+            ident,
+            at: at.source().clone(),
+            pattern: Box::new(pattern),
+            source,
+        })
     }
 }

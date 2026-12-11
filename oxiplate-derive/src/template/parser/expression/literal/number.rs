@@ -61,10 +61,18 @@ pub(in crate::template::parser) struct IntegerParser<'a> {
 
 impl<'a> Parser<'a> for IntegerParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Integer<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/tokens.html#number-literals>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, source): (_, &Source) = (alt((
             into(take(TokenKind::DecLiteral)),
             into(take(TokenKind::BinLiteral)),
@@ -137,9 +145,17 @@ pub(in crate::template::parser) struct FloatParser<'a> {
 
 impl<'a> Parser<'a> for FloatParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Float<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, float) = take(TokenKind::Float).parse(tokens)?;
 
         Ok((
@@ -183,11 +199,19 @@ pub(in crate::template::parser) struct NumberParser<'a> {
 
 impl<'a> Parser<'a> for NumberParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Number<'a>;
 
     /// Parse a number.
     /// See: <https://doc.rust-lang.org/reference/tokens.html#number-literals>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         alt((into(Integer::parser()), into(Float::parser()))).parse(tokens)
     }
 }

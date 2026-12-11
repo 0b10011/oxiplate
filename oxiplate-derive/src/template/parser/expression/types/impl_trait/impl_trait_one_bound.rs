@@ -54,10 +54,18 @@ pub(in crate::template::parser) struct ImplTraitTypeOneBoundParser<'a> {
 
 impl<'a> Parser<'a> for ImplTraitTypeOneBoundParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = ImplTraitTypeOneBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/impl-trait.html#railroad-ImplTraitTypeOneBound>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (r#impl, trait_bound)) = (
             KeywordParser::new("impl"),
             cut(

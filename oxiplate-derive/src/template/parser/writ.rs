@@ -9,7 +9,7 @@ use super::expression::{Expression, Identifier, expression};
 use super::item::tag_end;
 use crate::config::EscaperGroup;
 use crate::template::parser::prelude::*;
-use crate::template::tokenizer::TagKind;
+use crate::template::tokenizer::{TagKind, Token};
 
 pub(in crate::template::parser) enum EscaperType<'a: 'b, 'b> {
     Default,
@@ -425,16 +425,37 @@ pub(in crate::template::parser) struct WritParser<'a> {
 
 impl<'a> Parser<'a> for WritParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Option<(
+            Option<(Identifier<'a>, &'a Token<'a>)>,
+            Identifier<'a>,
+            &'a Token<'a>,
+        )>,
+        Expression<'a>,
+        (Option<Item<'a>>, Source<'a>),
+    );
     type Output = (Item<'a>, Option<Item<'a>>);
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, escaper_info) = ignore_recoverable_errors((
-            ignore_recoverable_errors((Identifier::parser(), take(TokenKind::Period))),
-            Identifier::parser(),
-            take(TokenKind::Colon),
-        ))
-        .parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
+            ignore_recoverable_errors((
+                ignore_recoverable_errors((Identifier::parser(), take(TokenKind::Period))),
+                Identifier::parser(),
+                take(TokenKind::Colon),
+            )),
+            cut("Expected an expression in the writ", expression(true)),
+            tag_end(TagKind::Writ),
+        )
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (escaper_info, output, (trailing_whitespace, end_tag)): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let escaper_source = escaper_info.as_ref().map(|escaper_info| {
             if let Some((escaper_group, dot)) = &escaper_info.0 {
                 escaper_group
@@ -454,10 +475,6 @@ impl<'a> Parser<'a> for WritParser<'a> {
             escaper,
         });
 
-        let (tokens, output) =
-            cut("Expected an expression in the writ", expression(true)).parse(tokens)?;
-        let (tokens, (trailing_whitespace, end_tag)) = tag_end(TagKind::Writ).parse(tokens)?;
-
         let source = self
             .open_tag_source
             .clone()
@@ -466,16 +483,13 @@ impl<'a> Parser<'a> for WritParser<'a> {
             .merge(&end_tag, "End tag expected after whitespace");
 
         Ok((
-            tokens,
-            (
-                Writ {
-                    escaper,
-                    expression: output,
-                    source,
-                }
-                .into(),
-                trailing_whitespace,
-            ),
+            Writ {
+                escaper,
+                expression: output,
+                source,
+            }
+            .into(),
+            trailing_whitespace,
         ))
     }
 }

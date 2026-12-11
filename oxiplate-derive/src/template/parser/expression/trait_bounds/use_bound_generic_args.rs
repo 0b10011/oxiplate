@@ -59,10 +59,18 @@ pub(in crate::template::parser) struct UseBoundGenericArgsParser<'a> {
 
 impl<'a> Parser<'a> for UseBoundGenericArgsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = UseBoundGenericArgs<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-UseBoundGenericArgs>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (less_than, (mut first_generics, last_generic), greater_than)) = (
             take(TokenKind::LessThan),
             (
@@ -177,10 +185,18 @@ pub(in crate::template::parser) struct UseBoundGenericArgParser<'a> {
 
 impl<'a> Parser<'a> for UseBoundGenericArgParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = UseBoundGenericArg<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArg>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, keyword) =
             ignore_recoverable_errors(SelfCurrentType::parser()).parse(tokens)?;
 

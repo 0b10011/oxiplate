@@ -137,10 +137,19 @@ pub(in crate::template::parser) struct ItemParser<'a> {
 
 impl<'a> Parser<'a> for ItemParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Vec<Item<'a>>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        alt((parse_tag(), adjusted_whitespace(), parse_static())).parse(tokens)
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((parse_tag(), adjusted_whitespace(), parse_static()))
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        Ok(value)
     }
 }
 
@@ -155,6 +164,7 @@ pub(in crate::template::parser) struct AdjustedWhitespaceParser<'a> {
 
 impl<'a> Parser<'a> for AdjustedWhitespaceParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Option<()>;
     type Output = Vec<Item<'a>>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -231,5 +241,18 @@ impl<'a> Parser<'a> for AdjustedWhitespaceParser<'a> {
         };
 
         Ok((tokens, whitespace))
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

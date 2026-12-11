@@ -48,7 +48,8 @@ use super::Res;
 use super::expression::operator::parse_operator;
 use crate::template::parser::prelude::*;
 
-type NestedExpression<'a> = dyn FnOnce(Expression<'a>) -> Expression<'a> + 'a;
+pub(in crate::template::parser) type NestedExpression<'a> =
+    dyn FnOnce(Expression<'a>) -> Expression<'a> + 'a;
 
 #[derive(Debug, Default)]
 pub(crate) enum Expression<'a> {
@@ -651,9 +652,17 @@ pub(in crate::template::parser) struct ExpressionParser<'a> {
 
 impl<'a> Parser<'a> for ExpressionParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Expression<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, mut expression) = alt((
             into(Cow::parser()),
             into(Char::parser()),

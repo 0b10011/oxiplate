@@ -49,11 +49,19 @@ pub(in crate::template::parser) struct TraitBoundInnerParser<'a> {
 
 impl<'a> Parser<'a> for TraitBoundInnerParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TraitBoundInner<'a>;
 
     /// Non-parenthesized part of trait bound.
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-TraitBound>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (prefix, type_path)) = alt((
             (
                 some(TraitBoundPrefix::parser()),
@@ -129,11 +137,19 @@ pub(in crate::template::parser) struct TraitBoundPrefixParser<'a> {
 
 impl<'a> Parser<'a> for TraitBoundPrefixParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TraitBoundPrefix<'a>;
 
     /// `?` or `ForLifetimes` from `TraitBound` definition.
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-TraitBound>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, question_mark) =
             ignore_recoverable_errors(take(TokenKind::QuestionMark)).parse(tokens)?;
 

@@ -50,11 +50,19 @@ pub(in crate::template::parser) struct CallParser<'a> {
 
 impl<'a> Parser<'a> for CallParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a call expression (`expr(args)`).
     /// See: <https://doc.rust-lang.org/reference/expressions/call-expr.html#grammar-CallExpression>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, arguments) = arguments().parse(tokens)?;
 
         Ok((

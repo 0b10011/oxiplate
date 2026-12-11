@@ -60,11 +60,19 @@ pub(in crate::template::parser) struct MethodCallParser<'a> {
 
 impl<'a> Parser<'a> for MethodCallParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses a method call expression (`expr.method(args)`).
     /// See: <https://doc.rust-lang.org/reference/expressions/method-call-expr.html#railroad-MethodCallExpression>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (period, segment, arguments)) = (
             into(take(TokenKind::Period)),
             PathExprSegment::parser(),

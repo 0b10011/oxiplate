@@ -4,6 +4,7 @@ use super::helpers::pattern::Pattern;
 use super::{State, Statement, StatementKind};
 use crate::template::parser::expression::{Expression, Keyword, KeywordParser, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// `let` statement for saving values to variables.
 #[derive(Debug)]
@@ -82,18 +83,27 @@ pub(in crate::template::parser) struct LetParser<'a> {
 
 impl<'a> Parser<'a> for LetParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, Pattern<'a>, &'a Token<'a>, Expression<'a>);
     type Output = Let<'a>;
 
     /// Attempt to parse a `let` statement from the current input.
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (keyword, pattern, operator, expr)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             alt((KeywordParser::new("let"), KeywordParser::new("set"))),
             cut("Expected a pattern", Pattern::parser()),
             cut("Expected `=`", take(TokenKind::Equal)),
             cut("Expected an expression after `=`", expression(true)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (keyword, pattern, operator, expr): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = keyword
             .source()
             .clone()
@@ -104,15 +114,12 @@ impl<'a> Parser<'a> for LetParser<'a> {
             .merge(operator.source(), "`=` expected after variable name")
             .merge(&expr.source(), "Expression expected after expression");
 
-        Ok((
-            tokens,
-            Let {
-                keyword,
-                pattern,
-                operator: operator.source().clone(),
-                expr,
-                source,
-            },
-        ))
+        Ok(Let {
+            keyword,
+            pattern,
+            operator: operator.source().clone(),
+            expr,
+            source,
+        })
     }
 }

@@ -71,10 +71,18 @@ pub(in crate::template::parser) struct ReferenceTypeParser<'a> {
 
 impl<'a> Parser<'a> for ReferenceTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = ReferenceType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/pointer.html#railroad-ReferenceType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (borrow, lifetime, r#mut, type_no_bounds)) = (
             into(take(TokenKind::Ampersand)),
             ignore_recoverable_errors(Lifetime::parser()),

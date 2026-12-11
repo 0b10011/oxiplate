@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use super::{Error, Parser, none, Res, TokenSlice};
+use super::{Error, Parser, Res, TokenSlice, none};
 
 /// Builds a parser that returns the first `Ok()` result
 /// from the parsers in the tuple.
@@ -57,7 +57,7 @@ macro_rules! alt {
     (impl $($id:tt $generic:ident),+) => {
         impl<'a, K, O, $($generic),+> Parser<'a> for Alt<($($generic,)+)>
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic: Parser<'a, TokenKind = K, Output = O>),+
         {
             type TokenKind = K;
@@ -100,7 +100,7 @@ macro_rules! alt {
         // Implement for all tokens
         impl<'a, K, O, $($generic1,)+ $generic2> Parser<'a> for Alt<($($generic1,)+ $generic2)>
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic1: Parser<'a, TokenKind = K, Output = O>,)+
             $generic2: Parser<'a, TokenKind = K, Output = O>
         {

@@ -117,10 +117,18 @@ pub(in crate::template::parser) struct FilterParser<'a> {
 
 impl<'a> Parser<'a> for FilterParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Box<NestedExpression<'a>>;
 
     /// Parses filters (`expr | filter()`).
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (vertical_bar, cow_prefix, name, arguments)) = (
             take(TokenKind::VerticalBar),
             ignore_recoverable_errors(take(TokenKind::GreaterThan)),

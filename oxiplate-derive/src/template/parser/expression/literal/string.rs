@@ -57,10 +57,18 @@ pub(in crate::template::parser) struct StringParser<'a> {
 
 impl<'a> Parser<'a> for StringParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = String<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/tokens.html#railroad-STRING_LITERAL>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, token) = tokens.take()?;
 
         let (TokenKind::String(value) | TokenKind::RawString(value)) = token.kind() else {

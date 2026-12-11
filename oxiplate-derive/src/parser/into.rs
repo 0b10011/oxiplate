@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use super::{Error, Parser, Res, TokenSlice, none};
+use super::{Error, Never, Parser, Res, TokenSlice};
 
 /// Builds a parser that converts `Ok(F)` to `Ok(T)` via `Into::into()`.
 ///
@@ -38,7 +38,7 @@ where
 impl<'a, K, P, O> Parser<'a> for Into<'a, K, P, O>
 where
     O: std::convert::From<<P as Parser<'a>>::Output>,
-    K: Debug + PartialEq + Eq,
+    K: Debug + PartialEq + Eq + 'a,
     P: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;
@@ -52,13 +52,15 @@ where
     }
 
     #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
-    fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
-    {
-        none()
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
     #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Err(Error::Multiple(vec![]))
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

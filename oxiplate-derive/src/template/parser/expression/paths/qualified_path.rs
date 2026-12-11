@@ -56,9 +56,17 @@ pub(in crate::template::parser) struct QualifiedPathTypeParser<'a> {
 
 impl<'a> Parser<'a> for QualifiedPathTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = QualifiedPathType<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (less_than, r#type, r#as, greater_than)): (_, (_, _, _, Source)) = (
             into(take(TokenKind::LessThan)),
             Type::parser(),

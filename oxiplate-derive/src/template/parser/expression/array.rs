@@ -63,9 +63,17 @@ pub(in crate::template::parser) struct ArrayParser<'a> {
 
 impl<'a> Parser<'a> for ArrayParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = Array<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (open, leading_items, trailing_item, length_expression, close)) = (
             take(TokenKind::OpenBracket),
             many0(ArrayItem::parse(true)),
@@ -154,9 +162,17 @@ pub(in crate::template::parser) struct ArrayItemParser<'a> {
 
 impl<'a> Parser<'a> for ArrayItemParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = ArrayItem<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (expression, comma)) = if self.require_comma {
             let (tokens, (expression, comma)) = (
                 context("Expected an expression", expression(true)),

@@ -76,10 +76,18 @@ pub(in crate::template::parser) struct TraitObjectTypeParser<'a> {
 
 impl<'a> Parser<'a> for TraitObjectTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = TraitObjectType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/trait-object.html#railroad-TraitObjectType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, r#dyn) =
             ignore_recoverable_errors(into(KeywordParser::new("dyn"))).parse(tokens)?;
 

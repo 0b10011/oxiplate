@@ -47,10 +47,18 @@ pub(in crate::template::parser) struct SliceTypeParser<'a> {
 
 impl<'a> Parser<'a> for SliceTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = SliceType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/slice.html#railroad-SliceType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (open_bracket, r#type, close_bracket)) = (
             take(TokenKind::OpenBracket),
             Type::parser(),

@@ -127,10 +127,18 @@ pub(in crate::template::parser) struct LiteralExpressionParser<'a> {
 
 impl<'a> Parser<'a> for LiteralExpressionParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = LiteralExpression<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/expressions/literal-expr.html#railroad-LiteralExpression>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, literal): (_, LiteralExpression) = alt((
             into(Char::parser()),
             into(String::parser()),
@@ -195,12 +203,20 @@ pub(in crate::template::parser) struct PossiblyNegativeLiteralExpressionParser<'
 
 impl<'a> Parser<'a> for PossiblyNegativeLiteralExpressionParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = PossiblyNegativeLiteralExpression<'a>;
 
     /// `LiteralExpression` with an optional leading `-`.
     /// Used in expressions and patterns.
     /// See: <https://doc.rust-lang.org/reference/patterns.html#literal-patterns>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, (sign, literal)) = (
             ignore_recoverable_errors(into(take(TokenKind::Minus))),
             LiteralExpression::parser(),

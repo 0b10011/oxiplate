@@ -51,11 +51,19 @@ pub(in crate::template::parser) struct FullRangeParser<'a> {
 
 impl<'a> Parser<'a> for FullRangeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = TODO;
     type Output = FullRange<'a>;
 
     /// Parses a full range expression (`..`).
     /// See: <https://doc.rust-lang.org/core/ops/struct.RangeFull.html>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         let (tokens, token) = take(TokenKind::RangeExclusive).parse(tokens)?;
 
         Ok((
