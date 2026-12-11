@@ -91,17 +91,18 @@ impl<'a> Parser<'a> for TypePathParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (leading_separator, first_segment, additional_segments)) = (
+        (
             ignore_recoverable_errors(take(TokenKind::PathSeparator)),
             TypePathSegment::parser(),
             many0((take(TokenKind::PathSeparator), TypePathSegment::parser())),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (leading_separator, first_segment, additional_segments): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let first_segment = Box::new(first_segment);
         let leading_separator = leading_separator.map(|separator| separator.source().clone());
         let additional_segments = additional_segments

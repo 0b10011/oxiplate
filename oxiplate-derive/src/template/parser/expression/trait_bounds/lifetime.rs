@@ -59,16 +59,17 @@ impl<'a> Parser<'a> for LifetimeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (apostrophe, identifier)) = (
+        (
             take(TokenKind::Apostrophe),
             cut("Expected identifier", Identifier::parser()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (apostrophe, identifier): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             Lifetime {

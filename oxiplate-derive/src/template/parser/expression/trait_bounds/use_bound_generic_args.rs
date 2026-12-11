@@ -193,13 +193,11 @@ impl<'a> Parser<'a> for UseBoundGenericArgParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        ignore_recoverable_errors(SelfCurrentType::parser())
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, keyword) =
-            ignore_recoverable_errors(SelfCurrentType::parser()).parse(tokens)?;
-
+    fn convert(&self, keyword: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if let Some(keyword) = keyword {
             return Ok((tokens, UseBoundGenericArg::SelfKeyword(keyword)));
         }

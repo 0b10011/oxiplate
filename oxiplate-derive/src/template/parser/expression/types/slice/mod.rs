@@ -55,17 +55,18 @@ impl<'a> Parser<'a> for SliceTypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (open_bracket, r#type, close_bracket)) = (
+        (
             take(TokenKind::OpenBracket),
             Type::parser(),
             take(TokenKind::CloseBracket),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_bracket, r#type, close_bracket): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = open_bracket
             .source()
             .to_owned()

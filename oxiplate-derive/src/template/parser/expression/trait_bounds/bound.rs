@@ -74,17 +74,15 @@ impl<'a> Parser<'a> for BoundParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, bound) = alt((
+        alt((
             into(Lifetime::parser()),
             into(UseBound::parser()),
             into(TraitBound::parser()),
         ))
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, bound: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         Ok((tokens, bound))
     }
 }

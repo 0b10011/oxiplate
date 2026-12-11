@@ -152,12 +152,14 @@ impl<'a> Parser<'a> for TagParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        tag_start()
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (leading_whitespace, open, source)) = tag_start().parse(tokens)?;
-
+    fn convert(
+        &self,
+        (leading_whitespace, open, source): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let (tokens, (tag, trailing_whitespace)) = match open.kind {
             TagKind::Writ => {
                 cut("Expected an expression or escaper", writ(source)).parse(tokens)?
@@ -200,16 +202,17 @@ impl<'a> Parser<'a> for TagStartParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (leading_whitespace, open)) = (
+        (
             ignore_recoverable_errors(take(TokenKind::StaticWhitespace)),
             tag_open(),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (leading_whitespace, open): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let (whitespace, removed_whitespace) = match open.whitespace_preference {
             WhitespacePreference::Replace => {
                 if leading_whitespace

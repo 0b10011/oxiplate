@@ -89,11 +89,7 @@ impl<'a> Parser<'a> for ConstParamParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (r#const, identifier, colon, r#type, assignment)) = (
+        (
             KeywordParser::new("const"),
             cut("Expected an identifier after `const`", Identifier::parser()),
             cut(
@@ -109,18 +105,20 @@ impl<'a> Parser<'a> for ConstParamParser<'a> {
                 ),
             )),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            ConstParam {
-                r#const,
-                identifier,
-                colon,
-                r#type: Box::new(r#type),
-                assignment,
-            },
-        ))
+    #[inline]
+    fn convert(
+        &self,
+        (r#const, identifier, colon, r#type, assignment): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
+        Ok(ConstParam {
+            r#const,
+            identifier,
+            colon,
+            r#type: Box::new(r#type),
+            assignment,
+        })
     }
 }
 
@@ -197,7 +195,7 @@ pub(in crate::template::parser) struct ConstParamValueParser<'a> {
 
 impl<'a> Parser<'a> for ConstParamValueParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = Self::Output;
     type Output = ConstParamValue<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-ConstParam>
@@ -205,17 +203,15 @@ impl<'a> Parser<'a> for ConstParamValueParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
+            into(Identifier::parser()),
+            into(PossiblyNegativeLiteralExpression::parser()),
+        ))
     }
 
     #[inline]
     fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, value): (_, Self::Output) = alt((
-            into(Identifier::parser()),
-            into(PossiblyNegativeLiteralExpression::parser()),
-        ))
-        .parse(tokens)?;
-
-        Ok((tokens, value))
+        Ok(value)
     }
 }
 

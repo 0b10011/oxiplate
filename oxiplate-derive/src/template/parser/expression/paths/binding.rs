@@ -63,17 +63,18 @@ impl<'a> Parser<'a> for GenericArgsBindingParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (path_segment, equals, r#type)) = (
+        (
             TypePathSegment::parser(),
             into(take(TokenKind::Equal)),
             cut("Expected type after `=`", Type::parser()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (path_segment, equals, r#type): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             GenericArgsBinding {

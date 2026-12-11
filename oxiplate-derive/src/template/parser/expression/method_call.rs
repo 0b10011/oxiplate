@@ -69,17 +69,18 @@ impl<'a> Parser<'a> for MethodCallParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (period, segment, arguments)) = (
+        (
             into(take(TokenKind::Period)),
             PathExprSegment::parser(),
             arguments(),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (period, segment, arguments): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             Box::new(|expression: Expression<'a>| {

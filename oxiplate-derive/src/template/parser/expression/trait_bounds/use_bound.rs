@@ -56,13 +56,14 @@ impl<'a> Parser<'a> for UseBoundParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (KeywordParser::new("use"), UseBoundGenericArgs::parser())
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (r#use, use_bound_generic_args)) =
-            (KeywordParser::new("use"), UseBoundGenericArgs::parser()).parse(tokens)?;
-
+    fn convert(
+        &self,
+        (r#use, use_bound_generic_args): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let r#use = r#use.source().clone();
 
         Ok((

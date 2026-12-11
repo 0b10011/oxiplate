@@ -68,17 +68,18 @@ impl<'a> Parser<'a> for GenericArgsBoundsParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (path_segment, colon, bounds)) = (
+        (
             TypePathSegment::parser(),
             take(TokenKind::Colon),
             ignore_recoverable_errors(Bounds::parser()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (path_segment, colon, bounds): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let colon = colon.source().clone();
 
         Ok((

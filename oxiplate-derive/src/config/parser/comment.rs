@@ -22,19 +22,20 @@ impl<'a> Parser<'a> for CommentParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (comment, newline)) = (
+        (
             take(TokenKind::Comment),
             cut(
                 "Newline or end of file expected after comment",
                 newline_or_eof(),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (comment, newline): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             Item::Comment(

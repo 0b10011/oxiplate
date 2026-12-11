@@ -55,11 +55,7 @@ impl<'a> Parser<'a> for GroupParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (open, expression, close)) = (
+        (
             take(TokenKind::OpenParenthese),
             context("Expected an expression after `(`", expression(true)),
             context(
@@ -67,8 +63,13 @@ impl<'a> Parser<'a> for GroupParser<'a> {
                 take(TokenKind::CloseParenthese),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open, expression, close): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let source = expression
             .source()
             .merge(close.source(), "`)` expected after expression");

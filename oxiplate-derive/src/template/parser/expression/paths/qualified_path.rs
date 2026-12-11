@@ -56,25 +56,26 @@ pub(in crate::template::parser) struct QualifiedPathTypeParser<'a> {
 
 impl<'a> Parser<'a> for QualifiedPathTypeParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = TODO;
+    type IntermediateOutput = (_, _, _, Source);
     type Output = QualifiedPathType<'a>;
 
     #[inline]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (less_than, r#type, r#as, greater_than)): (_, (_, _, _, Source)) = (
+        (
             into(take(TokenKind::LessThan)),
             Type::parser(),
             ignore_recoverable_errors((into(KeywordParser::new("as")), TypePath::parser())),
             into(take(TokenKind::GreaterThan)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (less_than, r#type, r#as, greater_than): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let mut source: Source = less_than;
         if let Some((r#as, type_path)) = &r#as {
             source = source
@@ -86,13 +87,10 @@ impl<'a> Parser<'a> for QualifiedPathTypeParser<'a> {
         }
         source = source.merge(&greater_than, "`>` expected after type");
 
-        Ok((
-            tokens,
-            QualifiedPathType {
-                r#type: Box::new(r#type),
-                r#as,
-                source,
-            },
-        ))
+        Ok(QualifiedPathType {
+            r#type: Box::new(r#type),
+            r#as,
+            source,
+        })
     }
 }

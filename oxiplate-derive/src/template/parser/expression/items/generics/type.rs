@@ -88,11 +88,7 @@ impl<'a> Parser<'a> for TypeParamParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (identifier, bounds, r#type)) = (
+        (
             Identifier::parser(),
             ignore_recoverable_errors((
                 into(take(TokenKind::Colon)),
@@ -100,8 +96,13 @@ impl<'a> Parser<'a> for TypeParamParser<'a> {
             )),
             ignore_recoverable_errors((into(take(TokenKind::Equal)), into(Type::parser()))),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (identifier, bounds, r#type): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             TypeParam {

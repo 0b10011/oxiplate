@@ -60,12 +60,11 @@ impl<'a> Parser<'a> for FullRangeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        take(TokenKind::RangeExclusive)
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, token) = take(TokenKind::RangeExclusive).parse(tokens)?;
-
+    fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             FullRange {

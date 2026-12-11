@@ -81,19 +81,20 @@ impl<'a> Parser<'a> for TypePathSegmentParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (ident_segment, generics)) = (
+        (
             PathIdentSegment::parser(),
             ignore_recoverable_errors((
                 ignore_recoverable_errors(take(TokenKind::PathSeparator)),
                 GenericArgs::parser(),
             )),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (ident_segment, generics): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         let generics = generics.map(|(separator, generics)| {
             let separator = separator.map(|separator| separator.source().clone());
             let generics = Box::new(generics);

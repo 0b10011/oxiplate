@@ -64,19 +64,20 @@ impl<'a> Parser<'a> for ImplTraitTypeParser<'a> {
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    }
-
-    #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        let (tokens, (r#impl, bounds)) = (
+        (
             KeywordParser::new("impl"),
             cut(
                 "Trait bound expected after `impl`",
                 ignore_recoverable_errors(Bounds::parser()),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (r#impl, bounds): Self::IntermediateOutput,
+    ) -> Result<Self::Output, Error<'a>> {
         Ok((
             tokens,
             ImplTraitType {
