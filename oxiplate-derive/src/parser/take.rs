@@ -46,7 +46,6 @@ impl<'a, K: Debug + PartialEq + Eq + 'a> Parser<'a> for Take<'a, K> {
         }
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
@@ -54,7 +53,6 @@ impl<'a, K: Debug + PartialEq + Eq + 'a> Parser<'a> for Take<'a, K> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }

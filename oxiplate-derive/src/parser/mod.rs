@@ -157,10 +157,13 @@ where
     K: Debug + PartialEq + Eq + 'a,
 {
     type TokenKind = K;
-    type IntermediateOutput = Option<()>;
+    type IntermediateOutput = ();
     type Output = O;
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
+    fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+        unimplemented!("`Never::parse()` should never be called");
+    }
+
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
@@ -168,7 +171,6 @@ where
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    #[expect(dead_code, reason = "Parsing is fully handled by `Self::parse()`")]
     fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
@@ -182,6 +184,10 @@ where
     type TokenKind = K;
     type IntermediateOutput = <F as Parser<'a>>::IntermediateOutput;
     type Output = <F as Parser<'a>>::Output;
+
+    fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+        <F as Parser>::parse(self, tokens)
+    }
 
     fn parser(
         &self,
@@ -225,7 +231,7 @@ macro_rules! tuple {
             $($generic: Parser<'a, TokenKind = K>),+
         {
             type TokenKind = K;
-            type IntermediateOutput = Option<()>;
+            type IntermediateOutput = ();
             type Output = ($(<$generic as Parser<'a>>::Output,)+);
 
             #[inline]
@@ -236,15 +242,14 @@ macro_rules! tuple {
                 Ok((tokens, ($($var,)+)))
             }
 
-            #[expect(dead_code)]
             fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
             {
-                none()
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
+                    as Never<Self::TokenKind, Self::IntermediateOutput>
             }
 
-            #[expect(dead_code)]
             fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-                Err(Error::Multiple(vec![]))
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
     };
@@ -264,7 +269,7 @@ macro_rules! tuple {
             $generic2: Parser<'a, TokenKind = K>
         {
             type TokenKind = K;
-            type IntermediateOutput = Option<()>;
+            type IntermediateOutput = ();
             type Output = ($(<$generic1 as Parser<'a>>::Output,)+ <$generic2 as Parser<'a>>::Output);
 
             #[inline]
@@ -277,15 +282,14 @@ macro_rules! tuple {
                 );
             }
 
-            #[expect(dead_code)]
             fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
             {
-                none()
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
+                    as Never<Self::TokenKind, Self::IntermediateOutput>
             }
 
-            #[expect(dead_code)]
             fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-                Err(Error::Multiple(vec![]))
+                unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
     };
