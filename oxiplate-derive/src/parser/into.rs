@@ -42,7 +42,7 @@ where
     P: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;
-    type IntermediateOutput = Option<()>;
+    type IntermediateOutput = ();
     type Output = O;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {

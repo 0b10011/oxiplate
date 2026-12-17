@@ -38,7 +38,7 @@ where
     P: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;
-    type IntermediateOutput = Option<()>;
+    type IntermediateOutput = ();
     type Output = Vec<<P as Parser<'a>>::Output>;
 
     fn parse(&self, mut tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {

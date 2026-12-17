@@ -165,7 +165,7 @@ pub(in crate::template::parser) struct AdjustedWhitespaceParser<'a> {
 
 impl<'a> Parser<'a> for AdjustedWhitespaceParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = Option<()>;
+    type IntermediateOutput = ();
     type Output = Vec<Item<'a>>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
