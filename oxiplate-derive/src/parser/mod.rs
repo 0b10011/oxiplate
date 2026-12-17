@@ -272,6 +272,32 @@ tuple!(
     5 p5 P5, 6 p6 P6, 7 p7 P7, 8 p8 P8, 9 p9 P9
 );
 
+/// Parser only meant to be used
+/// for casting `unimplemented!()` panics into `impl Parser`.
+///
+/// Example:
+///
+/// ```rust,ignore
+/// # use crate::template::parser::prelude::*;
+/// # use crate::template::tokenizer::Token;
+/// #
+/// # impl<'a> Parser<'a> for FullRangeParser<'a> {
+/// #     type TokenKind = TokenKind;
+/// #     type IntermediateOutput = &'a Token<'a>;
+/// #     type Output = ();
+/// #
+/// fn parser(
+///     &self,
+/// ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+///     unimplemented!("Parsing is fully handled by `Self::parse()`")
+///         as Never<Self::TokenKind, Self::IntermediateOutput>
+/// }
+/// #
+/// #     fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+/// #         Ok(())
+/// #     }
+/// # }
+/// ```
 pub(crate) struct Never<K, O> {
     phantom_data: PhantomData<(K, O)>,
 }
