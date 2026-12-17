@@ -28,7 +28,7 @@ where
     K: Debug + PartialEq + Eq + 'a,
 {
     type TokenKind = K;
-    type IntermediateOutput = Option<()>;
+    type IntermediateOutput = ();
     type Output = Option<P>;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {

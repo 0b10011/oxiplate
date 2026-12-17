@@ -24,7 +24,7 @@ pub(crate) struct Take<'a, K> {
 
 impl<'a, K: Debug + PartialEq + Eq + 'a> Parser<'a> for Take<'a, K> {
     type TokenKind = K;
-    type IntermediateOutput = Option<()>;
+    type IntermediateOutput = ();
     type Output = &'a Token<'a, K>;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
