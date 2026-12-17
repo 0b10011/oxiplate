@@ -148,34 +148,6 @@ where
     fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>>;
 }
 
-pub(crate) struct Never<K, O> {
-    phantom_data: PhantomData<(K, O)>,
-}
-
-impl<'a, K, O> Parser<'a> for Never<K, O>
-where
-    K: Debug + PartialEq + Eq + 'a,
-{
-    type TokenKind = K;
-    type IntermediateOutput = ();
-    type Output = O;
-
-    fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
-        unimplemented!("`Never::parse()` should never be called");
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
-    }
-}
-
 impl<'a, K, F> Parser<'a> for &F
 where
     K: Debug + PartialEq + Eq + 'a,
@@ -299,6 +271,34 @@ tuple!(
     0 p0 P0, 1 p1 P1, 2 p2 P2, 3 p3 P3, 4 p4 P4,
     5 p5 P5, 6 p6 P6, 7 p7 P7, 8 p8 P8, 9 p9 P9
 );
+
+pub(crate) struct Never<K, O> {
+    phantom_data: PhantomData<(K, O)>,
+}
+
+impl<'a, K, O> Parser<'a> for Never<K, O>
+where
+    K: Debug + PartialEq + Eq + 'a,
+{
+    type TokenKind = K;
+    type IntermediateOutput = ();
+    type Output = O;
+
+    fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+        unimplemented!("`Never::parse()` should never be called");
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    }
+}
 
 #[cfg(test)]
 #[cfg_attr(coverage_nightly, coverage(off))]
