@@ -1,4 +1,5 @@
 mod alt;
+mod borrow;
 mod context;
 mod cut;
 mod fail;
@@ -15,6 +16,7 @@ mod take;
 use std::fmt::Debug;
 
 pub(crate) use alt::alt;
+pub(crate) use borrow::borrow;
 pub(crate) use context::context;
 pub(crate) use cut::cut;
 #[allow(unused)]
@@ -160,10 +162,10 @@ where
 }
 
 /// Basic parser for [`TokenSlice`].
-/// 
+///
 /// If a single parser cannot fully describe the parsing required,
 /// implement [`Parser`] instead.
-/// 
+///
 /// Example:
 ///
 /// ```rust,ignore
