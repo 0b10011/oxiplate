@@ -66,7 +66,7 @@ pub(in crate::template::parser) struct GenericParamsParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for GenericParamsParser<'a> {
+impl<'a> BasicParser<'a> for GenericParamsParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         &'a Token<'a>,
@@ -185,7 +185,7 @@ pub(in crate::template::parser) struct GenericParamParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for GenericParamParser<'a> {
+impl<'a> BasicParser<'a> for GenericParamParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = GenericParam<'a>;

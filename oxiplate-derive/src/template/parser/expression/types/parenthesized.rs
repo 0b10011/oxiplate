@@ -43,7 +43,7 @@ pub(in crate::template::parser) struct ParenthesizedTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ParenthesizedTypeParser<'a> {
+impl<'a> BasicParser<'a> for ParenthesizedTypeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (&'a Token<'a>, Type<'a>, &'a Token<'a>);
     type Output = ParenthesizedType<'a>;

@@ -59,7 +59,7 @@ pub(in crate::template::parser) struct GenericArgsBoundsParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for GenericArgsBoundsParser<'a> {
+impl<'a> BasicParser<'a> for GenericArgsBoundsParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (TypePathSegment<'a>, &'a Token<'a>, Option<Bounds<'a>>);
     type Output = GenericArgsBounds<'a>;

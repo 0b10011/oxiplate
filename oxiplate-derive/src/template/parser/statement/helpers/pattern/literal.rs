@@ -83,7 +83,7 @@ pub(in crate::template::parser) struct LiteralParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for LiteralParser<'a> {
+impl<'a> BasicParser<'a> for LiteralParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = Literal<'a>;

@@ -46,7 +46,7 @@ pub(in crate::template::parser) struct SliceTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for SliceTypeParser<'a> {
+impl<'a> BasicParser<'a> for SliceTypeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (&'a Token<'a>, Type<'a>, &'a Token<'a>);
     type Output = SliceType<'a>;

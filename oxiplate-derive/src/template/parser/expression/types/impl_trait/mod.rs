@@ -54,7 +54,7 @@ pub(in crate::template::parser) struct ImplTraitTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ImplTraitTypeParser<'a> {
+impl<'a> BasicParser<'a> for ImplTraitTypeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, Option<Bounds<'a>>);
     type Output = ImplTraitType<'a>;

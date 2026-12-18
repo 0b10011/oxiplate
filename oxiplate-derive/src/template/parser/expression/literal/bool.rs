@@ -1,7 +1,6 @@
 use proc_macro2::Ident;
 
 use super::LiteralExpression;
-use crate::parser::Never;
 use crate::template::parser::expression::Expression;
 use crate::template::parser::prelude::*;
 
@@ -53,7 +52,6 @@ pub(in crate::template::parser) struct BoolParser<'a> {
 
 impl<'a> Parser<'a> for BoolParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = Bool<'a>;
 
     /// Parses a bool value: `true` or `false`.
@@ -77,16 +75,5 @@ impl<'a> Parser<'a> for BoolParser<'a> {
                 source: token.source(),
             },
         ))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

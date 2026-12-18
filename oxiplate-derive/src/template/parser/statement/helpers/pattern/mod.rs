@@ -89,7 +89,7 @@ pub(in crate::template::parser) struct PatternParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PatternParser<'a> {
+impl<'a> BasicParser<'a> for PatternParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = Pattern<'a>;

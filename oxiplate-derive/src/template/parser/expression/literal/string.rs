@@ -1,7 +1,6 @@
 use proc_macro2::Literal;
 
 use super::LiteralExpression;
-use crate::parser::Never;
 use crate::template::parser::expression::{Expression, Res};
 use crate::template::parser::prelude::*;
 
@@ -58,7 +57,6 @@ pub(in crate::template::parser) struct StringParser<'a> {
 
 impl<'a> Parser<'a> for StringParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = String<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/tokens.html#railroad-STRING_LITERAL>
@@ -81,16 +79,5 @@ impl<'a> Parser<'a> for StringParser<'a> {
                 source: token.source(),
             },
         ))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

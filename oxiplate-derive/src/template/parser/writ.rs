@@ -423,7 +423,7 @@ pub(in crate::template::parser) struct WritParser<'a> {
     open_tag_source: Source<'a>,
 }
 
-impl<'a> Parser<'a> for WritParser<'a> {
+impl<'a> BasicParser<'a> for WritParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Option<(

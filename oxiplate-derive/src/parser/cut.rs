@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use super::{Error, Never, Parser, Res, TokenSlice};
+use super::{Error, Parser, Res, TokenSlice};
 
 /// Builds a parser that turns a recoverable error into an unrecoverable one.
 ///
@@ -43,7 +43,6 @@ where
     P: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;
-    type IntermediateOutput = ();
     type Output = <P as Parser<'a>>::Output;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
@@ -56,16 +55,5 @@ where
             }),
             result => result,
         }
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

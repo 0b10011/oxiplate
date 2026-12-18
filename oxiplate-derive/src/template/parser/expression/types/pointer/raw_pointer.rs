@@ -97,7 +97,7 @@ pub(in crate::template::parser) struct RawPointerTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
+impl<'a> BasicParser<'a> for RawPointerTypeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Source<'a>, Source<'a>, TypeNoBounds<'a>);
     type Output = RawPointerType<'a>;
@@ -121,7 +121,7 @@ impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
 
     #[inline]
     fn convert(&self, (deref, keyword, type_no_bounds): Self::IntermediateOutput) -> Self::Output {
-        let raw_pointer = match keyword.as_str() {
+        match keyword.as_str() {
             "mut" => RawPointerType::Mut {
                 deref,
                 r#mut: keyword,
@@ -136,8 +136,6 @@ impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
                 keyword.span_token().unwrap(),
                 "Internal Oxiplate error: Unexpected keyword parsed while parsing raw pointer"
             ),
-        };
-
-        raw_pointer
+        }
     }
 }

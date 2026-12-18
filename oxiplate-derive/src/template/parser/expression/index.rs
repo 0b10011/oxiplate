@@ -60,7 +60,7 @@ pub(in crate::template::parser) struct IndexParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for IndexParser<'a> {
+impl<'a> BasicParser<'a> for IndexParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (&'a Token<'a>, Expression<'a>, &'a Token<'a>);
     type Output = Box<NestedExpression<'a>>;

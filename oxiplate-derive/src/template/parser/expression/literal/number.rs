@@ -60,7 +60,7 @@ pub(in crate::template::parser) struct IntegerParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for IntegerParser<'a> {
+impl<'a> BasicParser<'a> for IntegerParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = &'a Source<'a>;
     type Output = Integer<'a>;
@@ -142,7 +142,7 @@ pub(in crate::template::parser) struct FloatParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for FloatParser<'a> {
+impl<'a> BasicParser<'a> for FloatParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = &'a Token<'a>;
     type Output = Float<'a>;
@@ -192,7 +192,7 @@ pub(in crate::template::parser) struct NumberParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for NumberParser<'a> {
+impl<'a> BasicParser<'a> for NumberParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = Number<'a>;

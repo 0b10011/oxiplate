@@ -54,7 +54,7 @@ pub(in crate::template::parser) struct ArrayTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ArrayTypeParser<'a> {
+impl<'a> BasicParser<'a> for ArrayTypeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         &'a Token<'a>,

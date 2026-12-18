@@ -82,7 +82,7 @@ pub(in crate::template::parser) struct TypePathParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TypePathParser<'a> {
+impl<'a> BasicParser<'a> for TypePathParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Option<&'a Token<'a>>,

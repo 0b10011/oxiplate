@@ -63,7 +63,7 @@ pub(in crate::template::parser) struct LifetimeParamParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for LifetimeParamParser<'a> {
+impl<'a> BasicParser<'a> for LifetimeParamParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Lifetime<'a>,

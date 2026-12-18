@@ -64,7 +64,7 @@ pub(in crate::template::parser) struct CowParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for CowParser<'a> {
+impl<'a> BasicParser<'a> for CowParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (&'a Token<'a>, Expression<'a>);
     type Output = Cow<'a>;

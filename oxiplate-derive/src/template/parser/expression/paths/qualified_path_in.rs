@@ -65,7 +65,7 @@ pub(in crate::template::parser) struct QualifiedPathInTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for QualifiedPathInTypeParser<'a> {
+impl<'a> BasicParser<'a> for QualifiedPathInTypeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         QualifiedPathType<'a>,

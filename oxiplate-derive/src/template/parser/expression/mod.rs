@@ -46,7 +46,6 @@ use self::tuple_index::TupleIndexingExpression;
 use self::type_cast::TypeCast;
 use super::Res;
 use super::expression::operator::parse_operator;
-use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 pub(in crate::template::parser) type NestedExpression<'a> =
@@ -653,7 +652,6 @@ pub(in crate::template::parser) struct ExpressionParser<'a> {
 
 impl<'a> Parser<'a> for ExpressionParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = Expression<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -699,17 +697,6 @@ impl<'a> Parser<'a> for ExpressionParser<'a> {
         expression.merge_joinable();
 
         Ok((tokens, expression))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 

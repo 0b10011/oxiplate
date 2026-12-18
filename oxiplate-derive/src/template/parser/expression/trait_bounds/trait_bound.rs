@@ -1,5 +1,4 @@
 use super::trait_bound_inner::TraitBoundInner;
-use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-TraitBound>
@@ -57,7 +56,6 @@ pub(in crate::template::parser) struct TraitBoundParser<'a> {
 
 impl<'a> Parser<'a> for TraitBoundParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = TraitBound<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-TraitBound>
@@ -93,16 +91,5 @@ impl<'a> Parser<'a> for TraitBoundParser<'a> {
         };
 
         Ok((tokens, trait_bound))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

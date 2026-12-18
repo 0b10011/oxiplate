@@ -1,5 +1,4 @@
 use super::lifetime::Lifetime;
-use crate::parser::Never;
 use crate::template::parser::expression::Identifier;
 use crate::template::parser::expression::path::SelfCurrentType;
 use crate::template::parser::prelude::*;
@@ -59,7 +58,7 @@ pub(in crate::template::parser) struct UseBoundGenericArgsParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for UseBoundGenericArgsParser<'a> {
+impl<'a> BasicParser<'a> for UseBoundGenericArgsParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         &'a Token<'a>,
@@ -192,7 +191,6 @@ pub(in crate::template::parser) struct UseBoundGenericArgParser<'a> {
 
 impl<'a> Parser<'a> for UseBoundGenericArgParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = UseBoundGenericArg<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArg>
@@ -205,16 +203,5 @@ impl<'a> Parser<'a> for UseBoundGenericArgParser<'a> {
         }
 
         alt((into(Lifetime::parser()), into(Identifier::parser()))).parse(tokens)
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

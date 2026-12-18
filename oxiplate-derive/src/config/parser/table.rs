@@ -19,7 +19,7 @@ pub(in crate::config::parser) struct TableParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TableParser<'a> {
+impl<'a> BasicParser<'a> for TableParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         &'a Token<'a>,

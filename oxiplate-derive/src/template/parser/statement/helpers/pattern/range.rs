@@ -163,7 +163,7 @@ impl<'a> RangeParser<'a> {
     }
 }
 
-impl<'a> Parser<'a> for RangeParser<'a> {
+impl<'a> BasicParser<'a> for RangeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = Range<'a>;
@@ -238,7 +238,7 @@ pub(in crate::template::parser) struct ValueParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ValueParser<'a> {
+impl<'a> BasicParser<'a> for ValueParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = Value<'a>;
@@ -260,7 +260,7 @@ pub(in crate::template::parser) struct InclusiveParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for InclusiveParser<'a> {
+impl<'a> BasicParser<'a> for InclusiveParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Value<'a>, &'a Token<'a>, Value<'a>);
     type Output = Range<'a>;
@@ -297,7 +297,7 @@ pub(in crate::template::parser) struct FromOrExclusiveParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for FromOrExclusiveParser<'a> {
+impl<'a> BasicParser<'a> for FromOrExclusiveParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Value<'a>, &'a Token<'a>, Option<Value<'a>>);
     type Output = Range<'a>;
@@ -345,7 +345,7 @@ pub(in crate::template::parser) struct ExclusiveToParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ExclusiveToParser<'a> {
+impl<'a> BasicParser<'a> for ExclusiveToParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (&'a Token<'a>, Option<Value<'a>>);
     type Output = Range<'a>;
@@ -385,7 +385,7 @@ pub(in crate::template::parser) struct InclusiveToParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for InclusiveToParser<'a> {
+impl<'a> BasicParser<'a> for InclusiveToParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (&'a Token<'a>, Value<'a>);
     type Output = Range<'a>;

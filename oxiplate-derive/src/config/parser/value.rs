@@ -4,7 +4,6 @@ use super::expression::Key;
 use super::prelude::*;
 use crate::OptimizedRenderer;
 use crate::config::InferEscaperGroupFromFileExtension;
-use crate::parser::Never;
 
 #[derive(Debug)]
 pub(in crate::config::parser) enum Value<'a> {
@@ -32,7 +31,6 @@ pub(in crate::config::parser) struct ValueParser<'a> {
 
 impl<'a> Parser<'a> for ValueParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = Value<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -56,17 +54,6 @@ impl<'a> Parser<'a> for ValueParser<'a> {
         };
 
         Ok((tokens, value))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 

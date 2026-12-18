@@ -2,7 +2,6 @@ use proc_macro2::Ident;
 
 use super::Expression;
 use super::paths::GenericArgs;
-use crate::parser::Never;
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::Token;
 
@@ -63,7 +62,7 @@ pub(in crate::template::parser) struct PathExprSegmentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PathExprSegmentParser<'a> {
+impl<'a> BasicParser<'a> for PathExprSegmentParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         PathIdentSegment<'a>,
@@ -147,7 +146,7 @@ pub(in crate::template::parser) struct PathIdentSegmentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PathIdentSegmentParser<'a> {
+impl<'a> BasicParser<'a> for PathIdentSegmentParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = &'a Token<'a>;
     type Output = PathIdentSegment<'a>;
@@ -168,14 +167,12 @@ impl<'a> Parser<'a> for PathIdentSegmentParser<'a> {
 
     #[inline]
     fn convert(&self, ident_segment: Self::IntermediateOutput) -> Self::Output {
-        let ident_segment = match ident_segment.kind() {
+        match ident_segment.kind() {
             TokenKind::Ident => PathIdentSegment::Identifier(Identifier {
                 source: ident_segment.source(),
             }),
             _ => PathIdentSegment::Keyword(ident_segment.source().clone()),
-        };
-
-        ident_segment
+        }
     }
 }
 
@@ -246,7 +243,7 @@ pub(in crate::template::parser) struct IdentifierParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for IdentifierParser<'a> {
+impl<'a> BasicParser<'a> for IdentifierParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = &'a Token<'a>;
     type Output = Identifier<'a>;
@@ -279,7 +276,6 @@ pub(in crate::template::parser) struct IdentifierNoReservedParser<'a> {
 
 impl<'a> Parser<'a> for IdentifierNoReservedParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = Identifier<'a>;
 
     /// Parses an identifier while returning an error for reserved keywords.
@@ -307,17 +303,6 @@ impl<'a> Parser<'a> for IdentifierNoReservedParser<'a> {
         let source = token.source();
 
         Ok((tokens, Identifier { source }))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 
@@ -422,7 +407,7 @@ pub(in crate::template::parser) struct PathParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PathParser<'a> {
+impl<'a> BasicParser<'a> for PathParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Option<&'a Token<'a>>,
@@ -508,7 +493,7 @@ macro_rules! keyword {
             phantom_data: PhantomData<&'a ()>,
         }
 
-        impl<'a> Parser<'a> for $parser<'a> {
+        impl<'a> BasicParser<'a> for $parser<'a> {
             type TokenKind = TokenKind;
             type IntermediateOutput = &'a Token<'a>;
             type Output = $name<'a>;

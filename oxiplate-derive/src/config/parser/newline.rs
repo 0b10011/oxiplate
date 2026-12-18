@@ -12,7 +12,7 @@ pub(in crate::config::parser) struct NewlineParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for NewlineParser<'a> {
+impl<'a> BasicParser<'a> for NewlineParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = &'a Token<'a>;
     type Output = Item<'a>;

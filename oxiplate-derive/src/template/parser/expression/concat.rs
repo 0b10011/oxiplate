@@ -87,7 +87,7 @@ pub(in crate::template::parser) struct ConcatParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ConcatParser<'a> {
+impl<'a> BasicParser<'a> for ConcatParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Vec<(&'a Token<'a>, Expression<'a>)>;
     type Output = Box<NestedExpression<'a>>;
@@ -105,7 +105,7 @@ impl<'a> Parser<'a> for ConcatParser<'a> {
 
     #[inline]
     fn convert(&self, concats: Self::IntermediateOutput) -> Self::Output {
-        let callback = Box::new(|left: Expression<'a>| {
+        Box::new(|left: Expression<'a>| {
             Expression::Concat(Concat {
                 first_expression: Box::new(left),
                 additional_expressions: concats
@@ -113,8 +113,6 @@ impl<'a> Parser<'a> for ConcatParser<'a> {
                     .map(|(tilde, expression)| (tilde.source().clone(), expression))
                     .collect(),
             })
-        });
-
-        callback
+        })
     }
 }

@@ -73,7 +73,7 @@ pub(in crate::template::parser) struct ArgumentsParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ArgumentsParser<'a> {
+impl<'a> BasicParser<'a> for ArgumentsParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         &'a Token<'a>,

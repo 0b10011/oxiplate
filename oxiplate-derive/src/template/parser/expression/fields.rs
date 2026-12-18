@@ -56,7 +56,7 @@ pub(in crate::template::parser) struct FieldsParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for FieldsParser<'a> {
+impl<'a> BasicParser<'a> for FieldsParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Source<'a>, Identifier<'a>);
     type Output = Box<NestedExpression<'a>>;

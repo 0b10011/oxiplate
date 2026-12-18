@@ -148,7 +148,7 @@ pub(in crate::template::parser) struct TypeNoBoundsParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TypeNoBoundsParser<'a> {
+impl<'a> BasicParser<'a> for TypeNoBoundsParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = TypeNoBounds<'a>;

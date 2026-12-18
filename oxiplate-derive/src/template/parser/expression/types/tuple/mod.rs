@@ -60,7 +60,7 @@ pub(in crate::template::parser) struct TupleTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TupleTypeParser<'a> {
+impl<'a> BasicParser<'a> for TupleTypeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Source<'a>,

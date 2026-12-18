@@ -10,7 +10,7 @@ pub(in crate::template::parser) struct CommentParser<'a> {
     open_tag_source: Source<'a>,
 }
 
-impl<'a> Parser<'a> for CommentParser<'a> {
+impl<'a> BasicParser<'a> for CommentParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Vec<&'a Token<'a>>, (Option<Item<'a>>, Source<'a>));
     type Output = (Item<'a>, Option<Item<'a>>);

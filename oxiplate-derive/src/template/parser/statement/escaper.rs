@@ -130,7 +130,7 @@ pub(in crate::template::parser) struct DefaultEscaperGroupParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for DefaultEscaperGroupParser<'a> {
+impl<'a> BasicParser<'a> for DefaultEscaperGroupParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, Identifier<'a>);
     type Output = Statement<'a>;

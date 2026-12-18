@@ -64,7 +64,7 @@ pub(in crate::template::parser) struct BoundParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for BoundParser<'a> {
+impl<'a> BasicParser<'a> for BoundParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = Bound<'a>;

@@ -83,7 +83,7 @@ pub(in crate::template::parser) struct PrefixOperatorParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PrefixOperatorParser<'a> {
+impl<'a> BasicParser<'a> for PrefixOperatorParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = &'a Token<'a>;
     type Output = PrefixOperator<'a>;
