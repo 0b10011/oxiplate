@@ -49,6 +49,7 @@ impl<'a> Parser<'a> for PrefixedParser<'a> {
     type TokenKind = TokenKind;
     type Output = Prefixed<'a>;
 
+    /// Parses an expression prefixed with an operator.
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
         let (tokens, operator) = PrefixOperator::parser().parse(tokens)?;
 
