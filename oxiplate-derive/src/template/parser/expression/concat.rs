@@ -104,7 +104,7 @@ impl<'a> Parser<'a> for ConcatParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, concats: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, concats: Self::IntermediateOutput) -> Self::Output {
         let callback = Box::new(|left: Expression<'a>| {
             Expression::Concat(Concat {
                 first_expression: Box::new(left),
@@ -115,6 +115,6 @@ impl<'a> Parser<'a> for ConcatParser<'a> {
             })
         });
 
-        Ok(callback)
+        callback
     }
 }

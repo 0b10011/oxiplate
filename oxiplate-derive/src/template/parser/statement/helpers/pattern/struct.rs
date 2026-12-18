@@ -100,7 +100,7 @@ impl<'a> Parser<'a> for StructPatternParser<'a> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
@@ -200,7 +200,7 @@ impl<'a> Parser<'a> for NamedStructParser<'a> {
     fn convert(
         &self,
         (path, open_brace, (first_field, additional_fields_and_commas, close_brace)): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut source = path
             .source()
             .merge(open_brace.source(), "Open brace expected after path")
@@ -226,13 +226,13 @@ impl<'a> Parser<'a> for NamedStructParser<'a> {
             "Closing brace expected after whitespace",
         );
 
-        Ok(NamedStruct {
+        NamedStruct {
             path,
             first_field,
             additional_fields,
             remaining: None,
             source,
-        })
+        }
     }
 }
 
@@ -312,10 +312,10 @@ impl<'a> Parser<'a> for FieldParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, (name, value): Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (name, value): Self::IntermediateOutput) -> Self::Output {
         let value = value.map(|(colon, pattern)| (colon, Box::new(pattern)));
 
-        Ok(Field { name, value })
+        Field { name, value }
     }
 }
 
@@ -418,7 +418,7 @@ impl<'a> Parser<'a> for TupleStructParser<'a> {
     fn convert(
         &self,
         (path, open_paren, (first_field, additional_fields_and_commas, close_brace)): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut source = path
             .source()
             .merge(open_paren.source(), "Open parenthese expected after path")
@@ -441,12 +441,12 @@ impl<'a> Parser<'a> for TupleStructParser<'a> {
             "Closing brace expected after previous field",
         );
 
-        Ok(TupleStruct {
+        TupleStruct {
             path,
             first_field: Box::new(first_field),
             additional_fields,
             remaining: None,
             source,
-        })
+        }
     }
 }

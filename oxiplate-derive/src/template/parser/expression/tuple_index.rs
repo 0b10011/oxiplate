@@ -73,17 +73,14 @@ impl<'a> Parser<'a> for TupleIndexingExpressionParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (period, index): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(Box::new(|expression: Expression<'a>| {
+    fn convert(&self, (period, index): Self::IntermediateOutput) -> Self::Output {
+        Box::new(|expression: Expression<'a>| {
             Expression::TupleIndex(TupleIndexingExpression {
                 expression: Box::new(expression),
                 period,
                 index,
             })
-        }))
+        })
     }
 }
 
@@ -142,7 +139,7 @@ impl<'a> Parser<'a> for TupleIndexParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, index: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, index: Self::IntermediateOutput) -> Self::Output {
         let mut literal = match index.as_str().parse::<Literal>() {
             Ok(literal) => literal,
             Err(error) => {
@@ -158,7 +155,7 @@ impl<'a> Parser<'a> for TupleIndexParser<'a> {
         };
         literal.set_span(index.span_token());
 
-        Ok(TupleIndex { index, literal })
+        TupleIndex { index, literal }
     }
 }
 

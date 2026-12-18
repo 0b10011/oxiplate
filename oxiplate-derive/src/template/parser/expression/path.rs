@@ -83,19 +83,16 @@ impl<'a> Parser<'a> for PathExprSegmentParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (ident_segment, generics): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (ident_segment, generics): Self::IntermediateOutput) -> Self::Output {
         let generics = generics.map(|(separator, generics)| {
             let separator = Separator(separator.source().clone());
             (separator, generics)
         });
 
-        Ok(PathExprSegment {
+        PathExprSegment {
             ident_segment,
             generics,
-        })
+        }
     }
 }
 
@@ -170,7 +167,7 @@ impl<'a> Parser<'a> for PathIdentSegmentParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, ident_segment: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, ident_segment: Self::IntermediateOutput) -> Self::Output {
         let ident_segment = match ident_segment.kind() {
             TokenKind::Ident => PathIdentSegment::Identifier(Identifier {
                 source: ident_segment.source(),
@@ -178,7 +175,7 @@ impl<'a> Parser<'a> for PathIdentSegmentParser<'a> {
             _ => PathIdentSegment::Keyword(ident_segment.source().clone()),
         };
 
-        Ok(ident_segment)
+        ident_segment
     }
 }
 
@@ -262,10 +259,10 @@ impl<'a> Parser<'a> for IdentifierParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Identifier {
+    fn convert(&self, token: Self::IntermediateOutput) -> Self::Output {
+        Identifier {
             source: token.source(),
-        })
+        }
     }
 }
 
@@ -319,7 +316,7 @@ impl<'a> Parser<'a> for IdentifierNoReservedParser<'a> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
@@ -449,18 +446,18 @@ impl<'a> Parser<'a> for PathParser<'a> {
     fn convert(
         &self,
         (separator, segment, additional_segments): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let separator = separator.map(|separator| Separator(separator.source().clone()));
         let additional_segments = additional_segments
             .into_iter()
             .map(|(separator, segment)| (Separator(separator.source().clone()), segment))
             .collect();
 
-        Ok(PathInExpression {
+        PathInExpression {
             separator,
             segment,
             additional_segments,
-        })
+        }
     }
 }
 
@@ -525,13 +522,10 @@ macro_rules! keyword {
             }
 
             #[inline]
-            fn convert(
-                &self,
-                keyword: Self::IntermediateOutput,
-            ) -> Result<Self::Output, Error<'a>> {
-                Ok($name {
+            fn convert(&self, keyword: Self::IntermediateOutput) -> Self::Output {
+                $name {
                     source: keyword.source().to_owned(),
-                })
+                }
             }
         }
     };

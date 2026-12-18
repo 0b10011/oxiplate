@@ -26,7 +26,7 @@ impl<'a> Parser<'a> for CommentParser<'a> {
     fn convert(
         &self,
         (comment_text, (trailing_whitespace, close_tag)): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut comment = self.open_tag_source.clone();
 
         for text in comment_text {
@@ -38,6 +38,6 @@ impl<'a> Parser<'a> for CommentParser<'a> {
 
         comment = comment.merge(&close_tag, "Close tag expected after comment text");
 
-        Ok((Item::Comment(comment), trailing_whitespace))
+        (Item::Comment(comment), trailing_whitespace)
     }
 }

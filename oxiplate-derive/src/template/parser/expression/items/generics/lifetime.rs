@@ -86,10 +86,7 @@ impl<'a> Parser<'a> for LifetimeParamParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (lifetime, bounds): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(LifetimeParam { lifetime, bounds })
+    fn convert(&self, (lifetime, bounds): Self::IntermediateOutput) -> Self::Output {
+        LifetimeParam { lifetime, bounds }
     }
 }

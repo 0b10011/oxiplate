@@ -181,8 +181,8 @@ impl<'a> Parser<'a> for RangeParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(value)
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }
 
@@ -251,8 +251,8 @@ impl<'a> Parser<'a> for ValueParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(value)
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }
 
@@ -277,22 +277,19 @@ impl<'a> Parser<'a> for InclusiveParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (from, operator, to): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (from, operator, to): Self::IntermediateOutput) -> Self::Output {
         let source = from
             .source()
             .clone()
             .merge(operator.source(), "`..` operator expected after whitespace")
             .merge(to.source(), "Value expected after whitespace");
 
-        Ok(Range::Inclusive {
+        Range::Inclusive {
             from,
             operator: operator.source().clone(),
             to,
             source,
-        })
+        }
     }
 }
 
@@ -317,10 +314,7 @@ impl<'a> Parser<'a> for FromOrExclusiveParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (from, operator, to): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (from, operator, to): Self::IntermediateOutput) -> Self::Output {
         let source = from
             .source()
             .clone()
@@ -331,18 +325,18 @@ impl<'a> Parser<'a> for FromOrExclusiveParser<'a> {
             );
 
         if let Some(to) = to {
-            Ok(Range::Exclusive {
+            Range::Exclusive {
                 from,
                 operator: operator.source().clone(),
                 to,
                 source,
-            })
+            }
         } else {
-            Ok(Range::From {
+            Range::From {
                 from,
                 operator: operator.source().clone(),
                 source,
-            })
+            }
         }
     }
 }
@@ -367,11 +361,11 @@ impl<'a> Parser<'a> for ExclusiveToParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, (operator, to): Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (operator, to): Self::IntermediateOutput) -> Self::Output {
         let Some(to) = to else {
-            return Ok(Range::Full {
+            return Range::Full {
                 operator: operator.source().clone(),
-            });
+            };
         };
 
         let source = operator
@@ -379,11 +373,11 @@ impl<'a> Parser<'a> for ExclusiveToParser<'a> {
             .clone()
             .merge(to.source(), "Value expected after whitespace");
 
-        Ok(Range::ExclusiveTo {
+        Range::ExclusiveTo {
             operator: operator.source().clone(),
             to,
             source,
-        })
+        }
     }
 }
 
@@ -404,16 +398,16 @@ impl<'a> Parser<'a> for InclusiveToParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, (operator, to): Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (operator, to): Self::IntermediateOutput) -> Self::Output {
         let source = operator
             .source()
             .clone()
             .merge(to.source(), "Value expected after whitespace");
 
-        Ok(Range::InclusiveTo {
+        Range::InclusiveTo {
             operator: operator.source().clone(),
             to,
             source,
-        })
+        }
     }
 }

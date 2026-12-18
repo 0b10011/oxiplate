@@ -87,7 +87,7 @@ impl<'a> Parser<'a> for TupleTypeParser<'a> {
     fn convert(
         &self,
         (open_paren, first_types, last_type, close_paren): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut source: Source<'a> = open_paren;
 
         for (r#type, comma) in &first_types {
@@ -103,10 +103,10 @@ impl<'a> Parser<'a> for TupleTypeParser<'a> {
             )
             .merge(&close_paren, "`)` expected after last type");
 
-        Ok(TupleType {
+        TupleType {
             first_types,
             last_type: last_type.map(Box::new),
             source,
-        })
+        }
     }
 }

@@ -106,7 +106,7 @@ impl<'a> Parser<'a> for PrefixOperatorParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, token: Self::IntermediateOutput) -> Self::Output {
         let kind = match token.kind() {
             TokenKind::Ampersand => PrefixOperatorKind::Borrow,
             TokenKind::And => PrefixOperatorKind::DoubleBorrow,
@@ -123,9 +123,9 @@ impl<'a> Parser<'a> for PrefixOperatorParser<'a> {
             }
         };
 
-        Ok(PrefixOperator {
+        PrefixOperator {
             source: token.source(),
             kind,
-        })
+        }
     }
 }

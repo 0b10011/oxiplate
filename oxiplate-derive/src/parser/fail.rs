@@ -54,7 +54,7 @@ where
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

@@ -71,14 +71,11 @@ impl<'a> Parser<'a> for GenericArgsBindingParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (path_segment, equals, r#type): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(GenericArgsBinding {
+    fn convert(&self, (path_segment, equals, r#type): Self::IntermediateOutput) -> Self::Output {
+        GenericArgsBinding {
             path_segment,
             equals,
             r#type,
-        })
+        }
     }
 }

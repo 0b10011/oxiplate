@@ -84,13 +84,10 @@ impl<'a> Parser<'a> for CowParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (prefix, expression): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(Cow {
+    fn convert(&self, (prefix, expression): Self::IntermediateOutput) -> Self::Output {
+        Cow {
             prefix: prefix.source().clone(),
             expression: Box::new(expression),
-        })
+        }
     }
 }

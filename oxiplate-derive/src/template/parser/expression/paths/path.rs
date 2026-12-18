@@ -107,7 +107,7 @@ impl<'a> Parser<'a> for TypePathParser<'a> {
     fn convert(
         &self,
         (leading_separator, first_segment, additional_segments): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let first_segment = Box::new(first_segment);
         let leading_separator = leading_separator.map(|separator| separator.source().clone());
         let additional_segments = additional_segments
@@ -119,10 +119,10 @@ impl<'a> Parser<'a> for TypePathParser<'a> {
             })
             .collect();
 
-        Ok(TypePath {
+        TypePath {
             leading_separator,
             first_segment,
             additional_segments,
-        })
+        }
     }
 }

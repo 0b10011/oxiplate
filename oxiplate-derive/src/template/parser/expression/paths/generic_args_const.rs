@@ -94,11 +94,8 @@ impl<'a> Parser<'a> for GenericArgsConstParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        generic_args_const: Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(generic_args_const)
+    fn convert(&self, generic_args_const: Self::IntermediateOutput) -> Self::Output {
+        generic_args_const
     }
 }
 

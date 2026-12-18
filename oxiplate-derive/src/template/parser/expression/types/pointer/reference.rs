@@ -96,12 +96,12 @@ impl<'a> Parser<'a> for ReferenceTypeParser<'a> {
     fn convert(
         &self,
         (borrow, lifetime, r#mut, type_no_bounds): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(ReferenceType {
+    ) -> Self::Output {
+        ReferenceType {
             borrow,
             lifetime,
             r#mut,
             type_no_bounds: Box::new(type_no_bounds),
-        })
+        }
     }
 }

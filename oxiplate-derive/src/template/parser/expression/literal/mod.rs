@@ -145,8 +145,8 @@ impl<'a> Parser<'a> for LiteralExpressionParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, literal: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(literal)
+    fn convert(&self, literal: Self::IntermediateOutput) -> Self::Output {
+        literal
     }
 }
 
@@ -218,11 +218,8 @@ impl<'a> Parser<'a> for PossiblyNegativeLiteralExpressionParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (sign, literal): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(PossiblyNegativeLiteralExpression { sign, literal })
+    fn convert(&self, (sign, literal): Self::IntermediateOutput) -> Self::Output {
+        PossiblyNegativeLiteralExpression { sign, literal }
     }
 }
 

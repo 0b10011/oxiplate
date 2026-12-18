@@ -61,19 +61,16 @@ impl<'a> Parser<'a> for ParenthesizedTypeParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (open, r#type, close): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (open, r#type, close): Self::IntermediateOutput) -> Self::Output {
         let source = open
             .source()
             .clone()
             .merge(&r#type.source(), "Type expected after `(`")
             .merge(close.source(), "`)` expected after type");
 
-        Ok(ParenthesizedType {
+        ParenthesizedType {
             r#type: Box::new(r#type),
             source,
-        })
+        }
     }
 }

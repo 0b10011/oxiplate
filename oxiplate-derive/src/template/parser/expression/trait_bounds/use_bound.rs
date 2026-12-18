@@ -60,15 +60,12 @@ impl<'a> Parser<'a> for UseBoundParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (r#use, use_bound_generic_args): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (r#use, use_bound_generic_args): Self::IntermediateOutput) -> Self::Output {
         let r#use = r#use.source().clone();
 
-        Ok(UseBound {
+        UseBound {
             r#use,
             use_bound_generic_args,
-        })
+        }
     }
 }

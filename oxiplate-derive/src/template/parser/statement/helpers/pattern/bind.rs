@@ -66,21 +66,18 @@ impl<'a> Parser<'a> for BindParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (ident, at, pattern): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (ident, at, pattern): Self::IntermediateOutput) -> Self::Output {
         let source = ident
             .source()
             .clone()
             .merge(at.source(), "Expected `@` after identifier")
             .merge(&pattern.source(), "Expected pattern after `@`");
 
-        Ok(Bind {
+        Bind {
             ident,
             at: at.source().clone(),
             pattern: Box::new(pattern),
             source,
-        })
+        }
     }
 }

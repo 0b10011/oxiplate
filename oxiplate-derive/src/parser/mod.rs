@@ -126,9 +126,9 @@ impl<'a> From<UnexpectedTokenError<'a>> for Error<'a> {
 ///
 /// If a single parser cannot describe the required parsing,
 /// [`Self::parse()`] may need to be implemented directly.
-/// 
+///
 /// Example:
-/// 
+///
 /// ```rust,ignore
 /// use crate::template::parser::prelude::*;
 /// use crate::template::tokenizer::Token;
@@ -163,12 +163,12 @@ where
 
     /// Attempt to parse a [`TokenSlice`]
     /// into the expected [`Self::Output`].
-    /// 
+    ///
     /// Most implementations only need to implement
     /// [`Self::parser()`] and [`Self::convert()`].
-    /// 
+    ///
     /// Example:
-    /// 
+    ///
     /// ```rust,ignore
     /// # use crate::template::parser::prelude::*;
     /// # use crate::template::tokenizer::Token;
@@ -206,7 +206,7 @@ where
     ) -> Res<'a, Self::TokenKind, Self::Output> {
         let (tokens, value) = self.parser().parse(tokens)?;
 
-        Ok((tokens, self.convert(value)?))
+        Ok((tokens, self.convert(value)))
     }
 
     /// Only intended to be called from [`Self::parse`].
@@ -214,7 +214,7 @@ where
     /// [`Self::convert()`] handles any logic
     /// like building the final [`Self::Output`]
     /// and merging [`Source`] items together.
-    /// 
+    ///
     /// See [`Parser`] for example.
     ///
     /// If a single parser cannot fully describe the parsing required,
@@ -226,13 +226,13 @@ where
 
     /// Only intended to be called from [`Self::parse`].
     /// Convert [`Self::IntermediateOutput`] from [`Self::parser()`] to [`Self::Output`].
-    /// 
+    ///
     /// See [`Parser`] for example.
     ///
     /// If a single parser cannot fully describe the parsing required,
     /// use [`Self::parse()`] instead.
     #[must_use]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>>;
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output;
 }
 
 impl<'a, K, F> Parser<'a> for &F
@@ -254,7 +254,7 @@ where
         <F as Parser>::parser(self)
     }
 
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
         <F as Parser>::convert(self, value)
     }
 }
@@ -307,7 +307,7 @@ macro_rules! tuple {
                     as Never<Self::TokenKind, Self::IntermediateOutput>
             }
 
-            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+            fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
                 unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
@@ -347,7 +347,7 @@ macro_rules! tuple {
                     as Never<Self::TokenKind, Self::IntermediateOutput>
             }
 
-            fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+            fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
                 unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
@@ -408,7 +408,7 @@ where
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

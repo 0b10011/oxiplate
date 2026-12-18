@@ -77,17 +77,14 @@ impl<'a> Parser<'a> for MethodCallParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (period, segment, arguments): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(Box::new(|expression: Expression<'a>| {
+    fn convert(&self, (period, segment, arguments): Self::IntermediateOutput) -> Self::Output {
+        Box::new(|expression: Expression<'a>| {
             Expression::MethodCall(MethodCall {
                 expression: Box::new(expression),
                 period,
                 segment,
                 arguments,
             })
-        }))
+        })
     }
 }

@@ -54,7 +54,7 @@ impl<'a> Parser<'a> for NeverParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, source: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Never { source })
+    fn convert(&self, source: Self::IntermediateOutput) -> Self::Output {
+        Never { source }
     }
 }

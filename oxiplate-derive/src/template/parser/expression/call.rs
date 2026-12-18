@@ -63,12 +63,12 @@ impl<'a> Parser<'a> for CallParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, arguments: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Box::new(|expression: Expression<'a>| {
+    fn convert(&self, arguments: Self::IntermediateOutput) -> Self::Output {
+        Box::new(|expression: Expression<'a>| {
             Expression::Call(Call {
                 expression: Box::new(expression),
                 arguments,
             })
-        }))
+        })
     }
 }

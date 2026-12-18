@@ -143,7 +143,7 @@ impl<'a> Parser<'a> for FilterParser<'a> {
     fn convert(
         &self,
         (vertical_bar, cow_prefix, name, arguments): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let callback = Box::new(move |expression: Expression<'a>| {
             Expression::Filter(Filter {
                 name,
@@ -154,6 +154,6 @@ impl<'a> Parser<'a> for FilterParser<'a> {
             })
         });
 
-        Ok(callback)
+        callback
     }
 }

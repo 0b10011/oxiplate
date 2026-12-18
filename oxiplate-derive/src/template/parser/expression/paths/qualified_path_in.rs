@@ -94,10 +94,10 @@ impl<'a> Parser<'a> for QualifiedPathInTypeParser<'a> {
     fn convert(
         &self,
         (qualified_path, type_path_segments): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(QualifiedPathInType {
+    ) -> Self::Output {
+        QualifiedPathInType {
             qualified_path,
             type_path_segments,
-        })
+        }
     }
 }

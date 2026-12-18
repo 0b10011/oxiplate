@@ -189,16 +189,13 @@ impl<'a> Parser<'a> for ExtendsParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (extends_keyword, path): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (extends_keyword, path): Self::IntermediateOutput) -> Self::Output {
         let source = extends_keyword
             .source()
             .clone()
             .merge(path.source(), "Path expected after `\"`");
 
-        Ok(Statement {
+        Statement {
             kind: Extends {
                 blocks: HashMap::new(),
                 path,
@@ -206,6 +203,6 @@ impl<'a> Parser<'a> for ExtendsParser<'a> {
             }
             .into(),
             source,
-        })
+        }
     }
 }

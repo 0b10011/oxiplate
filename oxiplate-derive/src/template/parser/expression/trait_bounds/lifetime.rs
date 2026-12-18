@@ -67,13 +67,10 @@ impl<'a> Parser<'a> for LifetimeParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (apostrophe, identifier): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(Lifetime {
+    fn convert(&self, (apostrophe, identifier): Self::IntermediateOutput) -> Self::Output {
+        Lifetime {
             apostrophe: apostrophe.source().clone(),
             identifier,
-        })
+        }
     }
 }

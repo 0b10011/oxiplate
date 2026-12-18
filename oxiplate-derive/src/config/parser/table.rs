@@ -50,7 +50,7 @@ impl<'a> Parser<'a> for TableParser<'a> {
     fn convert(
         &self,
         (open_bracket, ancestors, key, close_bracket, newline): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut ancestor_keys = Vec::with_capacity(ancestors.len());
         let mut ancestor_source = None;
         for (ancestor, dot) in ancestors {
@@ -77,6 +77,6 @@ impl<'a> Parser<'a> for TableParser<'a> {
 
         let expression = Expression::new(ancestor_keys, key, None, source);
 
-        Ok(Item::Expression(expression))
+        Item::Expression(expression)
     }
 }

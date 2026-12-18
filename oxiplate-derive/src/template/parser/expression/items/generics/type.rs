@@ -103,14 +103,11 @@ impl<'a> Parser<'a> for TypeParamParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (identifier, bounds, r#type): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(TypeParam {
+    fn convert(&self, (identifier, bounds, r#type): Self::IntermediateOutput) -> Self::Output {
+        TypeParam {
             identifier,
             bounds,
             r#type,
-        })
+        }
     }
 }

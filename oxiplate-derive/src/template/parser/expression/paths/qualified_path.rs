@@ -80,7 +80,7 @@ impl<'a> Parser<'a> for QualifiedPathTypeParser<'a> {
     fn convert(
         &self,
         (less_than, r#type, r#as, greater_than): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut source: Source = less_than;
         if let Some((r#as, type_path)) = &r#as {
             source = source
@@ -92,10 +92,10 @@ impl<'a> Parser<'a> for QualifiedPathTypeParser<'a> {
         }
         source = source.merge(&greater_than, "`>` expected after type");
 
-        Ok(QualifiedPathType {
+        QualifiedPathType {
             r#type: Box::new(r#type),
             r#as,
             source,
-        })
+        }
     }
 }

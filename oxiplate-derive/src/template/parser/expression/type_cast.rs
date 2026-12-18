@@ -78,17 +78,14 @@ impl<'a> Parser<'a> for TypeCastParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (r#as, type_no_bounds): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(Box::new(|expression: Expression<'a>| {
+    fn convert(&self, (r#as, type_no_bounds): Self::IntermediateOutput) -> Self::Output {
+        Box::new(|expression: Expression<'a>| {
             TypeCast {
                 expression: Box::new(expression),
                 r#as,
                 type_no_bounds,
             }
             .into()
-        }))
+        })
     }
 }

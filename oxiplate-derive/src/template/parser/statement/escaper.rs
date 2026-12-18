@@ -151,7 +151,7 @@ impl<'a> Parser<'a> for DefaultEscaperGroupParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, (tag, escaper): Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (tag, escaper): Self::IntermediateOutput) -> Self::Output {
         let can_replace_inferred_escaper = match tag.source().as_str() {
             "default_escaper_group" => false,
             "replace_escaper_group" => true,
@@ -166,7 +166,7 @@ impl<'a> Parser<'a> for DefaultEscaperGroupParser<'a> {
             .clone()
             .merge(escaper.source(), "Escaper name expected after whitespace");
 
-        Ok(Statement {
+        Statement {
             kind: DefaultEscaper {
                 tag,
                 escaper,
@@ -174,6 +174,6 @@ impl<'a> Parser<'a> for DefaultEscaperGroupParser<'a> {
             }
             .into(),
             source,
-        })
+        }
     }
 }

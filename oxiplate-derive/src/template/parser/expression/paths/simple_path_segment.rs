@@ -97,10 +97,7 @@ impl<'a> Parser<'a> for SimplePathSegmentParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        simple_path_segment: Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(simple_path_segment)
+    fn convert(&self, simple_path_segment: Self::IntermediateOutput) -> Self::Output {
+        simple_path_segment
     }
 }
