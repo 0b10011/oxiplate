@@ -67,16 +67,16 @@ impl<'a> Parser<'a> for SliceTypeParser<'a> {
     fn convert(
         &self,
         (open_bracket, r#type, close_bracket): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let source = open_bracket
             .source()
             .to_owned()
             .merge(&r#type.source(), "Type should follow `[`")
             .merge(close_bracket.source(), "`]` should follow expression");
 
-        Ok(SliceType {
+        SliceType {
             r#type: Box::new(r#type),
             source,
-        })
+        }
     }
 }

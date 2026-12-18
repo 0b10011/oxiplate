@@ -124,7 +124,7 @@ impl<'a> Parser<'a> for TypeListParser<'a> {
     fn convert(
         &self,
         (open_paren, mut first_types, last_type, close_paren, type_no_bounds): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let last_type = if last_type.is_some() {
             last_type
         } else {
@@ -156,11 +156,11 @@ impl<'a> Parser<'a> for TypeListParser<'a> {
             None
         };
 
-        Ok(TypeList {
+        TypeList {
             first_types: first_types.into_iter().collect(),
             last_type,
             parentheses,
             type_no_bounds,
-        })
+        }
     }
 }

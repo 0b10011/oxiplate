@@ -117,14 +117,14 @@ impl<'a> Parser<'a> for ConstParamParser<'a> {
     fn convert(
         &self,
         (r#const, identifier, colon, r#type, assignment): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(ConstParam {
+    ) -> Self::Output {
+        ConstParam {
             r#const,
             identifier,
             colon,
             r#type: Box::new(r#type),
             assignment,
-        })
+        }
     }
 }
 
@@ -216,8 +216,8 @@ impl<'a> Parser<'a> for ConstParamValueParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(value)
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }
 

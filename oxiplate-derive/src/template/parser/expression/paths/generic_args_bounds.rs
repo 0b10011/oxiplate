@@ -77,16 +77,13 @@ impl<'a> Parser<'a> for GenericArgsBoundsParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (path_segment, colon, bounds): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (path_segment, colon, bounds): Self::IntermediateOutput) -> Self::Output {
         let colon = colon.source().clone();
 
-        Ok(GenericArgsBounds {
+        GenericArgsBounds {
             path_segment,
             colon,
             bounds,
-        })
+        }
     }
 }

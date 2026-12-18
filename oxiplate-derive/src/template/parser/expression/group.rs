@@ -67,20 +67,17 @@ impl<'a> Parser<'a> for GroupParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (open, expression, close): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (open, expression, close): Self::IntermediateOutput) -> Self::Output {
         let source = expression
             .source()
             .merge(close.source(), "`)` expected after expression");
 
-        Ok(Group {
+        Group {
             expression: Box::new(expression),
             source: open
                 .source()
                 .clone()
                 .merge(&source, "Expression and `)` expected after `(`"),
-        })
+        }
     }
 }

@@ -106,7 +106,7 @@ impl<'a> Parser<'a> for GenericArgListParser<'a> {
     fn convert(
         &self,
         (less_than, (mut first_generics, last_generic), greater_than): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let last_generic = if last_generic.is_some() {
             last_generic
         } else {
@@ -131,11 +131,11 @@ impl<'a> Parser<'a> for GenericArgListParser<'a> {
 
         source = source.merge(greater_than.source(), "`>` expected after generics");
 
-        Ok(GenericArgList {
+        GenericArgList {
             first_generics,
             last_generic,
             source,
-        })
+        }
     }
 }
 
@@ -214,7 +214,7 @@ impl<'a> Parser<'a> for GenericArgParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(value)
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }

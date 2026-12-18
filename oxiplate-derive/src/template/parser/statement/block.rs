@@ -256,16 +256,13 @@ impl<'a> Parser<'a> for BlockParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (block_keyword, name): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (block_keyword, name): Self::IntermediateOutput) -> Self::Output {
         let source = block_keyword
             .source()
             .clone()
             .merge(name.source(), "Block name expected after whitespace");
 
-        Ok(Statement {
+        Statement {
             kind: Block {
                 name,
                 prefix: Template(vec![]),
@@ -275,7 +272,7 @@ impl<'a> Parser<'a> for BlockParser<'a> {
             }
             .into(),
             source,
-        })
+        }
     }
 }
 
@@ -301,11 +298,11 @@ impl<'a> Parser<'a> for ParentParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Statement {
+    fn convert(&self, output: Self::IntermediateOutput) -> Self::Output {
+        Statement {
             kind: StatementKind::Parent,
             source: output.source().clone(),
-        })
+        }
     }
 }
 
@@ -334,18 +331,15 @@ impl<'a> Parser<'a> for EndBlockParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (keyword, block_name): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (keyword, block_name): Self::IntermediateOutput) -> Self::Output {
         let source = keyword.source().to_owned().merge_some(
             block_name.as_ref().map(Identifier::source),
             "Block name expected after `endblock`",
         );
 
-        Ok(Statement {
+        Statement {
             kind: StatementKind::EndBlock(block_name),
             source,
-        })
+        }
     }
 }

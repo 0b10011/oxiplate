@@ -85,19 +85,19 @@ impl<'a> Parser<'a> for IndexParser<'a> {
     fn convert(
         &self,
         (open_bracket, index, close_bracket): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let brackets = open_bracket
             .source()
             .clone()
             .merge(&index.source(), "Index expected after `[`")
             .merge(close_bracket.source(), "`]` expected after index");
 
-        Ok(Box::new(|expression: Expression<'a>| {
+        Box::new(|expression: Expression<'a>| {
             Expression::Index(Index {
                 expression: Box::new(expression),
                 brackets,
                 index: Box::new(index),
             })
-        }))
+        })
     }
 }

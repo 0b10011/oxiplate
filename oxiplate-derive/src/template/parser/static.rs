@@ -60,14 +60,14 @@ impl<'a> Parser<'a> for StaticParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, item: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(vec![Item::Static(
+    fn convert(&self, item: Self::IntermediateOutput) -> Self::Output {
+        vec![Item::Static(
             Static(item.source().as_str(), item.source().clone()),
             if let TokenKind::StaticWhitespace = *item.kind() {
                 StaticType::Whitespace
             } else {
                 StaticType::Text
             },
-        )])
+        )]
     }
 }

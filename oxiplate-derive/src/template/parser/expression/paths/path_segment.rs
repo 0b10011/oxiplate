@@ -95,10 +95,7 @@ impl<'a> Parser<'a> for TypePathSegmentParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (ident_segment, generics): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (ident_segment, generics): Self::IntermediateOutput) -> Self::Output {
         let generics = generics.map(|(separator, generics)| {
             let separator = separator.map(|separator| separator.source().clone());
             let generics = Box::new(generics);
@@ -106,9 +103,9 @@ impl<'a> Parser<'a> for TypePathSegmentParser<'a> {
             (separator, generics)
         });
 
-        Ok(TypePathSegment {
+        TypePathSegment {
             ident_segment,
             generics,
-        })
+        }
     }
 }

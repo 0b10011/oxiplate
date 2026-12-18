@@ -109,7 +109,7 @@ impl<'a> Parser<'a> for TupleParser<'a> {
     fn convert(
         &self,
         (open_paren, (fields_and_commas, last_field, close_paren)): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut source = open_paren.source().clone();
 
         let mut values = Vec::with_capacity(fields_and_commas.len());
@@ -133,11 +133,11 @@ impl<'a> Parser<'a> for TupleParser<'a> {
             "Closing brace expected after whitespace",
         );
 
-        Ok(Tuple {
+        Tuple {
             values,
             last_value,
             remaining: None,
             source,
-        })
+        }
     }
 }

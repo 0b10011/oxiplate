@@ -74,13 +74,10 @@ impl<'a> Parser<'a> for ImplTraitTypeParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (r#impl, bounds): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(ImplTraitType {
+    fn convert(&self, (r#impl, bounds): Self::IntermediateOutput) -> Self::Output {
+        ImplTraitType {
             r#impl: r#impl.source().clone(),
             bounds,
-        })
+        }
     }
 }

@@ -1,4 +1,5 @@
 use super::{Expression, expression};
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::Token;
 
@@ -78,7 +79,7 @@ impl<'a> Parser<'a> for TupleParser<'a> {
     fn convert(
         &self,
         (open, leading_items, trailing_item, close): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut source = open.source().clone();
 
         let mut items = vec![];
@@ -94,7 +95,7 @@ impl<'a> Parser<'a> for TupleParser<'a> {
 
         source = source.merge(close.source(), "`)` should follow item");
 
-        Ok(Tuple { items, source })
+        Tuple { items, source }
     }
 }
 
@@ -135,21 +136,13 @@ impl<'a> Parser<'a> for TupleItemParser<'a> {
     type IntermediateOutput = (Expression<'a>, Option<&'a Token<'a>>);
     type Output = TupleItem<'a>;
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        (
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, (expression, comma)) = (
             context("Expected an expression", expression(true)),
             ignore_recoverable_errors(take(TokenKind::Comma)),
         )
-    }
+            .parse(tokens)?;
 
-    #[inline]
-    fn convert(
-        &self,
-        (expression, comma): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
         if self.require_comma && comma.is_none() {
             return Err(Error::Recoverable {
                 message: "Comma expected after expression".to_string(),
@@ -163,10 +156,24 @@ impl<'a> Parser<'a> for TupleItemParser<'a> {
             .source()
             .merge_some(comma.map(Token::source), "Comma expected after expression");
 
-        Ok(TupleItem {
-            expression,
-            comma: comma.map(|token| token.source().clone()),
-            source,
-        })
+        Ok((
+            tokens,
+            TupleItem {
+                expression,
+                comma: comma.map(|token| token.source().clone()),
+                source,
+            },
+        ))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
     }
 }

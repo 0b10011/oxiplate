@@ -25,7 +25,7 @@ impl<'a> Parser<'a> for NewlineParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, newline: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Item::Newline(newline.source().clone()))
+    fn convert(&self, newline: Self::IntermediateOutput) -> Self::Output {
+        Item::Newline(newline.source().clone())
     }
 }

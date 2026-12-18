@@ -103,7 +103,7 @@ impl<'a> Parser<'a> for LetParser<'a> {
     fn convert(
         &self,
         (keyword, pattern, operator, expr): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let source = keyword
             .source()
             .clone()
@@ -114,12 +114,12 @@ impl<'a> Parser<'a> for LetParser<'a> {
             .merge(operator.source(), "`=` expected after variable name")
             .merge(&expr.source(), "Expression expected after expression");
 
-        Ok(Let {
+        Let {
             keyword,
             pattern,
             operator: operator.source().clone(),
             expr,
             source,
-        })
+        }
     }
 }

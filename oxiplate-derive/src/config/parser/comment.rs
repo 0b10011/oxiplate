@@ -32,15 +32,12 @@ impl<'a> Parser<'a> for CommentParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (comment, newline): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(Item::Comment(
+    fn convert(&self, (comment, newline): Self::IntermediateOutput) -> Self::Output {
+        Item::Comment(
             comment
                 .source()
                 .clone()
                 .merge(newline, "Newline expected after comment"),
-        ))
+        )
     }
 }

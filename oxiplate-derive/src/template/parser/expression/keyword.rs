@@ -1,6 +1,7 @@
 use proc_macro2::Ident;
 
 use super::Identifier;
+use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 #[derive(Debug)]
@@ -40,18 +41,12 @@ impl KeywordParser {
 
 impl<'a> Parser<'a> for KeywordParser {
     type TokenKind = TokenKind;
-    type IntermediateOutput = Identifier<'a>;
+    type IntermediateOutput = ();
     type Output = Keyword<'a>;
 
-    #[inline]
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        Identifier::parser()
-    }
+    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+        let (tokens, ident) = Identifier::parser().parse(tokens)?;
 
-    #[inline]
-    fn convert(&self, ident: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
         if ident.as_str() != self.keyword {
             return Err(Error::Recoverable {
                 message: format!(
@@ -65,8 +60,22 @@ impl<'a> Parser<'a> for KeywordParser {
             });
         }
 
-        Ok(Keyword {
-            source: ident.source(),
-        })
+        Ok((
+            tokens,
+            Keyword {
+                source: ident.source(),
+            },
+        ))
+    }
+
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
+            as Never<Self::TokenKind, Self::IntermediateOutput>
+    }
+
+    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
+        unimplemented!("Parsing is fully handled by `Self::parse()`")
     }
 }

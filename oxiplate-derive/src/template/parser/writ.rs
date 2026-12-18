@@ -455,7 +455,7 @@ impl<'a> Parser<'a> for WritParser<'a> {
     fn convert(
         &self,
         (escaper_info, output, (trailing_whitespace, end_tag)): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let escaper_source = escaper_info.as_ref().map(|escaper_info| {
             if let Some((escaper_group, dot)) = &escaper_info.0 {
                 escaper_group
@@ -482,7 +482,7 @@ impl<'a> Parser<'a> for WritParser<'a> {
             .merge(&output.source(), "Expression expected after escaper")
             .merge(&end_tag, "End tag expected after whitespace");
 
-        Ok((
+        (
             Writ {
                 escaper,
                 expression: output,
@@ -490,6 +490,6 @@ impl<'a> Parser<'a> for WritParser<'a> {
             }
             .into(),
             trailing_whitespace,
-        ))
+        )
     }
 }

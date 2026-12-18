@@ -187,13 +187,13 @@ impl<'a> Parser<'a> for IfParser<'a> {
     fn convert(
         &self,
         (keyword, (if_type, if_type_source)): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let source = keyword
             .source()
             .clone()
             .merge(&if_type_source, "Type source expected after if");
 
-        Ok(Statement {
+        Statement {
             kind: If {
                 ifs: vec![(if_type, Template(vec![]))],
                 otherwise: None,
@@ -201,7 +201,7 @@ impl<'a> Parser<'a> for IfParser<'a> {
             }
             .into(),
             source,
-        })
+        }
     }
 }
 
@@ -256,7 +256,7 @@ impl<'a> Parser<'a> for IfGenericParser<'a> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
@@ -286,19 +286,16 @@ impl<'a> Parser<'a> for ElseIfParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (keyword, (if_type, if_source)): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (keyword, (if_type, if_source)): Self::IntermediateOutput) -> Self::Output {
         let source = keyword
             .source()
             .clone()
             .merge(&if_source, "Expression expected after `elseif`");
 
-        Ok(Statement {
+        Statement {
             kind: ElseIf(if_type).into(),
             source,
-        })
+        }
     }
 }
 
@@ -324,11 +321,11 @@ impl<'a> Parser<'a> for ElseParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Statement {
+    fn convert(&self, output: Self::IntermediateOutput) -> Self::Output {
+        Statement {
             kind: StatementKind::Else,
             source: output.source().clone(),
-        })
+        }
     }
 }
 
@@ -354,11 +351,11 @@ impl<'a> Parser<'a> for EndIfParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Statement {
+    fn convert(&self, output: Self::IntermediateOutput) -> Self::Output {
+        Statement {
             kind: StatementKind::EndIf,
             source: output.source().clone(),
-        })
+        }
     }
 }
 

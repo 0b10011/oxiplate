@@ -181,7 +181,7 @@ impl<'a> Parser<'a> for FilterBlockParser<'a> {
     fn convert(
         &self,
         (filter_keyword, escaper_group, escaper, expression_callbacks): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let escaper_source = if let Some((escaper_group, dot)) = &escaper_group {
             escaper_group
                 .source()
@@ -222,7 +222,7 @@ impl<'a> Parser<'a> for FilterBlockParser<'a> {
 
         let source = filter_expression.source();
 
-        Ok(Statement {
+        Statement {
             kind: FilterBlock {
                 filter_keyword,
                 escaper,
@@ -232,7 +232,7 @@ impl<'a> Parser<'a> for FilterBlockParser<'a> {
             }
             .into(),
             source,
-        })
+        }
     }
 }
 
@@ -253,10 +253,10 @@ impl<'a> Parser<'a> for EndFilterBlockParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Statement {
+    fn convert(&self, output: Self::IntermediateOutput) -> Self::Output {
+        Statement {
             kind: StatementKind::EndFilter,
             source: output.source().clone(),
-        })
+        }
     }
 }

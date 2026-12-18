@@ -120,10 +120,7 @@ impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (deref, keyword, type_no_bounds): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (deref, keyword, type_no_bounds): Self::IntermediateOutput) -> Self::Output {
         let raw_pointer = match keyword.as_str() {
             "mut" => RawPointerType::Mut {
                 deref,
@@ -141,6 +138,6 @@ impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
             ),
         };
 
-        Ok(raw_pointer)
+        raw_pointer
     }
 }

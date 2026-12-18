@@ -83,7 +83,7 @@ impl<'a> Parser<'a> for ArrayTypeParser<'a> {
     fn convert(
         &self,
         (open_bracket, r#type, semicolon, expression, close_bracket): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let source = open_bracket
             .source()
             .to_owned()
@@ -92,11 +92,11 @@ impl<'a> Parser<'a> for ArrayTypeParser<'a> {
             .merge(&expression.source(), "Expression should follow `;`")
             .merge(close_bracket.source(), "`]` should follow expression");
 
-        Ok(ArrayType {
+        ArrayType {
             r#type: Box::new(r#type),
             semicolon,
             expression: Box::new(expression),
             source,
-        })
+        }
     }
 }

@@ -174,7 +174,7 @@ impl<'a> Parser<'a> for ForParser<'a> {
     fn convert(
         &self,
         (for_keyword, pattern, in_keyword, expression): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let source = for_keyword
             .source()
             .clone()
@@ -182,7 +182,7 @@ impl<'a> Parser<'a> for ForParser<'a> {
             .merge(in_keyword.source(), "`in` expected after whitespace")
             .merge(&expression.source(), "Expression expected after whitespace");
 
-        Ok(Statement {
+        Statement {
             kind: For {
                 for_keyword,
                 pattern,
@@ -194,7 +194,7 @@ impl<'a> Parser<'a> for ForParser<'a> {
             }
             .into(),
             source,
-        })
+        }
     }
 }
 
@@ -220,11 +220,11 @@ impl<'a> Parser<'a> for EndForParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Statement {
+    fn convert(&self, output: Self::IntermediateOutput) -> Self::Output {
+        Statement {
             kind: StatementKind::EndFor,
             source: output.source().clone(),
-        })
+        }
     }
 }
 
@@ -284,8 +284,8 @@ impl<'a> Parser<'a> for BreakParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(value)
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }
 
@@ -345,7 +345,7 @@ impl<'a> Parser<'a> for ContinueParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(value)
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }

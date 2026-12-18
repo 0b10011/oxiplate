@@ -102,7 +102,7 @@ impl<'a> Parser<'a> for LiteralParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(value)
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }

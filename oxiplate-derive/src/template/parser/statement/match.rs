@@ -125,16 +125,13 @@ impl<'a> Parser<'a> for MatchParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (statement, expression): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (statement, expression): Self::IntermediateOutput) -> Self::Output {
         let source = statement
             .source()
             .clone()
             .merge(&expression.source(), "Expression expected after `match`");
 
-        Ok(Statement {
+        Statement {
             kind: StatementKind::Match(Match {
                 expression,
                 errors: Template(vec![]),
@@ -142,7 +139,7 @@ impl<'a> Parser<'a> for MatchParser<'a> {
                 is_ended: false,
             }),
             source,
-        })
+        }
     }
 }
 
@@ -163,11 +160,11 @@ impl<'a> Parser<'a> for EndMatchParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Statement {
+    fn convert(&self, output: Self::IntermediateOutput) -> Self::Output {
+        Statement {
             kind: StatementKind::EndMatch,
             source: output.source().clone(),
-        })
+        }
     }
 }
 
@@ -279,7 +276,7 @@ impl<'a> Parser<'a> for CaseParser<'a> {
     fn convert(
         &self,
         (statement, (first_pattern, additional_patterns_and_separators, guard)): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut source = statement
             .source()
             .clone()
@@ -301,7 +298,7 @@ impl<'a> Parser<'a> for CaseParser<'a> {
             None
         };
 
-        Ok(Statement {
+        Statement {
             kind: StatementKind::Case(Case {
                 first_pattern,
                 additional_patterns,
@@ -309,7 +306,7 @@ impl<'a> Parser<'a> for CaseParser<'a> {
                 template: Template(vec![]),
             }),
             source,
-        })
+        }
     }
 }
 
@@ -365,19 +362,16 @@ impl<'a> Parser<'a> for GuardParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (if_tag, expression): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, (if_tag, expression): Self::IntermediateOutput) -> Self::Output {
         let source = if_tag
             .source()
             .clone()
             .merge(&expression.source(), "Expression expected after whitespace");
 
-        Ok(Guard {
+        Guard {
             if_tag: if_tag.source().clone(),
             expression,
             source,
-        })
+        }
     }
 }

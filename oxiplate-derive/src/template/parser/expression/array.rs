@@ -101,7 +101,7 @@ impl<'a> Parser<'a> for ArrayParser<'a> {
     fn convert(
         &self,
         (open, leading_items, trailing_item, length_expression, close): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut source = open.source().clone();
 
         let mut items = vec![];
@@ -123,12 +123,12 @@ impl<'a> Parser<'a> for ArrayParser<'a> {
 
         source = source.merge(close.source(), "`]` should follow item");
 
-        Ok(Array {
+        Array {
             items,
             length_expression: length_expression
                 .map(|(semicolon, expression)| (semicolon.source().clone(), Box::new(expression))),
             source,
-        })
+        }
     }
 }
 
@@ -207,7 +207,7 @@ impl<'a> Parser<'a> for ArrayItemParser<'a> {
             as Never<Self::TokenKind, Self::IntermediateOutput>
     }
 
-    fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
         unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

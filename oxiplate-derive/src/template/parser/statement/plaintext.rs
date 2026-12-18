@@ -169,13 +169,10 @@ impl<'a> Parser<'a> for PlainTextParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        plaintext_keyword: Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, plaintext_keyword: Self::IntermediateOutput) -> Self::Output {
         let source = plaintext_keyword.source().to_owned();
 
-        Ok(Statement {
+        Statement {
             kind: PlainText {
                 leading_whitespace: None,
                 text: None,
@@ -185,7 +182,7 @@ impl<'a> Parser<'a> for PlainTextParser<'a> {
             }
             .into(),
             source,
-        })
+        }
     }
 }
 
@@ -206,10 +203,10 @@ impl<'a> Parser<'a> for PlainTextEndParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, output: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Statement {
+    fn convert(&self, output: Self::IntermediateOutput) -> Self::Output {
+        Statement {
             kind: StatementKind::EndPlainText,
             source: output.source().clone(),
-        })
+        }
     }
 }

@@ -79,7 +79,7 @@ impl<'a> Parser<'a> for IntegerParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, source: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, source: Self::IntermediateOutput) -> Self::Output {
         let mut literal = match source.as_str().parse::<Literal>() {
             Ok(literal) => literal,
             Err(error) => {
@@ -95,7 +95,7 @@ impl<'a> Parser<'a> for IntegerParser<'a> {
         };
         literal.set_span(source.span_token());
 
-        Ok(Integer { source, literal })
+        Integer { source, literal }
     }
 }
 
@@ -155,10 +155,10 @@ impl<'a> Parser<'a> for FloatParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, float: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(Float {
+    fn convert(&self, float: Self::IntermediateOutput) -> Self::Output {
+        Float {
             source: float.source().clone(),
-        })
+        }
     }
 }
 
@@ -207,8 +207,8 @@ impl<'a> Parser<'a> for NumberParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-        Ok(value)
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }
 

@@ -71,17 +71,14 @@ impl<'a> Parser<'a> for FieldsParser<'a> {
     }
 
     #[inline]
-    fn convert(
-        &self,
-        (period, ident): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
-        Ok(Box::new(|expression: Expression<'a>| {
+    fn convert(&self, (period, ident): Self::IntermediateOutput) -> Self::Output {
+        Box::new(|expression: Expression<'a>| {
             Fields {
                 expression: Box::new(expression),
                 period,
                 ident,
             }
             .into()
-        }))
+        })
     }
 }

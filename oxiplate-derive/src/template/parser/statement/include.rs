@@ -115,7 +115,7 @@ impl<'a> Parser<'a> for IncludeParser<'a> {
     fn convert(
         &self,
         (include_keyword, block_from, path): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let mut source = include_keyword.source().clone();
 
         if let Some((block, from)) = &block_from {
@@ -126,9 +126,9 @@ impl<'a> Parser<'a> for IncludeParser<'a> {
 
         source = source.merge(path.source(), "Path expected after `include`");
 
-        Ok(Statement {
+        Statement {
             kind: Include { path, block_from }.into(),
             source,
-        })
+        }
     }
 }

@@ -112,7 +112,7 @@ impl<'a> Parser<'a> for ArgumentsParser<'a> {
     fn convert(
         &self,
         (open_paren, (parsed_arguments, close_paren)): Self::IntermediateOutput,
-    ) -> Result<Self::Output, Error<'a>> {
+    ) -> Self::Output {
         let arguments = if let Some((first_argument, parsed_remaining_arguments, trailing_comma)) =
             parsed_arguments
         {
@@ -130,10 +130,10 @@ impl<'a> Parser<'a> for ArgumentsParser<'a> {
             None
         };
 
-        Ok(ArgumentsGroup {
+        ArgumentsGroup {
             open_paren: open_paren.source().clone(),
             arguments,
             close_paren: close_paren.source().clone(),
-        })
+        }
     }
 }

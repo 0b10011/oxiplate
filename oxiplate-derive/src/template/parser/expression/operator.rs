@@ -41,7 +41,7 @@ impl<'a> Parser<'a> for OperatorParser<'a> {
     }
 
     #[inline]
-    fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
+    fn convert(&self, token: Self::IntermediateOutput) -> Self::Output {
         macro_rules! op {
             ($variant:ident, $operator:ident, $token:ident) => {
                 Operator {
@@ -77,7 +77,7 @@ impl<'a> Parser<'a> for OperatorParser<'a> {
             }
         };
 
-        Ok(operator)
+        operator
     }
 }
 
