@@ -183,10 +183,10 @@ where
 ///     }
 ///
 ///     #[inline]
-///     fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-///         Ok(FullRange {
+///     fn convert(&self, token: Self::IntermediateOutput) -> Self::Output {
+///         FullRange {
 ///             source: token.source().clone(),
-///         })
+///         }
 ///     }
 /// }
 /// ```
