@@ -44,12 +44,21 @@ pub(in crate::template::parser) struct TupleParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TupleParser<'a> {
+impl<'a> BasicParser<'a> for TupleParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        Vec<TupleItem<'a>>,
+        Option<TupleItem<'a>>,
+        &'a Token<'a>,
+    );
     type Output = Tuple<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open, leading_items, trailing_item, close)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::OpenParenthese),
             context(
                 "Expected at least one tuple item",
@@ -63,8 +72,13 @@ impl<'a> Parser<'a> for TupleParser<'a> {
                 take(TokenKind::CloseParenthese),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open, leading_items, trailing_item, close): Self::IntermediateOutput,
+    ) -> Self::Output {
         let mut source = open.source().clone();
 
         let mut items = vec![];
@@ -80,7 +94,7 @@ impl<'a> Parser<'a> for TupleParser<'a> {
 
         source = source.merge(close.source(), "`)` should follow item");
 
-        Ok((tokens, Tuple { items, source }))
+        Tuple { items, source }
     }
 }
 

@@ -78,20 +78,26 @@ pub(in crate::template::parser) struct SimplePathSegmentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for SimplePathSegmentParser<'a> {
+impl<'a> BasicParser<'a> for SimplePathSegmentParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = SimplePathSegment<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-SimplePathSegment>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, simple_path_segment) = alt((
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
             into(Identifier::parser()),
             into(Super::parser()),
             into(SelfCurrentModule::parser()),
             into(Crate::parser()),
         ))
-        .parse(tokens)?;
+    }
 
-        Ok((tokens, simple_path_segment))
+    #[inline]
+    fn convert(&self, simple_path_segment: Self::IntermediateOutput) -> Self::Output {
+        simple_path_segment
     }
 }

@@ -54,19 +54,33 @@ pub(in crate::template::parser) struct QualifiedPathTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for QualifiedPathTypeParser<'a> {
+impl<'a> BasicParser<'a> for QualifiedPathTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Source<'a>,
+        Type<'a>,
+        Option<(Source<'a>, TypePath<'a>)>,
+        Source<'a>,
+    );
     type Output = QualifiedPathType<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (less_than, r#type, r#as, greater_than)): (_, (_, _, _, Source)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             into(take(TokenKind::LessThan)),
             Type::parser(),
             ignore_recoverable_errors((into(KeywordParser::new("as")), TypePath::parser())),
             into(take(TokenKind::GreaterThan)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (less_than, r#type, r#as, greater_than): Self::IntermediateOutput,
+    ) -> Self::Output {
         let mut source: Source = less_than;
         if let Some((r#as, type_path)) = &r#as {
             source = source
@@ -78,13 +92,10 @@ impl<'a> Parser<'a> for QualifiedPathTypeParser<'a> {
         }
         source = source.merge(&greater_than, "`>` expected after type");
 
-        Ok((
-            tokens,
-            QualifiedPathType {
-                r#type: Box::new(r#type),
-                r#as,
-                source,
-            },
-        ))
+        QualifiedPathType {
+            r#type: Box::new(r#type),
+            r#as,
+            source,
+        }
     }
 }

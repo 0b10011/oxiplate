@@ -77,19 +77,25 @@ pub(in crate::template::parser) struct GenericArgsConstParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for GenericArgsConstParser<'a> {
+impl<'a> BasicParser<'a> for GenericArgsConstParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = GenericArgsConst<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-GenericArgsConst>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, generic_args_const) = alt((
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
             into(PossiblyNegativeLiteralExpression::parser()),
             into(SimplePathSegment::parser()),
         ))
-        .parse(tokens)?;
+    }
 
-        Ok((tokens, generic_args_const))
+    #[inline]
+    fn convert(&self, generic_args_const: Self::IntermediateOutput) -> Self::Output {
+        generic_args_const
     }
 }
 

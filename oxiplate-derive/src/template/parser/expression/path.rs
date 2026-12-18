@@ -3,6 +3,7 @@ use proc_macro2::Ident;
 use super::Expression;
 use super::paths::GenericArgs;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-PathExprSegment>
 #[derive(Debug)]
@@ -61,30 +62,36 @@ pub(in crate::template::parser) struct PathExprSegmentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PathExprSegmentParser<'a> {
+impl<'a> BasicParser<'a> for PathExprSegmentParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        PathIdentSegment<'a>,
+        Option<(&'a Token<'a>, GenericArgs<'a>)>,
+    );
     type Output = PathExprSegment<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-PathExprSegment>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (ident_segment, generics)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             PathIdentSegment::parser(),
             ignore_recoverable_errors((take(TokenKind::PathSeparator), GenericArgs::parser())),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (ident_segment, generics): Self::IntermediateOutput) -> Self::Output {
         let generics = generics.map(|(separator, generics)| {
             let separator = Separator(separator.source().clone());
             (separator, generics)
         });
 
-        Ok((
-            tokens,
-            PathExprSegment {
-                ident_segment,
-                generics,
-            },
-        ))
+        PathExprSegment {
+            ident_segment,
+            generics,
+        }
     }
 }
 
@@ -139,29 +146,33 @@ pub(in crate::template::parser) struct PathIdentSegmentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PathIdentSegmentParser<'a> {
+impl<'a> BasicParser<'a> for PathIdentSegmentParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = PathIdentSegment<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-PathIdentSegment>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, ident_segment) = alt((
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
             take(TokenKind::Ident),
             take(TokenKind::SelfCurrentModule),
             take(TokenKind::SelfCurrentType),
             take(TokenKind::Super),
             take(TokenKind::Crate),
         ))
-        .parse(tokens)?;
+    }
 
-        let ident_segment = match ident_segment.kind() {
+    #[inline]
+    fn convert(&self, ident_segment: Self::IntermediateOutput) -> Self::Output {
+        match ident_segment.kind() {
             TokenKind::Ident => PathIdentSegment::Identifier(Identifier {
                 source: ident_segment.source(),
             }),
             _ => PathIdentSegment::Keyword(ident_segment.source().clone()),
-        };
-
-        Ok((tokens, ident_segment))
+        }
     }
 }
 
@@ -232,15 +243,23 @@ pub(in crate::template::parser) struct IdentifierParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for IdentifierParser<'a> {
+impl<'a> BasicParser<'a> for IdentifierParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = Identifier<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, token) = take(TokenKind::Ident).parse(tokens)?;
-        let source = token.source();
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        take(TokenKind::Ident)
+    }
 
-        Ok((tokens, Identifier { source }))
+    #[inline]
+    fn convert(&self, token: Self::IntermediateOutput) -> Self::Output {
+        Identifier {
+            source: token.source(),
+        }
     }
 }
 
@@ -388,32 +407,42 @@ pub(in crate::template::parser) struct PathParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PathParser<'a> {
+impl<'a> BasicParser<'a> for PathParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Option<&'a Token<'a>>,
+        PathExprSegment<'a>,
+        Vec<(&'a Token<'a>, PathExprSegment<'a>)>,
+    );
     type Output = PathInExpression<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (separator, segment, additional_segments)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             ignore_recoverable_errors(take(TokenKind::PathSeparator)),
             PathExprSegment::parser(),
             many0((take(TokenKind::PathSeparator), PathExprSegment::parser())),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (separator, segment, additional_segments): Self::IntermediateOutput,
+    ) -> Self::Output {
         let separator = separator.map(|separator| Separator(separator.source().clone()));
         let additional_segments = additional_segments
             .into_iter()
             .map(|(separator, segment)| (Separator(separator.source().clone()), segment))
             .collect();
 
-        Ok((
-            tokens,
-            PathInExpression {
-                separator,
-                segment,
-                additional_segments,
-            },
-        ))
+        PathInExpression {
+            separator,
+            segment,
+            additional_segments,
+        }
     }
 }
 
@@ -464,19 +493,24 @@ macro_rules! keyword {
             phantom_data: PhantomData<&'a ()>,
         }
 
-        impl<'a> Parser<'a> for $parser<'a> {
+        impl<'a> BasicParser<'a> for $parser<'a> {
             type TokenKind = TokenKind;
+            type IntermediateOutput = &'a Token<'a>;
             type Output = $name<'a>;
 
-            fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-                let (tokens, keyword) = take(TokenKind::$name).parse(tokens)?;
+            #[inline]
+            fn parser(
+                &self,
+            ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
+            {
+                take(TokenKind::$name)
+            }
 
-                Ok((
-                    tokens,
-                    $name {
-                        source: keyword.source().to_owned(),
-                    },
-                ))
+            #[inline]
+            fn convert(&self, keyword: Self::IntermediateOutput) -> Self::Output {
+                $name {
+                    source: keyword.source().to_owned(),
+                }
             }
         }
     };

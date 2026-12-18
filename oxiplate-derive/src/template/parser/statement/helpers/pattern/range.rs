@@ -1,6 +1,7 @@
 use super::Pattern;
 use crate::template::parser::expression::{Char, Float, Integer, Number};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(crate) enum Range<'a> {
@@ -162,18 +163,26 @@ impl<'a> RangeParser<'a> {
     }
 }
 
-impl<'a> Parser<'a> for RangeParser<'a> {
+impl<'a> BasicParser<'a> for RangeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Range<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
         alt((
             Self::inclusive_parser(),
             Self::from_or_exclusive_parser(),
             Self::exclusive_to_parser(),
             Self::inclusive_to_parser(),
         ))
-        .parse(tokens)
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }
 
@@ -229,12 +238,21 @@ pub(in crate::template::parser) struct ValueParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ValueParser<'a> {
+impl<'a> BasicParser<'a> for ValueParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Value<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        alt((into(Number::parser()), into(Char::parser()))).parse(tokens)
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((into(Number::parser()), into(Char::parser())))
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }
 
@@ -242,33 +260,36 @@ pub(in crate::template::parser) struct InclusiveParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for InclusiveParser<'a> {
+impl<'a> BasicParser<'a> for InclusiveParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Value<'a>, &'a Token<'a>, Value<'a>);
     type Output = Range<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (from, operator, to)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             Value::parser(),
             take(TokenKind::RangeInclusive),
             Value::parser(),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (from, operator, to): Self::IntermediateOutput) -> Self::Output {
         let source = from
             .source()
             .clone()
             .merge(operator.source(), "`..` operator expected after whitespace")
             .merge(to.source(), "Value expected after whitespace");
 
-        Ok((
-            tokens,
-            Range::Inclusive {
-                from,
-                operator: operator.source().clone(),
-                to,
-                source,
-            },
-        ))
+        Range::Inclusive {
+            from,
+            operator: operator.source().clone(),
+            to,
+            source,
+        }
     }
 }
 
@@ -276,18 +297,24 @@ pub(in crate::template::parser) struct FromOrExclusiveParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for FromOrExclusiveParser<'a> {
+impl<'a> BasicParser<'a> for FromOrExclusiveParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Value<'a>, &'a Token<'a>, Option<Value<'a>>);
     type Output = Range<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (from, operator, to)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             Value::parser(),
             take(TokenKind::RangeExclusive),
             ignore_all_errors(Value::parser()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (from, operator, to): Self::IntermediateOutput) -> Self::Output {
         let source = from
             .source()
             .clone()
@@ -298,24 +325,18 @@ impl<'a> Parser<'a> for FromOrExclusiveParser<'a> {
             );
 
         if let Some(to) = to {
-            Ok((
-                tokens,
-                Range::Exclusive {
-                    from,
-                    operator: operator.source().clone(),
-                    to,
-                    source,
-                },
-            ))
+            Range::Exclusive {
+                from,
+                operator: operator.source().clone(),
+                to,
+                source,
+            }
         } else {
-            Ok((
-                tokens,
-                Range::From {
-                    from,
-                    operator: operator.source().clone(),
-                    source,
-                },
-            ))
+            Range::From {
+                from,
+                operator: operator.source().clone(),
+                source,
+            }
         }
     }
 }
@@ -324,24 +345,27 @@ pub(in crate::template::parser) struct ExclusiveToParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ExclusiveToParser<'a> {
+impl<'a> BasicParser<'a> for ExclusiveToParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (&'a Token<'a>, Option<Value<'a>>);
     type Output = Range<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (operator, to)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::RangeExclusive),
             ignore_recoverable_errors(Value::parser()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (operator, to): Self::IntermediateOutput) -> Self::Output {
         let Some(to) = to else {
-            return Ok((
-                tokens,
-                Range::Full {
-                    operator: operator.source().clone(),
-                },
-            ));
+            return Range::Full {
+                operator: operator.source().clone(),
+            };
         };
 
         let source = operator
@@ -349,14 +373,11 @@ impl<'a> Parser<'a> for ExclusiveToParser<'a> {
             .clone()
             .merge(to.source(), "Value expected after whitespace");
 
-        Ok((
-            tokens,
-            Range::ExclusiveTo {
-                operator: operator.source().clone(),
-                to,
-                source,
-            },
-        ))
+        Range::ExclusiveTo {
+            operator: operator.source().clone(),
+            to,
+            source,
+        }
     }
 }
 
@@ -364,26 +385,29 @@ pub(in crate::template::parser) struct InclusiveToParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for InclusiveToParser<'a> {
+impl<'a> BasicParser<'a> for InclusiveToParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (&'a Token<'a>, Value<'a>);
     type Output = Range<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (operator, to)) =
-            (take(TokenKind::RangeInclusive), Value::parser()).parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (take(TokenKind::RangeInclusive), Value::parser())
+    }
 
+    #[inline]
+    fn convert(&self, (operator, to): Self::IntermediateOutput) -> Self::Output {
         let source = operator
             .source()
             .clone()
             .merge(to.source(), "Value expected after whitespace");
 
-        Ok((
-            tokens,
-            Range::InclusiveTo {
-                operator: operator.source().clone(),
-                to,
-                source,
-            },
-        ))
+        Range::InclusiveTo {
+            operator: operator.source().clone(),
+            to,
+            source,
+        }
     }
 }

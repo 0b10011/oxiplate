@@ -63,21 +63,30 @@ pub(in crate::template::parser) struct LifetimeParamParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for LifetimeParamParser<'a> {
+impl<'a> BasicParser<'a> for LifetimeParamParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Lifetime<'a>,
+        Option<(Source<'a>, Option<Box<LifetimeBounds<'a>>>)>,
+    );
     type Output = LifetimeParam<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-LifetimeParam>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (lifetime, bounds)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             Lifetime::parser(),
             ignore_recoverable_errors((
                 into(take(TokenKind::Colon)),
                 ignore_recoverable_errors(into(LifetimeBounds::parser())),
             )),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((tokens, LifetimeParam { lifetime, bounds }))
+    #[inline]
+    fn convert(&self, (lifetime, bounds): Self::IntermediateOutput) -> Self::Output {
+        LifetimeParam { lifetime, bounds }
     }
 }
