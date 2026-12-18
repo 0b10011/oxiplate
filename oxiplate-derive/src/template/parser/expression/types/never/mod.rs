@@ -40,7 +40,7 @@ pub(in crate::template::parser) struct NeverParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for NeverParser<'a> {
+impl<'a> BasicParser<'a> for NeverParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Source<'a>;
     type Output = Never<'a>;

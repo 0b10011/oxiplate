@@ -1,6 +1,5 @@
 use super::helpers::pattern::Pattern;
 use super::{Statement, StatementKind};
-use crate::parser::Never;
 use crate::template::parser::expression::{Expression, Keyword, KeywordParser, expression};
 use crate::template::parser::prelude::*;
 use crate::template::parser::template::Template;
@@ -168,7 +167,7 @@ pub(in crate::template::parser) struct IfParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for IfParser<'a> {
+impl<'a> BasicParser<'a> for IfParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, (IfType<'a>, Source<'a>));
     type Output = Statement<'a>;
@@ -216,7 +215,6 @@ pub(in crate::template::parser) struct IfGenericParser<'a> {
 
 impl<'a> Parser<'a> for IfGenericParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = (IfType<'a>, Source<'a>);
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -248,17 +246,6 @@ impl<'a> Parser<'a> for IfGenericParser<'a> {
             Ok((tokens, (IfType::If(output), source)))
         }
     }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
-    }
 }
 
 pub(in crate::template::parser) fn parse_elseif<'a>() -> ElseIfParser<'a> {
@@ -270,7 +257,7 @@ pub(in crate::template::parser) struct ElseIfParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ElseIfParser<'a> {
+impl<'a> BasicParser<'a> for ElseIfParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, (IfType<'a>, Source<'a>));
     type Output = Statement<'a>;
@@ -308,7 +295,7 @@ pub(in crate::template::parser) struct ElseParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ElseParser<'a> {
+impl<'a> BasicParser<'a> for ElseParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
@@ -338,7 +325,7 @@ pub(in crate::template::parser) struct EndIfParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for EndIfParser<'a> {
+impl<'a> BasicParser<'a> for EndIfParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;

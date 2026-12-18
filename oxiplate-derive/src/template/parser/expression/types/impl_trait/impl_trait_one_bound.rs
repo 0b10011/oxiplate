@@ -52,7 +52,7 @@ pub(in crate::template::parser) struct ImplTraitTypeOneBoundParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ImplTraitTypeOneBoundParser<'a> {
+impl<'a> BasicParser<'a> for ImplTraitTypeOneBoundParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, Option<TraitBound<'a>>);
     type Output = ImplTraitTypeOneBound<'a>;

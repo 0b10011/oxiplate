@@ -46,7 +46,7 @@ pub(in crate::template::parser) struct UseBoundParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for UseBoundParser<'a> {
+impl<'a> BasicParser<'a> for UseBoundParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, UseBoundGenericArgs<'a>);
     type Output = UseBound<'a>;

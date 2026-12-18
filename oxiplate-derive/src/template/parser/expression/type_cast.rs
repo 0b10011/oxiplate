@@ -57,7 +57,7 @@ pub(in crate::template::parser) struct TypeCastParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TypeCastParser<'a> {
+impl<'a> BasicParser<'a> for TypeCastParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Source<'a>, TypeNoBounds<'a>);
     type Output = Box<NestedExpression<'a>>;

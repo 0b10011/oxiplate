@@ -1,7 +1,8 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use super::{Error, Never, Parser, Res, TokenSlice, many0};
+use super::many0::Many0;
+use super::{Error, Parser, Res, TokenSlice};
 
 /// Builds a parser that matches the provided parser 1 or more times.
 ///
@@ -37,11 +38,10 @@ where
     P: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;
-    type IntermediateOutput = ();
     type Output = Vec<<P as Parser<'a>>::Output>;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
-        let (tokens, values) = many0(&self.parser).parse(tokens)?;
+        let (tokens, values) = Many0::parse_with_parser(tokens, &self.parser)?;
 
         if values.is_empty() {
             let (_, token) = tokens.take()?;
@@ -54,17 +54,6 @@ where
         }
 
         Ok((tokens, values))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 

@@ -78,7 +78,7 @@ pub(in crate::template::parser) struct TypeParamParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TypeParamParser<'a> {
+impl<'a> BasicParser<'a> for TypeParamParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Identifier<'a>,

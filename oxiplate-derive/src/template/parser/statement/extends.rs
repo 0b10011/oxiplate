@@ -170,7 +170,7 @@ pub(in crate::template::parser) struct ExtendsParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ExtendsParser<'a> {
+impl<'a> BasicParser<'a> for ExtendsParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, String<'a>);
     type Output = Statement<'a>;

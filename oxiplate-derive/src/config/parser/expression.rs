@@ -59,7 +59,7 @@ pub(in crate::config::parser) struct ExpressionParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ExpressionParser<'a> {
+impl<'a> BasicParser<'a> for ExpressionParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Vec<(Key<'a>, &'a Token<'a>)>,

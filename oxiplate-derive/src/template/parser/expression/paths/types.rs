@@ -88,7 +88,7 @@ type FirstTypes<'a> = Vec<(Type<'a>, Source<'a>)>;
 type LastType<'a> = Option<(Type<'a>, Option<Source<'a>>)>;
 type OptionalTypeNoBounds<'a> = Option<(Source<'a>, Source<'a>, TypeNoBounds<'a>)>;
 
-impl<'a> Parser<'a> for TypeListParser<'a> {
+impl<'a> BasicParser<'a> for TypeListParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Source<'a>,

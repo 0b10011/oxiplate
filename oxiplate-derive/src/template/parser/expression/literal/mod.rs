@@ -125,7 +125,7 @@ pub(in crate::template::parser) struct LiteralExpressionParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for LiteralExpressionParser<'a> {
+impl<'a> BasicParser<'a> for LiteralExpressionParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = LiteralExpression<'a>;
     type Output = LiteralExpression<'a>;
@@ -199,7 +199,7 @@ pub(in crate::template::parser) struct PossiblyNegativeLiteralExpressionParser<'
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PossiblyNegativeLiteralExpressionParser<'a> {
+impl<'a> BasicParser<'a> for PossiblyNegativeLiteralExpressionParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Option<Source<'a>>, LiteralExpression<'a>);
     type Output = PossiblyNegativeLiteralExpression<'a>;

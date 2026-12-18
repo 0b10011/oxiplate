@@ -13,7 +13,6 @@ mod some;
 mod take;
 
 use std::fmt::Debug;
-use std::marker::PhantomData;
 
 pub(crate) use alt::alt;
 pub(crate) use context::context;
@@ -38,8 +37,8 @@ pub(crate) type Res<'a, K, S> = Result<(TokenSlice<'a, K>, S), Error<'a>>;
 
 pub(crate) mod prelude {
     pub(crate) use super::{
-        Error, Parser, alt, context, cut, fail, ignore_all_errors, ignore_recoverable_errors, into,
-        many0, many1, none, parse_all, some, take,
+        BasicParser, Error, Parser, alt, context, cut, fail, ignore_all_errors,
+        ignore_recoverable_errors, into, many0, many1, none, parse_all, some, take,
     };
 }
 
@@ -158,7 +157,6 @@ where
     <Self as Parser<'a>>::TokenKind: Debug + PartialEq + Eq,
 {
     type TokenKind;
-    type IntermediateOutput;
     type Output;
 
     /// Attempt to parse a [`TokenSlice`]
@@ -203,11 +201,16 @@ where
     fn parse(
         &self,
         tokens: TokenSlice<'a, Self::TokenKind>,
-    ) -> Res<'a, Self::TokenKind, Self::Output> {
-        let (tokens, value) = self.parser().parse(tokens)?;
+    ) -> Res<'a, Self::TokenKind, Self::Output>;
+}
 
-        Ok((tokens, self.convert(value)))
-    }
+pub(crate) trait BasicParser<'a>
+where
+    Self::TokenKind: Debug + PartialEq + Eq,
+{
+    type TokenKind;
+    type IntermediateOutput;
+    type Output;
 
     /// Only intended to be called from [`Self::parse`].
     /// Parser to use to parse a [`TokenSlice`].
@@ -235,27 +238,20 @@ where
     fn convert(&self, value: Self::IntermediateOutput) -> Self::Output;
 }
 
-impl<'a, K, F> Parser<'a> for &F
+impl<'a, B> Parser<'a> for B
 where
-    K: Debug + PartialEq + Eq + 'a,
-    F: Parser<'a, TokenKind = K>,
+    B: BasicParser<'a>,
 {
-    type TokenKind = K;
-    type IntermediateOutput = <F as Parser<'a>>::IntermediateOutput;
-    type Output = <F as Parser<'a>>::Output;
+    type TokenKind = <Self as BasicParser<'a>>::TokenKind;
+    type Output = <Self as BasicParser<'a>>::Output;
 
-    fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
-        <F as Parser>::parse(self, tokens)
-    }
-
-    fn parser(
+    fn parse(
         &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        <F as Parser>::parser(self)
-    }
+        tokens: TokenSlice<'a, Self::TokenKind>,
+    ) -> Res<'a, Self::TokenKind, Self::Output> {
+        let (tokens, value) = self.parser().parse(tokens)?;
 
-    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
-        <F as Parser>::convert(self, value)
+        Ok((tokens, self.convert(value)))
     }
 }
 
@@ -290,7 +286,6 @@ macro_rules! tuple {
             $($generic: Parser<'a, TokenKind = K>),+
         {
             type TokenKind = K;
-            type IntermediateOutput = ();
             type Output = ($(<$generic as Parser<'a>>::Output,)+);
 
             #[inline]
@@ -299,16 +294,6 @@ macro_rules! tuple {
                 $(let (tokens, $var) = self.$id.parse(tokens)?;)+
 
                 Ok((tokens, ($($var,)+)))
-            }
-
-            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
-            {
-                unimplemented!("Parsing is fully handled by `Self::parse()`")
-                    as Never<Self::TokenKind, Self::IntermediateOutput>
-            }
-
-            fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-                unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
     };
@@ -328,7 +313,6 @@ macro_rules! tuple {
             $generic2: Parser<'a, TokenKind = K>
         {
             type TokenKind = K;
-            type IntermediateOutput = ();
             type Output = ($(<$generic1 as Parser<'a>>::Output,)+ <$generic2 as Parser<'a>>::Output);
 
             #[inline]
@@ -340,16 +324,6 @@ macro_rules! tuple {
                     $id2
                 );
             }
-
-            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
-            {
-                unimplemented!("Parsing is fully handled by `Self::parse()`")
-                    as Never<Self::TokenKind, Self::IntermediateOutput>
-            }
-
-            fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-                unimplemented!("Parsing is fully handled by `Self::parse()`")
-            }
         }
     };
 }
@@ -358,60 +332,6 @@ tuple!(
     0 p0 P0, 1 p1 P1, 2 p2 P2, 3 p3 P3, 4 p4 P4,
     5 p5 P5, 6 p6 P6, 7 p7 P7, 8 p8 P8, 9 p9 P9
 );
-
-/// Parser only meant to be used
-/// for casting `unimplemented!()` panics into `impl Parser`.
-///
-/// Example:
-///
-/// ```rust,ignore
-/// # use crate::template::parser::prelude::*;
-/// # use crate::template::tokenizer::Token;
-/// #
-/// # impl<'a> Parser<'a> for FullRangeParser<'a> {
-/// #     type TokenKind = TokenKind;
-/// #     type IntermediateOutput = &'a Token<'a>;
-/// #     type Output = ();
-/// #
-/// fn parser(
-///     &self,
-/// ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-///     unimplemented!("Parsing is fully handled by `Self::parse()`")
-///         as Never<Self::TokenKind, Self::IntermediateOutput>
-/// }
-/// #
-/// #     fn convert(&self, token: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-/// #         Ok(())
-/// #     }
-/// # }
-/// ```
-pub(crate) struct Never<K, O> {
-    phantom_data: PhantomData<(K, O)>,
-}
-
-impl<'a, K, O> Parser<'a> for Never<K, O>
-where
-    K: Debug + PartialEq + Eq + 'a,
-{
-    type TokenKind = K;
-    type IntermediateOutput = ();
-    type Output = O;
-
-    fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
-        unimplemented!("`Never::parse()` should never be called");
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
-    }
-}
 
 #[cfg(test)]
 #[cfg_attr(coverage_nightly, coverage(off))]

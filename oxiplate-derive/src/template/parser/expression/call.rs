@@ -48,7 +48,7 @@ pub(in crate::template::parser) struct CallParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for CallParser<'a> {
+impl<'a> BasicParser<'a> for CallParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = ArgumentsGroup<'a>;
     type Output = Box<NestedExpression<'a>>;

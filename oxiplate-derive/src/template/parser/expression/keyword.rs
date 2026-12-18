@@ -1,7 +1,6 @@
 use proc_macro2::Ident;
 
 use super::Identifier;
-use crate::parser::Never;
 use crate::template::parser::prelude::*;
 
 #[derive(Debug)]
@@ -41,7 +40,6 @@ impl KeywordParser {
 
 impl<'a> Parser<'a> for KeywordParser {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = Keyword<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -66,16 +64,5 @@ impl<'a> Parser<'a> for KeywordParser {
                 source: ident.source(),
             },
         ))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
     }
 }

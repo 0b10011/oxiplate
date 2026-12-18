@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use super::{Error, Never, Parser, Res, TokenSlice};
+use super::{Error, Parser, Res, TokenSlice};
 
 /// Builds a parser that returns the first `Ok()` result
 /// from the parsers in the tuple.
@@ -61,7 +61,6 @@ macro_rules! alt {
             $($generic: Parser<'a, TokenKind = K, Output = O>),+
         {
             type TokenKind = K;
-            type IntermediateOutput = ();
             type Output = O;
 
             #[inline]
@@ -75,16 +74,6 @@ macro_rules! alt {
                 )+
 
                 Err(Error::Multiple(errors))
-            }
-
-            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
-            {
-                unimplemented!("Parsing is fully handled by `Self::parse()`")
-                    as Never<Self::TokenKind, Self::IntermediateOutput>
-            }
-
-            fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-                unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
     };
@@ -104,7 +93,6 @@ macro_rules! alt {
             $generic2: Parser<'a, TokenKind = K, Output = O>
         {
             type TokenKind = K;
-            type IntermediateOutput = ();
             type Output = O;
 
             #[inline]
@@ -114,16 +102,6 @@ macro_rules! alt {
                     $id2 + 1,
                     $id2
                 );
-            }
-
-            fn parser(&self) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>
-            {
-                unimplemented!("Parsing is fully handled by `Self::parse()`")
-                    as Never<Self::TokenKind, Self::IntermediateOutput>
-            }
-
-            fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-                unimplemented!("Parsing is fully handled by `Self::parse()`")
             }
         }
     };

@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use super::{Never, Parser, Res, TokenSlice};
+use super::{Parser, Res, TokenSlice};
 
 /// Builds a parser that matches the provided parser 0 or more times.
 ///
@@ -31,19 +31,19 @@ where
     phantom_data: PhantomData<&'a K>,
 }
 
-impl<'a, K, P> Parser<'a> for Many0<'a, K, P>
+impl<'a, K, P> Many0<'a, K, P>
 where
     K: Debug + PartialEq + Eq,
     P: Parser<'a, TokenKind = K>,
 {
-    type TokenKind = K;
-    type IntermediateOutput = ();
-    type Output = Vec<<P as Parser<'a>>::Output>;
-
-    fn parse(&self, mut tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+    #[inline]
+    pub(super) fn parse_with_parser(
+        mut tokens: TokenSlice<'a, K>,
+        parser: &P,
+    ) -> Res<'a, K, <Self as Parser<'a>>::Output> {
         let mut values = vec![];
         loop {
-            match self.parser.parse(tokens.clone()) {
+            match parser.parse(tokens.clone()) {
                 Ok((remaining_tokens, output)) => {
                     tokens = remaining_tokens;
                     values.push(output);
@@ -55,15 +55,17 @@ where
 
         Ok((tokens, values))
     }
+}
 
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
+impl<'a, K, P> Parser<'a> for Many0<'a, K, P>
+where
+    K: Debug + PartialEq + Eq,
+    P: Parser<'a, TokenKind = K>,
+{
+    type TokenKind = K;
+    type Output = Vec<<P as Parser<'a>>::Output>;
 
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
+    fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+        Self::parse_with_parser(tokens, &self.parser)
     }
 }

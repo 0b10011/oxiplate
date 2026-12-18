@@ -237,7 +237,7 @@ pub(in crate::template::parser) struct BlockParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for BlockParser<'a> {
+impl<'a> BasicParser<'a> for BlockParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, Identifier<'a>);
     type Output = Statement<'a>;
@@ -285,7 +285,7 @@ pub(in crate::template::parser) struct ParentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ParentParser<'a> {
+impl<'a> BasicParser<'a> for ParentParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
@@ -315,7 +315,7 @@ pub(in crate::template::parser) struct EndBlockParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for EndBlockParser<'a> {
+impl<'a> BasicParser<'a> for EndBlockParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, Option<Identifier<'a>>);
     type Output = Statement<'a>;

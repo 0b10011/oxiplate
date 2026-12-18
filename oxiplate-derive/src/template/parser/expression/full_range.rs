@@ -50,7 +50,7 @@ pub(in crate::template::parser) struct FullRangeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for FullRangeParser<'a> {
+impl<'a> BasicParser<'a> for FullRangeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = &'a Token<'a>;
     type Output = FullRange<'a>;

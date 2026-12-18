@@ -81,7 +81,7 @@ pub(in crate::template::parser) struct LetParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for LetParser<'a> {
+impl<'a> BasicParser<'a> for LetParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, Pattern<'a>, &'a Token<'a>, Expression<'a>);
     type Output = Let<'a>;

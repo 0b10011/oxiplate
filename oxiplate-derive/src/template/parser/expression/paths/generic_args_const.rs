@@ -77,7 +77,7 @@ pub(in crate::template::parser) struct GenericArgsConstParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for GenericArgsConstParser<'a> {
+impl<'a> BasicParser<'a> for GenericArgsConstParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = GenericArgsConst<'a>;

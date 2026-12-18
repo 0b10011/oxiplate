@@ -13,7 +13,7 @@ pub(in crate::config::parser) struct CommentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for CommentParser<'a> {
+impl<'a> BasicParser<'a> for CommentParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (&'a Token<'a>, &'a Source<'a>);
     type Output = Item<'a>;

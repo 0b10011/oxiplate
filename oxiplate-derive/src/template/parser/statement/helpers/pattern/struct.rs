@@ -1,7 +1,6 @@
 use std::collections::HashSet;
 
 use super::Pattern;
-use crate::parser::Never;
 use crate::template::parser::expression::{Identifier, PathInExpression};
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::Token;
@@ -66,7 +65,6 @@ pub(in crate::template::parser) struct StructPatternParser<'a> {
 
 impl<'a> Parser<'a> for StructPatternParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = StructPattern<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -91,17 +89,6 @@ impl<'a> Parser<'a> for StructPatternParser<'a> {
         }
 
         Ok((tokens, pattern))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }
 
@@ -169,7 +156,7 @@ pub(in crate::template::parser) struct NamedStructParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for NamedStructParser<'a> {
+impl<'a> BasicParser<'a> for NamedStructParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         PathInExpression<'a>,
@@ -293,7 +280,7 @@ pub(in crate::template::parser) struct FieldParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for FieldParser<'a> {
+impl<'a> BasicParser<'a> for FieldParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Identifier<'a>, Option<(Source<'a>, Pattern<'a>)>);
     type Output = Field<'a>;
@@ -383,7 +370,7 @@ pub(in crate::template::parser) struct TupleStructParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TupleStructParser<'a> {
+impl<'a> BasicParser<'a> for TupleStructParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         PathInExpression<'a>,

@@ -32,7 +32,7 @@ pub(in crate::config::parser) struct ItemParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ItemParser<'a> {
+impl<'a> BasicParser<'a> for ItemParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = Item<'a>;

@@ -152,7 +152,7 @@ pub(in crate::template::parser) struct FilterBlockParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for FilterBlockParser<'a> {
+impl<'a> BasicParser<'a> for FilterBlockParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Keyword<'a>,
@@ -240,7 +240,7 @@ pub(in crate::template::parser) struct EndFilterBlockParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for EndFilterBlockParser<'a> {
+impl<'a> BasicParser<'a> for EndFilterBlockParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;

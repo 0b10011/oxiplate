@@ -56,7 +56,7 @@ pub(in crate::template::parser) struct TupleIndexingExpressionParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TupleIndexingExpressionParser<'a> {
+impl<'a> BasicParser<'a> for TupleIndexingExpressionParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Source<'a>, TupleIndex<'a>);
     type Output = Box<NestedExpression<'a>>;
@@ -121,7 +121,7 @@ pub(in crate::template::parser) struct TupleIndexParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TupleIndexParser<'a> {
+impl<'a> BasicParser<'a> for TupleIndexParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Source<'a>;
     type Output = TupleIndex<'a>;

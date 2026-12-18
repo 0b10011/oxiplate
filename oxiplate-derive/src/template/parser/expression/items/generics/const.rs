@@ -79,7 +79,7 @@ pub(in crate::template::parser) struct ConstParamParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ConstParamParser<'a> {
+impl<'a> BasicParser<'a> for ConstParamParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Keyword<'a>,
@@ -199,7 +199,7 @@ pub(in crate::template::parser) struct ConstParamValueParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ConstParamValueParser<'a> {
+impl<'a> BasicParser<'a> for ConstParamValueParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = ConstParamValue<'a>;

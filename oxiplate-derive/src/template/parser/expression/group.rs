@@ -46,7 +46,7 @@ pub(in crate::template::parser) struct GroupParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for GroupParser<'a> {
+impl<'a> BasicParser<'a> for GroupParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (&'a Token<'a>, Expression<'a>, &'a Token<'a>);
     type Output = Group<'a>;

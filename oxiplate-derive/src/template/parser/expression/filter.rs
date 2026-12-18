@@ -116,7 +116,7 @@ pub(in crate::template::parser) struct FilterParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for FilterParser<'a> {
+impl<'a> BasicParser<'a> for FilterParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         &'a Token<'a>,
@@ -144,7 +144,7 @@ impl<'a> Parser<'a> for FilterParser<'a> {
         &self,
         (vertical_bar, cow_prefix, name, arguments): Self::IntermediateOutput,
     ) -> Self::Output {
-        let callback = Box::new(move |expression: Expression<'a>| {
+        Box::new(move |expression: Expression<'a>| {
             Expression::Filter(Filter {
                 name,
                 expression: Box::new(expression),
@@ -152,8 +152,6 @@ impl<'a> Parser<'a> for FilterParser<'a> {
                 cow_prefix: cow_prefix.map(|token| token.source().clone()),
                 arguments,
             })
-        });
-
-        callback
+        })
     }
 }

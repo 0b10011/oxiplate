@@ -10,7 +10,7 @@ pub(in crate::template::parser) struct OperatorParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for OperatorParser<'a> {
+impl<'a> BasicParser<'a> for OperatorParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = &'a Token<'a>;
     type Output = Operator<'a>;
@@ -52,7 +52,8 @@ impl<'a> Parser<'a> for OperatorParser<'a> {
         }
 
         let operator = token.source().clone();
-        let operator = match operator.as_str() {
+
+        match operator.as_str() {
             "+" => op!(Addition, operator, token),
             "-" => op!(Subtraction, operator, token),
             "*" => op!(Multiplication, operator, token),
@@ -75,9 +76,7 @@ impl<'a> Parser<'a> for OperatorParser<'a> {
             _ => {
                 internal_error!(operator.span_token().unwrap(), "Unhandled operator");
             }
-        };
-
-        operator
+        }
     }
 }
 

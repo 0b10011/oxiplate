@@ -153,7 +153,7 @@ pub(in crate::template::parser) struct ForParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ForParser<'a> {
+impl<'a> BasicParser<'a> for ForParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, Pattern<'a>, Keyword<'a>, Expression<'a>);
     type Output = Statement<'a>;
@@ -207,7 +207,7 @@ pub(in crate::template::parser) struct EndForParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for EndForParser<'a> {
+impl<'a> BasicParser<'a> for EndForParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
@@ -271,7 +271,7 @@ pub(in crate::template::parser) struct BreakParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for BreakParser<'a> {
+impl<'a> BasicParser<'a> for BreakParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = Break<'a>;
@@ -332,7 +332,7 @@ pub(in crate::template::parser) struct ContinueParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ContinueParser<'a> {
+impl<'a> BasicParser<'a> for ContinueParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Self::Output;
     type Output = Continue<'a>;

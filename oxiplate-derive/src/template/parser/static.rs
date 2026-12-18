@@ -44,7 +44,7 @@ pub(in crate::template::parser) struct StaticParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for StaticParser<'a> {
+impl<'a> BasicParser<'a> for StaticParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = &'a Token<'a>;
     type Output = Vec<Item<'a>>;

@@ -72,7 +72,7 @@ pub(in crate::template::parser) struct TypePathSegmentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TypePathSegmentParser<'a> {
+impl<'a> BasicParser<'a> for TypePathSegmentParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         PathIdentSegment<'a>,

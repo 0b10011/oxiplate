@@ -1,5 +1,4 @@
 use super::{Expression, expression};
-use crate::parser::Never;
 use crate::template::parser::prelude::*;
 use crate::template::tokenizer::Token;
 
@@ -62,7 +61,7 @@ pub(in crate::template::parser) struct ArrayParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ArrayParser<'a> {
+impl<'a> BasicParser<'a> for ArrayParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         &'a Token<'a>,
@@ -166,7 +165,6 @@ pub(in crate::template::parser) struct ArrayItemParser<'a> {
 
 impl<'a> Parser<'a> for ArrayItemParser<'a> {
     type TokenKind = TokenKind;
-    type IntermediateOutput = ();
     type Output = ArrayItem<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
@@ -198,16 +196,5 @@ impl<'a> Parser<'a> for ArrayItemParser<'a> {
                 source,
             },
         ))
-    }
-
-    fn parser(
-        &self,
-    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-        unimplemented!("Parsing is fully handled by `Self::parse()`")
-            as Never<Self::TokenKind, Self::IntermediateOutput>
-    }
-
-    fn convert(&self, _value: Self::IntermediateOutput) -> Self::Output {
-        unimplemented!("Parsing is fully handled by `Self::parse()`");
     }
 }

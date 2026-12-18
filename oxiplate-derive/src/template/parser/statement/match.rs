@@ -109,7 +109,7 @@ pub(in crate::template::parser) struct MatchParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for MatchParser<'a> {
+impl<'a> BasicParser<'a> for MatchParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, Expression<'a>);
     type Output = Statement<'a>;
@@ -147,7 +147,7 @@ pub(in crate::template::parser) struct EndMatchParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for EndMatchParser<'a> {
+impl<'a> BasicParser<'a> for EndMatchParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
@@ -243,7 +243,7 @@ pub(in crate::template::parser) struct CaseParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for CaseParser<'a> {
+impl<'a> BasicParser<'a> for CaseParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (
         Keyword<'a>,
@@ -346,7 +346,7 @@ pub(in crate::template::parser) struct GuardParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for GuardParser<'a> {
+impl<'a> BasicParser<'a> for GuardParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = (Keyword<'a>, Expression<'a>);
     type Output = Guard<'a>;

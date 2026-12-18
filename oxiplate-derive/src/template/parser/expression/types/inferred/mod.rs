@@ -40,7 +40,7 @@ pub(in crate::template::parser) struct InferredTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for InferredTypeParser<'a> {
+impl<'a> BasicParser<'a> for InferredTypeParser<'a> {
     type TokenKind = TokenKind;
     type IntermediateOutput = Keyword<'a>;
     type Output = InferredType<'a>;
