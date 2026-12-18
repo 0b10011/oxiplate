@@ -207,7 +207,6 @@ where
     type IntermediateOutput;
     type Output;
 
-    /// Only intended to be called from [`Parser::parse()`].
     /// Attempts to parse a [`TokenSlice`] into [`Self::IntermediateOutput`].
     /// [`Self::convert()`] handles any logic
     /// like building the final [`Self::Output`]
@@ -222,7 +221,6 @@ where
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>;
 
-    /// Only intended to be called from [`Parser::parse()`].
     /// Converts [`Self::IntermediateOutput`] from [`Self::parser()`] to [`Self::Output`].
     ///
     /// See [`BasicParser`] for example.
