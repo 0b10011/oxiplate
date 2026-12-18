@@ -135,20 +135,21 @@ impl<'a> Parser<'a> for TupleItemParser<'a> {
     type Output = TupleItem<'a>;
 
     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (expression, comma)) = (
-            context("Expected an expression", expression(true)),
-            ignore_recoverable_errors(take(TokenKind::Comma)),
-        )
-            .parse(tokens)?;
+        let (tokens, (expression, comma)) = if self.require_comma {
+            let (tokens, (expression, comma)) = (
+                context("Expected an expression", expression(true)),
+                context("Expected `,` after expression", take(TokenKind::Comma)),
+            )
+                .parse(tokens)?;
 
-        if self.require_comma && comma.is_none() {
-            return Err(Error::Recoverable {
-                message: "Comma expected after expression".to_string(),
-                source: expression.source().clone(),
-                is_eof: false,
-                previous_error: None,
-            });
-        }
+            (tokens, (expression, Some(comma)))
+        } else {
+            (
+                context("Expected an expression", expression(true)),
+                ignore_recoverable_errors(take(TokenKind::Comma)),
+            )
+                .parse(tokens)?
+        };
 
         let source = expression
             .source()
