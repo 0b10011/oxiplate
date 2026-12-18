@@ -120,11 +120,8 @@ impl<'a> From<UnexpectedTokenError<'a>> for Error<'a> {
     }
 }
 
-/// Parser for [`TokenSlice`].
-/// [`Self::parse()`] should be the only method called externally.
-///
-/// If a single parser cannot describe the required parsing,
-/// [`Self::parse()`] may need to be implemented directly.
+/// Advanced parser for [`TokenSlice`].
+/// Most implementations should implement [`BasicParser`] instead.
 ///
 /// Example:
 ///
@@ -133,6 +130,47 @@ impl<'a> From<UnexpectedTokenError<'a>> for Error<'a> {
 /// use crate::template::tokenizer::Token;
 ///
 /// impl<'a> Parser<'a> for FullRangeParser<'a> {
+///     type TokenKind = TokenKind;
+///     type Output = FullRange<'a>;
+///
+///     fn parse(
+///         &self,
+///         tokens: TokenSlice<'a, Self::TokenKind>,
+///     ) -> Res<'a, Self::TokenKind, Self::Output> {
+///         let (tokens, value) = take(TokenKind::Ampersand).parse(tokens)?;
+///
+///         Ok((tokens, self.convert(value)?))
+///     }
+/// }
+/// ```
+pub(crate) trait Parser<'a>
+where
+    <Self as Parser<'a>>::TokenKind: Debug + PartialEq + Eq,
+{
+    type TokenKind;
+    type Output;
+
+    /// Attempt to parse a [`TokenSlice`]
+    /// into the expected [`Self::Output`].
+    #[must_use]
+    fn parse(
+        &self,
+        tokens: TokenSlice<'a, Self::TokenKind>,
+    ) -> Res<'a, Self::TokenKind, Self::Output>;
+}
+
+/// Basic parser for [`TokenSlice`].
+/// 
+/// If a single parser cannot fully describe the parsing required,
+/// implement [`Parser`] instead.
+/// 
+/// Example:
+///
+/// ```rust,ignore
+/// use crate::template::parser::prelude::*;
+/// use crate::template::tokenizer::Token;
+///
+/// impl<'a> BasicParser<'a> for FullRangeParser<'a> {
 ///     type TokenKind = TokenKind;
 ///     type IntermediateOutput = &'a Token<'a>;
 ///     type Output = FullRange<'a>;
@@ -152,58 +190,6 @@ impl<'a> From<UnexpectedTokenError<'a>> for Error<'a> {
 ///     }
 /// }
 /// ```
-pub(crate) trait Parser<'a>
-where
-    <Self as Parser<'a>>::TokenKind: Debug + PartialEq + Eq,
-{
-    type TokenKind;
-    type Output;
-
-    /// Attempt to parse a [`TokenSlice`]
-    /// into the expected [`Self::Output`].
-    ///
-    /// Most implementations only need to implement
-    /// [`Self::parser()`] and [`Self::convert()`].
-    ///
-    /// Example:
-    ///
-    /// ```rust,ignore
-    /// # use crate::template::parser::prelude::*;
-    /// # use crate::template::tokenizer::Token;
-    /// #
-    /// # impl<'a> Parser<'a> for FullRangeParser<'a> {
-    /// #     type TokenKind = TokenKind;
-    /// #     type IntermediateOutput = &'a Token<'a>;
-    /// #     type Output = FullRange<'a>;
-    /// #
-    /// fn parse(
-    ///     &self,
-    ///     tokens: TokenSlice<'a, Self::TokenKind>,
-    /// ) -> Res<'a, Self::TokenKind, Self::Output> {
-    ///     let (tokens, value) = take(TokenKind::Ampersand).parse(tokens)?;
-    ///
-    ///     Ok((tokens, self.convert(value)?))
-    /// }
-    ///
-    /// fn parser(
-    ///     &self,
-    /// ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
-    ///     unimplemented!("Parsing is fully handled by `Self::parse()`")
-    ///         as Never<Self::TokenKind, Self::IntermediateOutput>
-    /// }
-    ///
-    /// fn convert(&self, _value: Self::IntermediateOutput) -> Result<Self::Output, Error<'a>> {
-    ///     unimplemented!("Parsing is fully handled by `Self::parse()`");
-    /// }
-    /// # }
-    /// ```
-    #[must_use]
-    fn parse(
-        &self,
-        tokens: TokenSlice<'a, Self::TokenKind>,
-    ) -> Res<'a, Self::TokenKind, Self::Output>;
-}
-
 pub(crate) trait BasicParser<'a>
 where
     Self::TokenKind: Debug + PartialEq + Eq,
@@ -212,28 +198,28 @@ where
     type IntermediateOutput;
     type Output;
 
-    /// Only intended to be called from [`Self::parse`].
-    /// Parser to use to parse a [`TokenSlice`].
+    /// Only intended to be called from [`Parser::parse()`].
+    /// Attempts to parse a [`TokenSlice`] into [`Self::IntermediateOutput`].
     /// [`Self::convert()`] handles any logic
     /// like building the final [`Self::Output`]
     /// and merging [`Source`] items together.
     ///
-    /// See [`Parser`] for example.
+    /// See [`BasicParser`] for example.
     ///
     /// If a single parser cannot fully describe the parsing required,
-    /// use [`Self::parse()`] instead.
+    /// implement [`Parser`] instead.
     #[must_use]
     fn parser(
         &self,
     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>;
 
-    /// Only intended to be called from [`Self::parse`].
-    /// Convert [`Self::IntermediateOutput`] from [`Self::parser()`] to [`Self::Output`].
+    /// Only intended to be called from [`Parser::parse()`].
+    /// Converts [`Self::IntermediateOutput`] from [`Self::parser()`] to [`Self::Output`].
     ///
-    /// See [`Parser`] for example.
+    /// See [`BasicParser`] for example.
     ///
     /// If a single parser cannot fully describe the parsing required,
-    /// use [`Self::parse()`] instead.
+    /// implement [`Parser`] instead.
     #[must_use]
     fn convert(&self, value: Self::IntermediateOutput) -> Self::Output;
 }
