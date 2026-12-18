@@ -231,9 +231,9 @@ where
     fn convert(&self, value: Self::IntermediateOutput) -> Self::Output;
 }
 
-impl<'a, B> Parser<'a> for B
+impl<'a, T> Parser<'a> for T
 where
-    B: BasicParser<'a>,
+    T: BasicParser<'a>,
 {
     type TokenKind = <Self as BasicParser<'a>>::TokenKind;
     type Output = <Self as BasicParser<'a>>::Output;
