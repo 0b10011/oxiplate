@@ -13,24 +13,22 @@ use super::{Error, Parser, Res, TokenSlice};
 /// .parse(tokens)?;
 /// ```
 #[allow(dead_code)]
-pub(crate) fn fail<'a, K, P>() -> Fail<'a, K, P> {
+pub(crate) fn fail<K, O>() -> Fail<K, O> {
     Fail {
-        phantom_kind: PhantomData,
-        phantom_output: PhantomData,
+        phantom_data: PhantomData,
     }
 }
 
-pub(crate) struct Fail<'a, K, P> {
-    phantom_kind: PhantomData<K>,
-    phantom_output: PhantomData<&'a P>,
+pub(crate) struct Fail<K, O> {
+    phantom_data: PhantomData<(K, O)>,
 }
 
-impl<'a, K, P> Parser<'a> for Fail<'a, K, P>
+impl<'a, K, O> Parser<'a> for Fail<K, O>
 where
-    K: Debug + PartialEq + Eq + 'a,
+    K: Debug + PartialEq + Eq,
 {
     type TokenKind = K;
-    type Output = P;
+    type Output = O;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
         let source = match tokens.clone().take() {

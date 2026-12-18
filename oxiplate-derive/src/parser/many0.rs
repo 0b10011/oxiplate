@@ -31,19 +31,18 @@ where
     phantom_data: PhantomData<&'a K>,
 }
 
-impl<'a, K, P> Many0<'a, K, P>
+impl<'a, K, P> Parser<'a> for Many0<'a, K, P>
 where
     K: Debug + PartialEq + Eq,
     P: Parser<'a, TokenKind = K>,
 {
-    #[inline]
-    pub(super) fn parse_with_parser(
-        mut tokens: TokenSlice<'a, K>,
-        parser: &P,
-    ) -> Res<'a, K, <Self as Parser<'a>>::Output> {
+    type TokenKind = K;
+    type Output = Vec<<P as Parser<'a>>::Output>;
+
+    fn parse(&self, mut tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
         let mut values = vec![];
         loop {
-            match parser.parse(tokens.clone()) {
+            match self.parser.parse(tokens.clone()) {
                 Ok((remaining_tokens, output)) => {
                     tokens = remaining_tokens;
                     values.push(output);
@@ -54,18 +53,5 @@ where
         }
 
         Ok((tokens, values))
-    }
-}
-
-impl<'a, K, P> Parser<'a> for Many0<'a, K, P>
-where
-    K: Debug + PartialEq + Eq,
-    P: Parser<'a, TokenKind = K>,
-{
-    type TokenKind = K;
-    type Output = Vec<<P as Parser<'a>>::Output>;
-
-    fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
-        Self::parse_with_parser(tokens, &self.parser)
     }
 }

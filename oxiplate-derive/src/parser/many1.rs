@@ -1,8 +1,8 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use super::many0::Many0;
-use super::{Error, Parser, Res, TokenSlice};
+use super::many0::many0;
+use super::{Error, Parser, Res, TokenSlice, borrow};
 
 /// Builds a parser that matches the provided parser 1 or more times.
 ///
@@ -41,7 +41,7 @@ where
     type Output = Vec<<P as Parser<'a>>::Output>;
 
     fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
-        let (tokens, values) = Many0::parse_with_parser(tokens, &self.parser)?;
+        let (tokens, values) = many0(borrow(&self.parser)).parse(tokens)?;
 
         if values.is_empty() {
             let (_, token) = tokens.take()?;
