@@ -61,7 +61,7 @@ impl<'a> BasicParser<'a> for BindParser<'a> {
         (
             Identifier::parser(),
             take(TokenKind::At),
-            cut("Expected patter after `@`", Pattern::parser()),
+            cut("Expected pattern after `@`", Pattern::parser()),
         )
     }
 
