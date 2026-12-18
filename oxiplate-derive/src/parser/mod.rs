@@ -131,17 +131,24 @@ impl<'a> From<UnexpectedTokenError<'a>> for Error<'a> {
 /// use crate::template::parser::prelude::*;
 /// use crate::template::tokenizer::Token;
 ///
-/// impl<'a> Parser<'a> for FullRangeParser<'a> {
+/// impl<'a> Parser<'a> for StringParser<'a> {
 ///     type TokenKind = TokenKind;
-///     type Output = FullRange<'a>;
-///
-///     fn parse(
-///         &self,
-///         tokens: TokenSlice<'a, Self::TokenKind>,
-///     ) -> Res<'a, Self::TokenKind, Self::Output> {
-///         let (tokens, value) = take(TokenKind::Ampersand).parse(tokens)?;
-///
-///         Ok((tokens, self.convert(value)?))
+///     type Output = StringValue<'a>;
+/// 
+///     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+///         let (tokens, token) = tokens.take()?;
+/// 
+///         let value = match token.kind() {
+///             TokenKind::String(value) => StringValue::new(value, token.source()),
+///             _ => {
+///                 return Err(Error::recoverable(
+///                     format!(r"Expected a string, found: {token:#?}"),
+///                     token.source().clone(),
+///                 ));
+///             }
+///         };
+/// 
+///         Ok((tokens, value))
 ///     }
 /// }
 /// ```
