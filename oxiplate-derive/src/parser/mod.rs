@@ -134,10 +134,10 @@ impl<'a> From<UnexpectedTokenError<'a>> for Error<'a> {
 /// impl<'a> Parser<'a> for StringParser<'a> {
 ///     type TokenKind = TokenKind;
 ///     type Output = StringValue<'a>;
-/// 
+///
 ///     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
 ///         let (tokens, token) = tokens.take()?;
-/// 
+///
 ///         let value = match token.kind() {
 ///             TokenKind::String(value) => StringValue::new(value, token.source()),
 ///             _ => {
@@ -147,7 +147,7 @@ impl<'a> From<UnexpectedTokenError<'a>> for Error<'a> {
 ///                 ));
 ///             }
 ///         };
-/// 
+///
 ///         Ok((tokens, value))
 ///     }
 /// }
