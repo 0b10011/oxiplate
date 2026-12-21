@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.7](https://github.com/0b10011/oxiplate/compare/oxiplate-derive-v0.20.6...oxiplate-derive-v0.20.7) - 2026-12-21
+
+### Fixed
+
+- fixed rebuilding with `external-template-spans` turned off when only template changes (fixes #443) ([#445](https://github.com/0b10011/oxiplate/pull/445))
+
+### Other
+
+- split parsing from conversion in `Parser` ([#448](https://github.com/0b10011/oxiplate/pull/448))
+- reduced brace groups meant for scoping variables ([#441](https://github.com/0b10011/oxiplate/pull/441))
+
 ## [0.20.6](https://github.com/0b10011/oxiplate/compare/oxiplate-derive-v0.20.5...oxiplate-derive-v0.20.6) - 2026-12-07
 
 ### Added
