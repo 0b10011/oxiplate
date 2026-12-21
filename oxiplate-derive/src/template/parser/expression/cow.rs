@@ -1,5 +1,6 @@
 use super::{Expression, expression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// Cow prefixed expression (`>expr`).
 #[derive(Debug)]
@@ -63,27 +64,30 @@ pub(in crate::template::parser) struct CowParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for CowParser<'a> {
+impl<'a> BasicParser<'a> for CowParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (&'a Token<'a>, Expression<'a>);
     type Output = Cow<'a>;
 
     /// Parses a cow prefixed expression (`>expr`).
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (prefix, expression)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::GreaterThan),
             cut(
                 "Expected an expression after cow prefix (`>`)",
                 expression(false),
             ),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            Cow {
-                prefix: prefix.source().clone(),
-                expression: Box::new(expression),
-            },
-        ))
+    #[inline]
+    fn convert(&self, (prefix, expression): Self::IntermediateOutput) -> Self::Output {
+        Cow {
+            prefix: prefix.source().clone(),
+            expression: Box::new(expression),
+        }
     }
 }

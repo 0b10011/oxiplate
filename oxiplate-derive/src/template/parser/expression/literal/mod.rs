@@ -125,22 +125,28 @@ pub(in crate::template::parser) struct LiteralExpressionParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for LiteralExpressionParser<'a> {
+impl<'a> BasicParser<'a> for LiteralExpressionParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = LiteralExpression<'a>;
     type Output = LiteralExpression<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/expressions/literal-expr.html#railroad-LiteralExpression>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, literal): (_, LiteralExpression) = alt((
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((
             into(Char::parser()),
             into(String::parser()),
             into(Integer::parser()),
             into(Float::parser()),
             into(Bool::parser()),
         ))
-        .parse(tokens)?;
+    }
 
-        Ok((tokens, literal))
+    #[inline]
+    fn convert(&self, literal: Self::IntermediateOutput) -> Self::Output {
+        literal
     }
 }
 
@@ -193,21 +199,27 @@ pub(in crate::template::parser) struct PossiblyNegativeLiteralExpressionParser<'
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for PossiblyNegativeLiteralExpressionParser<'a> {
+impl<'a> BasicParser<'a> for PossiblyNegativeLiteralExpressionParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Option<Source<'a>>, LiteralExpression<'a>);
     type Output = PossiblyNegativeLiteralExpression<'a>;
 
     /// `LiteralExpression` with an optional leading `-`.
     /// Used in expressions and patterns.
     /// See: <https://doc.rust-lang.org/reference/patterns.html#literal-patterns>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (sign, literal)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             ignore_recoverable_errors(into(take(TokenKind::Minus))),
             LiteralExpression::parser(),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((tokens, PossiblyNegativeLiteralExpression { sign, literal }))
+    #[inline]
+    fn convert(&self, (sign, literal): Self::IntermediateOutput) -> Self::Output {
+        PossiblyNegativeLiteralExpression { sign, literal }
     }
 }
 

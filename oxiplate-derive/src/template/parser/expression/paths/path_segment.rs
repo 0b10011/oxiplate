@@ -1,6 +1,7 @@
 use super::GenericArgs;
 use crate::template::parser::expression::path::PathIdentSegment;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypePathSegment>
 #[derive(Debug)]
@@ -71,21 +72,30 @@ pub(in crate::template::parser) struct TypePathSegmentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TypePathSegmentParser<'a> {
+impl<'a> BasicParser<'a> for TypePathSegmentParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        PathIdentSegment<'a>,
+        Option<(Option<&'a Token<'a>>, GenericArgs<'a>)>,
+    );
     type Output = TypePathSegment<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/paths.html#railroad-TypePathSegment>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (ident_segment, generics)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             PathIdentSegment::parser(),
             ignore_recoverable_errors((
                 ignore_recoverable_errors(take(TokenKind::PathSeparator)),
                 GenericArgs::parser(),
             )),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (ident_segment, generics): Self::IntermediateOutput) -> Self::Output {
         let generics = generics.map(|(separator, generics)| {
             let separator = separator.map(|separator| separator.source().clone());
             let generics = Box::new(generics);
@@ -93,12 +103,9 @@ impl<'a> Parser<'a> for TypePathSegmentParser<'a> {
             (separator, generics)
         });
 
-        Ok((
-            tokens,
-            TypePathSegment {
-                ident_segment,
-                generics,
-            },
-        ))
+        TypePathSegment {
+            ident_segment,
+            generics,
+        }
     }
 }

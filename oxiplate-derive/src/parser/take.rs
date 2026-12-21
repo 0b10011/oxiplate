@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 use std::marker::PhantomData;
 
-use crate::parser::{Error, Parser, Res, TokenSlice};
+use super::{Error, Parser, Res, TokenSlice};
 use crate::tokenizer::Token;
 
 /// Builds a parser that matches the next token's kind.

@@ -82,24 +82,40 @@ pub(in crate::template::parser) struct IncludeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for IncludeParser<'a> {
+impl<'a> BasicParser<'a> for IncludeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Keyword<'a>,
+        Option<(Identifier<'a>, Keyword<'a>)>,
+        String<'a>,
+    );
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (include_keyword, block_from, path)) = (
-        KeywordParser::new("include"),
-        ignore_recoverable_errors((
-            Identifier::parser(),
-            cut("`from` expected after block name", KeywordParser::new("from")),
-        )),
-        cut(
-            r#"Expected path to template to include (e.g., `{% include "path/to/template.html.oxip" %}`)"#,
-            String::parser()
-        ),
-    )
-        .parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
+            KeywordParser::new("include"),
+            ignore_recoverable_errors((
+                Identifier::parser(),
+                cut(
+                    "`from` expected after block name",
+                    KeywordParser::new("from"),
+                ),
+            )),
+            cut(
+                r#"Expected path to template to include (e.g., `{% include "path/to/template.html.oxip" %}`)"#,
+                String::parser(),
+            ),
+        )
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (include_keyword, block_from, path): Self::IntermediateOutput,
+    ) -> Self::Output {
         let mut source = include_keyword.source().clone();
 
         if let Some((block, from)) = &block_from {
@@ -110,12 +126,9 @@ impl<'a> Parser<'a> for IncludeParser<'a> {
 
         source = source.merge(path.source(), "Path expected after `include`");
 
-        Ok((
-            tokens,
-            Statement {
-                kind: Include { path, block_from }.into(),
-                source,
-            },
-        ))
+        Statement {
+            kind: Include { path, block_from }.into(),
+            source,
+        }
     }
 }

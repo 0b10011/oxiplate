@@ -60,20 +60,34 @@ pub(in crate::template::parser) struct TupleTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TupleTypeParser<'a> {
+impl<'a> BasicParser<'a> for TupleTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Source<'a>,
+        Vec<(Type<'a>, Source<'a>)>,
+        Option<Type<'a>>,
+        Source<'a>,
+    );
     type Output = TupleType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/tuple.html#railroad-TupleType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (open_paren, first_types, last_type, close_paren)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             into(take(TokenKind::OpenParenthese)),
             many1((Type::parser(), into(take(TokenKind::Comma)))),
             ignore_recoverable_errors(Type::parser()),
             into(take(TokenKind::CloseParenthese)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (open_paren, first_types, last_type, close_paren): Self::IntermediateOutput,
+    ) -> Self::Output {
         let mut source: Source<'a> = open_paren;
 
         for (r#type, comma) in &first_types {
@@ -89,13 +103,10 @@ impl<'a> Parser<'a> for TupleTypeParser<'a> {
             )
             .merge(&close_paren, "`)` expected after last type");
 
-        Ok((
-            tokens,
-            TupleType {
-                first_types,
-                last_type: last_type.map(Box::new),
-                source,
-            },
-        ))
+        TupleType {
+            first_types,
+            last_type: last_type.map(Box::new),
+            source,
+        }
     }
 }

@@ -10,12 +10,17 @@ watch +commands:
 
 # Format code, run tests, generate coverage, and run clippy. Typically used via `just watch dev`.
 [group("~Common Commands~")]
-dev: format check coverage clippy-strict expansion-tests doc
+dev: format check coverage clippy-strict expansion-tests doc-strict
 
-# Build documentation for libraries.
+# Build documentation for libraries, allowing warnings.
 [group("~Common Commands~")]
 doc:
     cargo doc --locked --lib --no-deps
+
+# Build documentation for libraries, denying warnings.
+[group("~Common Commands~")]
+doc-strict:
+    RUSTDOCFLAGS='-D warnings' cargo doc --locked --lib --no-deps
 
 # Generate the book and open in your default browser.
 [group("~Common Commands~")]

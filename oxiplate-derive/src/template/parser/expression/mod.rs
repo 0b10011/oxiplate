@@ -48,7 +48,8 @@ use super::Res;
 use super::expression::operator::parse_operator;
 use crate::template::parser::prelude::*;
 
-type NestedExpression<'a> = dyn FnOnce(Expression<'a>) -> Expression<'a> + 'a;
+pub(in crate::template::parser) type NestedExpression<'a> =
+    dyn FnOnce(Expression<'a>) -> Expression<'a> + 'a;
 
 #[derive(Debug, Default)]
 pub(crate) enum Expression<'a> {

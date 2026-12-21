@@ -13,28 +13,31 @@ pub(in crate::config::parser) struct CommentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for CommentParser<'a> {
+impl<'a> BasicParser<'a> for CommentParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (&'a Token<'a>, &'a Source<'a>);
     type Output = Item<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (comment, newline)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::Comment),
             cut(
                 "Newline or end of file expected after comment",
                 newline_or_eof(),
             ),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            Item::Comment(
-                comment
-                    .source()
-                    .clone()
-                    .merge(newline, "Newline expected after comment"),
-            ),
-        ))
+    #[inline]
+    fn convert(&self, (comment, newline): Self::IntermediateOutput) -> Self::Output {
+        Item::Comment(
+            comment
+                .source()
+                .clone()
+                .merge(newline, "Newline expected after comment"),
+        )
     }
 }

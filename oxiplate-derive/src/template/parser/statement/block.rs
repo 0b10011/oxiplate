@@ -7,7 +7,7 @@ use syn::spanned::Spanned;
 use super::{Statement, StatementKind};
 use crate::state::Scope;
 use crate::template::parser::Item;
-use crate::template::parser::expression::{Identifier, KeywordParser};
+use crate::template::parser::expression::{Identifier, Keyword, KeywordParser};
 use crate::template::parser::prelude::*;
 use crate::template::parser::template::Template;
 
@@ -237,38 +237,42 @@ pub(in crate::template::parser) struct BlockParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for BlockParser<'a> {
+impl<'a> BasicParser<'a> for BlockParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, Identifier<'a>);
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, block_keyword) = KeywordParser::new("block").parse(tokens)?;
-
-        let (tokens, name) = cut(
-            "Expected a block name (e.g., `{% block content %}`)",
-            Identifier::parser(),
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
+            KeywordParser::new("block"),
+            cut(
+                "Expected a block name (e.g., `{% block content %}`)",
+                Identifier::parser(),
+            ),
         )
-        .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (block_keyword, name): Self::IntermediateOutput) -> Self::Output {
         let source = block_keyword
             .source()
             .clone()
             .merge(name.source(), "Block name expected after whitespace");
 
-        Ok((
-            tokens,
-            Statement {
-                kind: Block {
-                    name,
-                    prefix: Template(vec![]),
-                    parent_source: None,
-                    suffix: None,
-                    is_ended: false,
-                }
-                .into(),
-                source,
-            },
-        ))
+        Statement {
+            kind: Block {
+                name,
+                prefix: Template(vec![]),
+                parent_source: None,
+                suffix: None,
+                is_ended: false,
+            }
+            .into(),
+            source,
+        }
     }
 }
 
@@ -281,20 +285,24 @@ pub(in crate::template::parser) struct ParentParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ParentParser<'a> {
+impl<'a> BasicParser<'a> for ParentParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, output) = KeywordParser::new("parent").parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        KeywordParser::new("parent")
+    }
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::Parent,
-                source: output.source().clone(),
-            },
-        ))
+    #[inline]
+    fn convert(&self, output: Self::IntermediateOutput) -> Self::Output {
+        Statement {
+            kind: StatementKind::Parent,
+            source: output.source().clone(),
+        }
     }
 }
 
@@ -307,28 +315,31 @@ pub(in crate::template::parser) struct EndBlockParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for EndBlockParser<'a> {
+impl<'a> BasicParser<'a> for EndBlockParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, Option<Identifier<'a>>);
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (keyword, block_name)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             KeywordParser::new("endblock"),
             ignore_recoverable_errors(Identifier::parser()),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (keyword, block_name): Self::IntermediateOutput) -> Self::Output {
         let source = keyword.source().to_owned().merge_some(
             block_name.as_ref().map(Identifier::source),
             "Block name expected after `endblock`",
         );
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::EndBlock(block_name),
-                source,
-            },
-        ))
+        Statement {
+            kind: StatementKind::EndBlock(block_name),
+            source,
+        }
     }
 }

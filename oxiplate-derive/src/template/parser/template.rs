@@ -135,12 +135,21 @@ pub(in crate::template::parser) struct ItemParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for ItemParser<'a> {
+impl<'a> BasicParser<'a> for ItemParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Vec<Item<'a>>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        alt((parse_tag(), adjusted_whitespace(), parse_static())).parse(tokens)
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        alt((parse_tag(), adjusted_whitespace(), parse_static()))
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }
 
