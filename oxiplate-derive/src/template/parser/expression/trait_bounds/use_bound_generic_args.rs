@@ -2,6 +2,7 @@ use super::lifetime::Lifetime;
 use crate::template::parser::expression::Identifier;
 use crate::template::parser::expression::path::SelfCurrentType;
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-UseBoundGenericArgs>
 #[derive(Debug)]
@@ -57,13 +58,24 @@ pub(in crate::template::parser) struct UseBoundGenericArgsParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for UseBoundGenericArgsParser<'a> {
+impl<'a> BasicParser<'a> for UseBoundGenericArgsParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        &'a Token<'a>,
+        (
+            Vec<(UseBoundGenericArg<'a>, &'a Token<'a>)>,
+            Option<(UseBoundGenericArg<'a>, Option<&'a Token<'a>>)>,
+        ),
+        &'a Token<'a>,
+    );
     type Output = UseBoundGenericArgs<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/trait-bounds.html#railroad-UseBoundGenericArgs>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (less_than, (mut first_generics, last_generic), greater_than)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             take(TokenKind::LessThan),
             (
                 many0((UseBoundGenericArg::parser(), take(TokenKind::Comma))),
@@ -77,8 +89,13 @@ impl<'a> Parser<'a> for UseBoundGenericArgsParser<'a> {
                 take(TokenKind::GreaterThan),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (less_than, (mut first_generics, last_generic), greater_than): Self::IntermediateOutput,
+    ) -> Self::Output {
         let last_generic = if last_generic.is_some() {
             last_generic
                 .map(|(generic, comma)| (generic, comma.map(|comma| comma.source().clone())))
@@ -104,17 +121,14 @@ impl<'a> Parser<'a> for UseBoundGenericArgsParser<'a> {
 
         source = source.merge(greater_than.source(), "`>` expected after generics");
 
-        Ok((
-            tokens,
-            UseBoundGenericArgs {
-                first_generics: first_generics
-                    .into_iter()
-                    .map(|(generic, comma)| (generic, comma.source().clone()))
-                    .collect(),
-                last_generic,
-                source,
-            },
-        ))
+        UseBoundGenericArgs {
+            first_generics: first_generics
+                .into_iter()
+                .map(|(generic, comma)| (generic, comma.source().clone()))
+                .collect(),
+            last_generic,
+            source,
+        }
     }
 }
 

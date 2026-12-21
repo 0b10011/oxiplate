@@ -25,7 +25,7 @@ pub(crate) struct None<K, P> {
 
 impl<'a, K, P> Parser<'a> for None<K, P>
 where
-    K: Debug + PartialEq + Eq,
+    K: Debug + PartialEq + Eq + 'a,
 {
     type TokenKind = K;
     type Output = Option<P>;

@@ -3,10 +3,11 @@ use std::collections::HashSet;
 use super::helpers::pattern::Pattern;
 use super::{Statement, StatementKind};
 use crate::template::parser::Item;
-use crate::template::parser::expression::{Expression, KeywordParser, expression};
+use crate::template::parser::expression::{Expression, Keyword, KeywordParser, expression};
 use crate::template::parser::prelude::*;
 use crate::template::parser::r#static::StaticType;
 use crate::template::parser::template::Template;
+use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(crate) struct Match<'a> {
@@ -108,34 +109,37 @@ pub(in crate::template::parser) struct MatchParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for MatchParser<'a> {
+impl<'a> BasicParser<'a> for MatchParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, Expression<'a>);
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (statement, expression)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             KeywordParser::new("match"),
             cut("Expected an expression after `match`", expression(true)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (statement, expression): Self::IntermediateOutput) -> Self::Output {
         let source = statement
             .source()
             .clone()
             .merge(&expression.source(), "Expression expected after `match`");
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::Match(Match {
-                    expression,
-                    errors: Template(vec![]),
-                    cases: vec![],
-                    is_ended: false,
-                }),
-                source,
-            },
-        ))
+        Statement {
+            kind: StatementKind::Match(Match {
+                expression,
+                errors: Template(vec![]),
+                cases: vec![],
+                is_ended: false,
+            }),
+            source,
+        }
     }
 }
 
@@ -143,20 +147,24 @@ pub(in crate::template::parser) struct EndMatchParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for EndMatchParser<'a> {
+impl<'a> BasicParser<'a> for EndMatchParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Keyword<'a>;
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, output) = KeywordParser::new("endmatch").parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        KeywordParser::new("endmatch")
+    }
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::EndMatch,
-                source: output.source().clone(),
-            },
-        ))
+    #[inline]
+    fn convert(&self, output: Self::IntermediateOutput) -> Self::Output {
+        Statement {
+            kind: StatementKind::EndMatch,
+            source: output.source().clone(),
+        }
     }
 }
 
@@ -235,12 +243,23 @@ pub(in crate::template::parser) struct CaseParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for CaseParser<'a> {
+impl<'a> BasicParser<'a> for CaseParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Keyword<'a>,
+        (
+            Pattern<'a>,
+            Vec<(&'a Token<'a>, Pattern<'a>)>,
+            Option<Guard<'a>>,
+        ),
+    );
     type Output = Statement<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (statement, (first_pattern, additional_patterns_and_separators, guard))) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             KeywordParser::new("case"),
             cut(
                 "Expected a match pattern after `case`",
@@ -251,8 +270,13 @@ impl<'a> Parser<'a> for CaseParser<'a> {
                 ),
             ),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (statement, (first_pattern, additional_patterns_and_separators, guard)): Self::IntermediateOutput,
+    ) -> Self::Output {
         let mut source = statement
             .source()
             .clone()
@@ -274,18 +298,15 @@ impl<'a> Parser<'a> for CaseParser<'a> {
             None
         };
 
-        Ok((
-            tokens,
-            Statement {
-                kind: StatementKind::Case(Case {
-                    first_pattern,
-                    additional_patterns,
-                    guard,
-                    template: Template(vec![]),
-                }),
-                source,
-            },
-        ))
+        Statement {
+            kind: StatementKind::Case(Case {
+                first_pattern,
+                additional_patterns,
+                guard,
+                template: Template(vec![]),
+            }),
+            source,
+        }
     }
 }
 
@@ -325,29 +346,32 @@ pub(in crate::template::parser) struct GuardParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for GuardParser<'a> {
+impl<'a> BasicParser<'a> for GuardParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Keyword<'a>, Expression<'a>);
     type Output = Guard<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (if_tag, expression)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             KeywordParser::new("if"),
             cut("Expected expression after `if`", expression(true)),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (if_tag, expression): Self::IntermediateOutput) -> Self::Output {
         let source = if_tag
             .source()
             .clone()
             .merge(&expression.source(), "Expression expected after whitespace");
 
-        Ok((
-            tokens,
-            Guard {
-                if_tag: if_tag.source().clone(),
-                expression,
-                source,
-            },
-        ))
+        Guard {
+            if_tag: if_tag.source().clone(),
+            expression,
+            source,
+        }
     }
 }

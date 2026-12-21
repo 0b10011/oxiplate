@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use super::Pattern;
 use crate::template::parser::expression::{Identifier, PathInExpression};
 use crate::template::parser::prelude::*;
+use crate::template::tokenizer::Token;
 
 /// See: <https://doc.rust-lang.org/reference/patterns.html#railroad-StructPattern>
 #[derive(Debug)]
@@ -155,26 +156,38 @@ pub(in crate::template::parser) struct NamedStructParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for NamedStructParser<'a> {
+impl<'a> BasicParser<'a> for NamedStructParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        PathInExpression<'a>,
+        &'a Token<'a>,
+        (Field<'a>, Vec<(&'a Token<'a>, Field<'a>)>, &'a Token<'a>),
+    );
     type Output = NamedStruct<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (path, open_brace, (first_field, additional_fields_and_commas, close_brace))) =
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
+            PathInExpression::parser(),
+            take(TokenKind::OpenBrace),
             (
-                PathInExpression::parser(),
-                take(TokenKind::OpenBrace),
-                (
-                    cut("Expected a field", Field::parser()),
-                    many0((
-                        context("Expected `,`", take(TokenKind::Comma)),
-                        context("Expected a field", Field::parser()),
-                    )),
-                    cut("Expected `}`", take(TokenKind::CloseBrace)),
-                ),
-            )
-                .parse(tokens)?;
+                cut("Expected a field", Field::parser()),
+                many0((
+                    context("Expected `,`", take(TokenKind::Comma)),
+                    context("Expected a field", Field::parser()),
+                )),
+                cut("Expected `}`", take(TokenKind::CloseBrace)),
+            ),
+        )
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (path, open_brace, (first_field, additional_fields_and_commas, close_brace)): Self::IntermediateOutput,
+    ) -> Self::Output {
         let mut source = path
             .source()
             .merge(open_brace.source(), "Open brace expected after path")
@@ -200,16 +213,13 @@ impl<'a> Parser<'a> for NamedStructParser<'a> {
             "Closing brace expected after whitespace",
         );
 
-        Ok((
-            tokens,
-            NamedStruct {
-                path,
-                first_field,
-                additional_fields,
-                remaining: None,
-                source,
-            },
-        ))
+        NamedStruct {
+            path,
+            first_field,
+            additional_fields,
+            remaining: None,
+            source,
+        }
     }
 }
 
@@ -270,23 +280,29 @@ pub(in crate::template::parser) struct FieldParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for FieldParser<'a> {
+impl<'a> BasicParser<'a> for FieldParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Identifier<'a>, Option<(Source<'a>, Pattern<'a>)>);
     type Output = Field<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (name, value)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             context("Expected field name", Identifier::parser()),
             ignore_recoverable_errors((
                 context("Expected `:`", into(take(TokenKind::Colon))),
                 cut("Expected pattern", Pattern::parser()),
             )),
         )
-            .parse(tokens)?;
+    }
 
+    #[inline]
+    fn convert(&self, (name, value): Self::IntermediateOutput) -> Self::Output {
         let value = value.map(|(colon, pattern)| (colon, Box::new(pattern)));
 
-        Ok((tokens, Field { name, value }))
+        Field { name, value }
     }
 }
 
@@ -354,26 +370,42 @@ pub(in crate::template::parser) struct TupleStructParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TupleStructParser<'a> {
+impl<'a> BasicParser<'a> for TupleStructParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        PathInExpression<'a>,
+        &'a Token<'a>,
+        (
+            Pattern<'a>,
+            Vec<(&'a Token<'a>, Pattern<'a>)>,
+            &'a Token<'a>,
+        ),
+    );
     type Output = TupleStruct<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (path, open_paren, (first_field, additional_fields_and_commas, close_brace))) =
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
+            PathInExpression::parser(),
+            take(TokenKind::OpenParenthese),
             (
-                PathInExpression::parser(),
-                take(TokenKind::OpenParenthese),
-                (
-                    cut("Expected pattern", Pattern::parser()),
-                    many0((
-                        context("Expected `,`", take(TokenKind::Comma)),
-                        context("Expected a pattern", Pattern::parser()),
-                    )),
-                    cut("Expected `)`", take(TokenKind::CloseParenthese)),
-                ),
-            )
-                .parse(tokens)?;
+                cut("Expected pattern", Pattern::parser()),
+                many0((
+                    context("Expected `,`", take(TokenKind::Comma)),
+                    context("Expected a pattern", Pattern::parser()),
+                )),
+                cut("Expected `)`", take(TokenKind::CloseParenthese)),
+            ),
+        )
+    }
 
+    #[inline]
+    fn convert(
+        &self,
+        (path, open_paren, (first_field, additional_fields_and_commas, close_brace)): Self::IntermediateOutput,
+    ) -> Self::Output {
         let mut source = path
             .source()
             .merge(open_paren.source(), "Open parenthese expected after path")
@@ -396,15 +428,12 @@ impl<'a> Parser<'a> for TupleStructParser<'a> {
             "Closing brace expected after previous field",
         );
 
-        Ok((
-            tokens,
-            TupleStruct {
-                path,
-                first_field: Box::new(first_field),
-                additional_fields,
-                remaining: None,
-                source,
-            },
-        ))
+        TupleStruct {
+            path,
+            first_field: Box::new(first_field),
+            additional_fields,
+            remaining: None,
+            source,
+        }
     }
 }

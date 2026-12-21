@@ -78,13 +78,21 @@ pub(in crate::template::parser) struct TypeParamParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for TypeParamParser<'a> {
+impl<'a> BasicParser<'a> for TypeParamParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (
+        Identifier<'a>,
+        Option<(Source<'a>, Option<Box<Bounds<'a>>>)>,
+        Option<(Source<'a>, Box<Type<'a>>)>,
+    );
     type Output = TypeParam<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/items/generics.html#railroad-TypeParam>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (identifier, bounds, r#type)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             Identifier::parser(),
             ignore_recoverable_errors((
                 into(take(TokenKind::Colon)),
@@ -92,15 +100,14 @@ impl<'a> Parser<'a> for TypeParamParser<'a> {
             )),
             ignore_recoverable_errors((into(take(TokenKind::Equal)), into(Type::parser()))),
         )
-            .parse(tokens)?;
+    }
 
-        Ok((
-            tokens,
-            TypeParam {
-                identifier,
-                bounds,
-                r#type,
-            },
-        ))
+    #[inline]
+    fn convert(&self, (identifier, bounds, r#type): Self::IntermediateOutput) -> Self::Output {
+        TypeParam {
+            identifier,
+            bounds,
+            r#type,
+        }
     }
 }

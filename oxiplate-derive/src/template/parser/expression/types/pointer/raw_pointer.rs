@@ -97,13 +97,17 @@ pub(in crate::template::parser) struct RawPointerTypeParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
+impl<'a> BasicParser<'a> for RawPointerTypeParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = (Source<'a>, Source<'a>, TypeNoBounds<'a>);
     type Output = RawPointerType<'a>;
 
     /// See: <https://doc.rust-lang.org/reference/types/pointer.html#railroad-RawPointerType>
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, (deref, keyword, type_no_bounds)): (_, (_, Source<'a>, _)) = (
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        (
             into(take(TokenKind::Asterisk)),
             alt((
                 into(KeywordParser::new("mut")),
@@ -113,9 +117,11 @@ impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
             )),
             TypeNoBounds::parser(),
         )
-            .parse(tokens)?;
+    }
 
-        let raw_pointer = match keyword.as_str() {
+    #[inline]
+    fn convert(&self, (deref, keyword, type_no_bounds): Self::IntermediateOutput) -> Self::Output {
+        match keyword.as_str() {
             "mut" => RawPointerType::Mut {
                 deref,
                 r#mut: keyword,
@@ -130,8 +136,6 @@ impl<'a> Parser<'a> for RawPointerTypeParser<'a> {
                 keyword.span_token().unwrap(),
                 "Internal Oxiplate error: Unexpected keyword parsed while parsing raw pointer"
             ),
-        };
-
-        Ok((tokens, raw_pointer))
+        }
     }
 }

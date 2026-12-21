@@ -83,18 +83,26 @@ pub(in crate::template::parser) struct LiteralParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for LiteralParser<'a> {
+impl<'a> BasicParser<'a> for LiteralParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = Self::Output;
     type Output = Literal<'a>;
 
     /// Parse a `Literal` from the input.
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
         alt((
             into(Bool::parser()),
             into(Number::parser()),
             into(String::parser()),
             into(Char::parser()),
         ))
-        .parse(tokens)
+    }
+
+    #[inline]
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output {
+        value
     }
 }

@@ -38,7 +38,7 @@ where
 impl<'a, K, P, O> Parser<'a> for Into<'a, K, P, O>
 where
     O: std::convert::From<<P as Parser<'a>>::Output>,
-    K: Debug + PartialEq + Eq,
+    K: Debug + PartialEq + Eq + 'a,
     P: Parser<'a, TokenKind = K>,
 {
     type TokenKind = K;

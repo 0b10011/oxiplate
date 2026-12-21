@@ -1,4 +1,5 @@
 mod alt;
+mod borrow;
 mod context;
 mod cut;
 mod fail;
@@ -15,6 +16,7 @@ mod take;
 use std::fmt::Debug;
 
 pub(crate) use alt::alt;
+pub(crate) use borrow::borrow;
 pub(crate) use context::context;
 pub(crate) use cut::cut;
 #[allow(unused)]
@@ -37,8 +39,8 @@ pub(crate) type Res<'a, K, S> = Result<(TokenSlice<'a, K>, S), Error<'a>>;
 
 pub(crate) mod prelude {
     pub(crate) use super::{
-        Error, Parser, alt, context, cut, fail, ignore_all_errors, ignore_recoverable_errors, into,
-        many0, many1, none, parse_all, some, take,
+        BasicParser, Error, Parser, alt, context, cut, fail, ignore_all_errors,
+        ignore_recoverable_errors, into, many0, many1, none, parse_all, some, take,
     };
 }
 
@@ -120,6 +122,36 @@ impl<'a> From<UnexpectedTokenError<'a>> for Error<'a> {
     }
 }
 
+/// Advanced parser for [`TokenSlice`].
+/// Most implementations should implement [`BasicParser`] instead.
+///
+/// Example:
+///
+/// ```rust,ignore
+/// use crate::template::parser::prelude::*;
+/// use crate::template::tokenizer::Token;
+///
+/// impl<'a> Parser<'a> for StringParser<'a> {
+///     type TokenKind = TokenKind;
+///     type Output = StringValue<'a>;
+///
+///     fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
+///         let (tokens, token) = tokens.take()?;
+///
+///         let value = match token.kind() {
+///             TokenKind::String(value) => StringValue::new(value, token.source()),
+///             _ => {
+///                 return Err(Error::recoverable(
+///                     format!(r"Expected a string, found: {token:#?}"),
+///                     token.source().clone(),
+///                 ));
+///             }
+///         };
+///
+///         Ok((tokens, value))
+///     }
+/// }
+/// ```
 pub(crate) trait Parser<'a>
 where
     <Self as Parser<'a>>::TokenKind: Debug + PartialEq + Eq,
@@ -127,6 +159,8 @@ where
     type TokenKind;
     type Output;
 
+    /// Attempt to parse a [`TokenSlice`]
+    /// into the expected [`Self::Output`].
     #[must_use]
     fn parse(
         &self,
@@ -134,16 +168,83 @@ where
     ) -> Res<'a, Self::TokenKind, Self::Output>;
 }
 
-impl<'a, K, F> Parser<'a> for &F
+/// Basic parser for [`TokenSlice`].
+///
+/// If a single parser cannot fully describe the parsing required,
+/// implement [`Parser`] instead.
+///
+/// Example:
+///
+/// ```rust,ignore
+/// use crate::template::parser::prelude::*;
+/// use crate::template::tokenizer::Token;
+///
+/// impl<'a> BasicParser<'a> for FullRangeParser<'a> {
+///     type TokenKind = TokenKind;
+///     type IntermediateOutput = &'a Token<'a>;
+///     type Output = FullRange<'a>;
+///
+///     #[inline]
+///     fn parser(
+///         &self,
+///     ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+///         take(TokenKind::RangeExclusive)
+///     }
+///
+///     #[inline]
+///     fn convert(&self, token: Self::IntermediateOutput) -> Self::Output {
+///         FullRange {
+///             source: token.source().clone(),
+///         }
+///     }
+/// }
+/// ```
+pub(crate) trait BasicParser<'a>
 where
-    K: Debug + PartialEq + Eq + 'a,
-    F: Parser<'a, TokenKind = K>,
+    Self::TokenKind: Debug + PartialEq + Eq,
 {
-    type TokenKind = K;
-    type Output = <F as Parser<'a>>::Output;
+    type TokenKind;
+    type IntermediateOutput;
+    type Output;
 
-    fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
-        (**self).parse(tokens)
+    /// Attempts to parse a [`TokenSlice`] into [`Self::IntermediateOutput`].
+    /// [`Self::convert()`] handles any logic
+    /// like building the final [`Self::Output`]
+    /// and merging [`Source`] items together.
+    ///
+    /// See [`BasicParser`] for example.
+    ///
+    /// If a single parser cannot fully describe the parsing required,
+    /// implement [`Parser`] instead.
+    #[must_use]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput>;
+
+    /// Converts [`Self::IntermediateOutput`] from [`Self::parser()`] to [`Self::Output`].
+    ///
+    /// See [`BasicParser`] for example.
+    ///
+    /// If a single parser cannot fully describe the parsing required,
+    /// implement [`Parser`] instead.
+    #[must_use]
+    fn convert(&self, value: Self::IntermediateOutput) -> Self::Output;
+}
+
+impl<'a, T> Parser<'a> for T
+where
+    T: BasicParser<'a>,
+{
+    type TokenKind = <Self as BasicParser<'a>>::TokenKind;
+    type Output = <Self as BasicParser<'a>>::Output;
+
+    fn parse(
+        &self,
+        tokens: TokenSlice<'a, Self::TokenKind>,
+    ) -> Res<'a, Self::TokenKind, Self::Output> {
+        let (tokens, value) = self.parser().parse(tokens)?;
+
+        Ok((tokens, self.convert(value)))
     }
 }
 
@@ -174,14 +275,15 @@ macro_rules! tuple {
     (impl $($id:tt $var:ident $generic:ident),+) => {
         impl<'a, K, $($generic),+> Parser<'a> for ($($generic,)+)
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic: Parser<'a, TokenKind = K>),+
         {
             type TokenKind = K;
             type Output = ($(<$generic as Parser<'a>>::Output,)+);
 
             #[inline]
-            fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+            fn parse(&self, tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output>
+            {
                 $(let (tokens, $var) = self.$id.parse(tokens)?;)+
 
                 Ok((tokens, ($($var,)+)))
@@ -199,7 +301,7 @@ macro_rules! tuple {
         // Implement for all tokens
         impl<'a, K, $($generic1,)+ $generic2> Parser<'a> for ($($generic1,)+ $generic2)
         where
-            K: Debug + PartialEq + Eq,
+            K: Debug + PartialEq + Eq + 'a,
             $($generic1: Parser<'a, TokenKind = K>,)+
             $generic2: Parser<'a, TokenKind = K>
         {
@@ -207,7 +309,8 @@ macro_rules! tuple {
             type Output = ($(<$generic1 as Parser<'a>>::Output,)+ <$generic2 as Parser<'a>>::Output);
 
             #[inline]
-            fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output> {
+            fn parse(&self, _tokens: TokenSlice<'a, K>) -> Res<'a, K, Self::Output>
+            {
                 unimplemented!(
                     "Attempting to use a tuple with {} values for parsing, but only {} values are currently supported. Consider adding additional member tokens to the `tuple!()` invocation, or reducing the number of items in the tuple.",
                     $id2 + 1,

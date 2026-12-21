@@ -12,13 +12,20 @@ pub(in crate::config::parser) struct NewlineParser<'a> {
     phantom_data: PhantomData<&'a ()>,
 }
 
-impl<'a> Parser<'a> for NewlineParser<'a> {
+impl<'a> BasicParser<'a> for NewlineParser<'a> {
     type TokenKind = TokenKind;
+    type IntermediateOutput = &'a Token<'a>;
     type Output = Item<'a>;
 
-    fn parse(&self, tokens: TokenSlice<'a>) -> Res<'a, Self::Output> {
-        let (tokens, newline) = take(TokenKind::Newline).parse(tokens)?;
+    #[inline]
+    fn parser(
+        &self,
+    ) -> impl Parser<'a, TokenKind = Self::TokenKind, Output = Self::IntermediateOutput> {
+        take(TokenKind::Newline)
+    }
 
-        Ok((tokens, Item::Newline(newline.source().clone())))
+    #[inline]
+    fn convert(&self, newline: Self::IntermediateOutput) -> Self::Output {
+        Item::Newline(newline.source().clone())
     }
 }
