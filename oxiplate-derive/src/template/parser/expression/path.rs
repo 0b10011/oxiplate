@@ -399,7 +399,7 @@ impl<'a> ToTokensWithState<'a> for PathInExpression<'a> {
 
 impl<'a> From<PathInExpression<'a>> for Expression<'a> {
     fn from(value: PathInExpression<'a>) -> Self {
-        Expression::Path(value)
+        Expression::Path(Box::new(value))
     }
 }
 

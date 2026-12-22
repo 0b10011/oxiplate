@@ -65,10 +65,10 @@ impl<'a> BasicParser<'a> for CallParser<'a> {
     #[inline]
     fn convert(&self, arguments: Self::IntermediateOutput) -> Self::Output {
         Box::new(|expression: Expression<'a>| {
-            Expression::Call(Call {
+            Expression::Call(Box::new(Call {
                 expression: Box::new(expression),
                 arguments,
-            })
+            }))
         })
     }
 }

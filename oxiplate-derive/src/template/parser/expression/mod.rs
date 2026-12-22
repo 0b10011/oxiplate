@@ -58,7 +58,7 @@ pub(crate) enum Expression<'a> {
     #[default]
     Placeholder,
 
-    Path(PathInExpression<'a>),
+    Path(Box<PathInExpression<'a>>),
     Char(Char<'a>),
     String(String<'a>),
     Integer(Integer<'a>),
@@ -86,25 +86,25 @@ pub(crate) enum Expression<'a> {
     /// `expr.tuple_index`
     /// See:
     /// - <https://doc.rust-lang.org/reference/expressions/tuple-expr.html#railroad-TupleIndexingExpression>
-    TupleIndex(TupleIndexingExpression<'a>),
+    TupleIndex(Box<TupleIndexingExpression<'a>>),
 
     /// `expr | filter(args)`
-    Filter(Filter<'a>),
+    Filter(Box<Filter<'a>>),
 
     /// `expr.field`
     Fields(Fields<'a>),
 
     /// `expr(args)`
     /// See: <https://doc.rust-lang.org/reference/expressions/call-expr.html#grammar-CallExpression>
-    Call(Call<'a>),
+    Call(Box<Call<'a>>),
 
     /// `expr.method(args)`
     /// See: <https://doc.rust-lang.org/reference/expressions/method-call-expr.html#railroad-MethodCallExpression>
-    MethodCall(MethodCall<'a>),
+    MethodCall(Box<MethodCall<'a>>),
 
     /// A type cast expression (`expr as Type`).
     /// See: <https://doc.rust-lang.org/reference/expressions/operator-expr.html#railroad-TypeCastExpression>
-    TypeCast(TypeCast<'a>),
+    TypeCast(Box<TypeCast<'a>>),
 }
 
 impl<'a> Expression<'a> {
@@ -292,7 +292,7 @@ impl<'a> Expression<'a> {
             Self::Index(index) => index.expression.as_mut(),
             Self::TupleIndex(index) => index.expression.as_mut(),
             Self::Calc(calc) => calc.left.as_mut(),
-            Self::Filter(filter) => filter.expression.as_mut(),
+            Self::Filter(filter) => &mut filter.expression,
             Self::Fields(fields) => fields.expression.as_mut(),
             Self::Concat(concat) => concat.first_expression.as_mut(),
             Self::Call(call) => call.expression.as_mut(),

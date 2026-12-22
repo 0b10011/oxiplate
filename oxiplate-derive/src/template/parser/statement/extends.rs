@@ -11,7 +11,11 @@ use crate::template::parser::template::Template;
 
 #[derive(Debug)]
 pub(crate) struct Extends<'a> {
-    blocks: HashMap<&'a str, (Template<'a>, Option<Template<'a>>)>,
+    #[expect(
+        clippy::box_collection,
+        reason = "Reduces `blocks` from 48 bytes to 8 and keeps `Item` under 128 bytes"
+    )]
+    blocks: Box<HashMap<&'a str, (Template<'a>, Option<Template<'a>>)>>,
     path: String<'a>,
     template: Template<'a>,
 }
@@ -35,8 +39,10 @@ impl<'a> Extends<'a> {
                 kind: StatementKind::Block(block),
                 ..
             }) => {
-                self.blocks
-                    .insert(block.name.as_str(), (block.prefix, block.suffix));
+                self.blocks.insert(
+                    block.name.as_str(),
+                    (block.prefix, block.suffix.map(|suffix| *suffix)),
+                );
             }
             Item::Statement(statement) => self.template.0.push(Item::CompileError {
                 message: "Only block statements are allowed here, along with comments and \
@@ -108,7 +114,7 @@ impl<'a> ToTokensWithMutState<'a> for Extends<'a> {
 
         let mut block_stack = state.blocks.clone();
         let mut blocks = HashMap::new();
-        for (name, block) in &self.blocks {
+        for (name, block) in self.blocks.as_ref() {
             state.push_current_block(Ident::new(name, self.path.source().span_token()));
 
             state.push_scope(Scope::Shared);
@@ -197,7 +203,7 @@ impl<'a> BasicParser<'a> for ExtendsParser<'a> {
 
         Statement {
             kind: Extends {
-                blocks: HashMap::new(),
+                blocks: Box::new(HashMap::new()),
                 path,
                 template: Template(vec![]),
             }

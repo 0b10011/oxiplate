@@ -40,7 +40,7 @@ pub(crate) enum StatementKind<'a> {
     Include(include::Include<'a>),
 
     If(r#if::If<'a>),
-    ElseIf(r#if::ElseIf<'a>),
+    ElseIf(Box<r#if::ElseIf<'a>>),
     Else,
     EndIf,
 
@@ -50,13 +50,13 @@ pub(crate) enum StatementKind<'a> {
     EndFor,
 
     Match(r#match::Match<'a>),
-    Case(r#match::Case<'a>),
+    Case(Box<r#match::Case<'a>>),
     EndMatch,
 
     Filter(FilterBlock<'a>),
     EndFilter,
 
-    PlainText(PlainText<'a>),
+    PlainText(Box<PlainText<'a>>),
     EndPlainText,
 
     Let(Let<'a>),
@@ -421,7 +421,7 @@ mod tests {
         test_source!(integer_source = "19");
         let (tokens, length) = Statement {
             source,
-            kind: StatementKind::Case(Case::new_for_test(&integer_source)),
+            kind: StatementKind::Case(Box::new(Case::new_for_test(&integer_source))),
         }
         .to_tokens(&mut State::new_for_test());
 

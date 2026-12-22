@@ -12,7 +12,7 @@ use crate::template::parser::writ::{Escaper, EscaperType, Writ};
 pub(crate) struct FilterBlock<'a> {
     filter_keyword: Keyword<'a>,
     escaper: Escaper<'a>,
-    filter_expression: Expression<'a>,
+    filter_expression: Box<Expression<'a>>,
     template: Template<'a>,
     is_ended: bool,
 }
@@ -198,14 +198,14 @@ impl<'a> BasicParser<'a> for FilterBlockParser<'a> {
         // and wrap it in the filter calls.
         let mut filter_expression = Expression::Cow(Cow::new(
             filter_keyword.source().to_owned(),
-            Box::new(Expression::Path(PathInExpression::new(
+            Box::new(Expression::Path(Box::new(PathInExpression::new(
                 None,
                 PathExprSegment::new(
                     PathIdentSegment::TemplateString(template_string_source),
                     None,
                 ),
                 vec![],
-            ))),
+            )))),
         ));
         for callback in expression_callbacks {
             filter_expression = callback(filter_expression);
@@ -226,7 +226,7 @@ impl<'a> BasicParser<'a> for FilterBlockParser<'a> {
             kind: FilterBlock {
                 filter_keyword,
                 escaper,
-                filter_expression,
+                filter_expression: Box::new(filter_expression),
                 template: Template(Vec::new()),
                 is_ended: false,
             }

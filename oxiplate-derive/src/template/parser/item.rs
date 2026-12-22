@@ -20,7 +20,6 @@ pub(super) enum NeedsNewScope {
 
 /// One piece of a template.
 #[derive(Debug)]
-#[allow(clippy::large_enum_variant)]
 pub(crate) enum Item<'a> {
     /// A private comment that should be discarded from the final output.
     Comment(Source<'a>),
@@ -490,6 +489,31 @@ mod tests {
     use crate::source::test_source;
     use crate::template::tokenizer::Token;
     use crate::tokenizer::Eof;
+
+    /// Templates can contain hundreds or thousands of [`Item`]s,
+    /// so it's important the size doesn't get too large.
+    /// If the size is reduced,
+    /// `MAX_SIZE` should be updated.
+    #[test]
+    fn item_size() {
+        const MAX_SIZE: usize = 128;
+        const ACTUAL_SIZE: usize = size_of::<Item>();
+
+        // Catch when the size is reduced
+        // so `MAX_SIZE` will be updated
+        // to ensure `Item` remains smaller.
+        #[cfg(target_pointer_width = "64")]
+        assert_eq!(
+            ACTUAL_SIZE, MAX_SIZE,
+            "`Item` is {ACTUAL_SIZE} bytes but is expected to be {MAX_SIZE} bytes on 64-bit \
+             targets"
+        );
+
+        assert!(
+            ACTUAL_SIZE <= MAX_SIZE,
+            "`Item` is {ACTUAL_SIZE} but is expected to be no greater than {MAX_SIZE}"
+        );
+    }
 
     #[test]
     #[should_panic = "internal error: entered unreachable code: Comment should treat any token \

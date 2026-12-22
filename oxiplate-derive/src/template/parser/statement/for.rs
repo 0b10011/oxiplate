@@ -11,11 +11,11 @@ use crate::template::parser::template::Template;
 pub(crate) struct For<'a> {
     #[allow(clippy::struct_field_names)]
     for_keyword: Keyword<'a>,
-    pattern: Pattern<'a>,
+    pattern: Box<Pattern<'a>>,
     in_keyword: Keyword<'a>,
-    expression: Expression<'a>,
+    expression: Box<Expression<'a>>,
     template: Template<'a>,
-    otherwise: Option<Template<'a>>,
+    otherwise: Option<Box<Template<'a>>>,
     pub(super) is_ended: bool,
 }
 
@@ -42,7 +42,7 @@ impl<'a> For<'a> {
                         consumed_source: source,
                     });
                 } else {
-                    self.otherwise = Some(Template(vec![]));
+                    self.otherwise = Some(Box::new(Template(vec![])));
                 }
             }
             Item::Statement(Statement {
@@ -185,9 +185,9 @@ impl<'a> BasicParser<'a> for ForParser<'a> {
         Statement {
             kind: For {
                 for_keyword,
-                pattern,
+                pattern: Box::new(pattern),
                 in_keyword,
-                expression,
+                expression: Box::new(expression),
                 template: Template(vec![]),
                 otherwise: None,
                 is_ended: false,

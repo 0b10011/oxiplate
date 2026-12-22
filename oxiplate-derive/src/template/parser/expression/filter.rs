@@ -7,10 +7,10 @@ use crate::template::tokenizer::Token;
 #[derive(Debug)]
 pub(in crate::template::parser) struct Filter<'a> {
     name: Identifier<'a>,
-    pub(super) expression: Box<Expression<'a>>,
+    pub(super) expression: Expression<'a>,
     vertical_bar: Source<'a>,
     cow_prefix: Option<Source<'a>>,
-    arguments: Option<ArgumentsGroup<'a>>,
+    arguments: Option<Box<ArgumentsGroup<'a>>>,
 }
 
 impl<'a> Filter<'a> {
@@ -35,7 +35,10 @@ impl<'a> Filter<'a> {
             )
             .merge(self.name.source(), "Filter name should follow whitespace")
             .merge_some(
-                self.arguments.as_ref().map(ArgumentsGroup::source).as_ref(),
+                self.arguments
+                    .as_deref()
+                    .map(ArgumentsGroup::source)
+                    .as_ref(),
                 "Arguments should follow trailing whitespace",
             )
     }
@@ -145,13 +148,13 @@ impl<'a> BasicParser<'a> for FilterParser<'a> {
         (vertical_bar, cow_prefix, name, arguments): Self::IntermediateOutput,
     ) -> Self::Output {
         Box::new(move |expression: Expression<'a>| {
-            Expression::Filter(Filter {
+            Expression::Filter(Box::new(Filter {
                 name,
-                expression: Box::new(expression),
+                expression,
                 vertical_bar: vertical_bar.source().clone(),
                 cow_prefix: cow_prefix.map(|token| token.source().clone()),
-                arguments,
-            })
+                arguments: arguments.map(Box::new),
+            }))
         })
     }
 }
