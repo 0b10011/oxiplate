@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.8](https://github.com/0b10011/oxiplate/compare/oxiplate-derive-v0.20.7...oxiplate-derive-v0.20.8) - 2026-12-23
+
+### Other
+
+- reduced `Item` to 128 bytes from 1,072 bytes ([#450](https://github.com/0b10011/oxiplate/pull/450))
+
 ## [0.20.7](https://github.com/0b10011/oxiplate/compare/oxiplate-derive-v0.20.6...oxiplate-derive-v0.20.7) - 2026-12-21
 
 ### Fixed
