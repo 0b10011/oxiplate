@@ -88,7 +88,7 @@ impl<'a> PlainText<'a> {
 
 impl<'a> From<PlainText<'a>> for StatementKind<'a> {
     fn from(statement: PlainText<'a>) -> Self {
-        StatementKind::PlainText(statement)
+        StatementKind::PlainText(Box::new(statement))
     }
 }
 

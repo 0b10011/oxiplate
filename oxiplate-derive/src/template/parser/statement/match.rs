@@ -11,7 +11,7 @@ use crate::template::tokenizer::Token;
 
 #[derive(Debug)]
 pub(crate) struct Match<'a> {
-    expression: Expression<'a>,
+    expression: Box<Expression<'a>>,
 
     /// Errors for attempting to add items before the first case.
     errors: Template<'a>,
@@ -37,7 +37,7 @@ impl<'a> Match<'a> {
                 kind: StatementKind::Case(case),
                 source: _,
             }) => {
-                self.cases.push(case);
+                self.cases.push(*case);
             }
             Item::Statement(Statement {
                 kind: StatementKind::EndMatch,
@@ -133,7 +133,7 @@ impl<'a> BasicParser<'a> for MatchParser<'a> {
 
         Statement {
             kind: StatementKind::Match(Match {
-                expression,
+                expression: Box::new(expression),
                 errors: Template(vec![]),
                 cases: vec![],
                 is_ended: false,
@@ -299,12 +299,12 @@ impl<'a> BasicParser<'a> for CaseParser<'a> {
         };
 
         Statement {
-            kind: StatementKind::Case(Case {
+            kind: StatementKind::Case(Box::new(Case {
                 first_pattern,
                 additional_patterns,
                 guard,
                 template: Template(vec![]),
-            }),
+            })),
             source,
         }
     }

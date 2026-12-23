@@ -29,9 +29,10 @@ impl<'a> If<'a> {
 
         match item {
             Item::Statement(Statement {
-                kind: StatementKind::ElseIf(ElseIf(if_type)),
+                kind: StatementKind::ElseIf(else_if),
                 source,
             }) => {
+                let ElseIf(if_type) = *else_if;
                 if let Some(ref mut ifs) = self.otherwise {
                     ifs.0.push(Item::CompileError {
                         message: "`else` previously present in this if statement; expected `endif`"
@@ -352,6 +353,6 @@ pub(crate) struct ElseIf<'a>(IfType<'a>);
 
 impl<'a> From<ElseIf<'a>> for StatementKind<'a> {
     fn from(statement: ElseIf<'a>) -> Self {
-        StatementKind::ElseIf(statement)
+        StatementKind::ElseIf(Box::new(statement))
     }
 }

@@ -13,13 +13,13 @@ pub(crate) struct Let<'a> {
     keyword: Keyword<'a>,
 
     /// Pattern for destructuring
-    pattern: Pattern<'a>,
+    pattern: Box<Pattern<'a>>,
 
     /// `=` operator
     operator: Source<'a>,
 
     /// Value to save to the variable
-    expr: Expression<'a>,
+    expr: Box<Expression<'a>>,
 
     /// Source for the entire statement
     source: Source<'a>,
@@ -116,9 +116,9 @@ impl<'a> BasicParser<'a> for LetParser<'a> {
 
         Let {
             keyword,
-            pattern,
+            pattern: Box::new(pattern),
             operator: operator.source().clone(),
-            expr,
+            expr: Box::new(expr),
             source,
         }
     }

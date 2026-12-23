@@ -5,7 +5,7 @@ use crate::template::tokenizer::Token;
 #[derive(Debug)]
 pub(crate) struct Array<'a> {
     items: Vec<ArrayItem<'a>>,
-    length_expression: Option<(Source<'a>, Box<Expression<'a>>)>,
+    length_expression: Option<Box<(Source<'a>, Expression<'a>)>>,
     source: Source<'a>,
 }
 
@@ -33,7 +33,7 @@ impl<'a> ToTokensWithState<'a> for Array<'a> {
         }
 
         let length_expression =
-            if let Some((ref semicolon, ref expression)) = self.length_expression {
+            if let Some((semicolon, expression)) = self.length_expression.as_deref() {
                 let (expression, _expression_length) = expression.to_tokens_with_state(state);
                 let span = semicolon.span_token();
 
@@ -125,7 +125,7 @@ impl<'a> BasicParser<'a> for ArrayParser<'a> {
         Array {
             items,
             length_expression: length_expression
-                .map(|(semicolon, expression)| (semicolon.source().clone(), Box::new(expression))),
+                .map(|(semicolon, expression)| Box::new((semicolon.source().clone(), expression))),
             source,
         }
     }

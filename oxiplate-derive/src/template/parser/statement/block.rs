@@ -16,7 +16,7 @@ pub(crate) struct Block<'a> {
     pub(super) name: Identifier<'a>,
     pub(super) prefix: Template<'a>,
     parent_source: Option<Source<'a>>,
-    pub(super) suffix: Option<Template<'a>>,
+    pub(super) suffix: Option<Box<Template<'a>>>,
     pub(super) is_ended: bool,
 }
 
@@ -73,7 +73,7 @@ impl<'a> Block<'a> {
                     });
                 } else {
                     self.parent_source = Some(source);
-                    self.suffix = Some(Template(vec![]));
+                    self.suffix = Some(Box::new(Template(vec![])));
                 }
             }
             Item::Statement(Statement { kind, source }) if !kind.expected_in_statements() => {

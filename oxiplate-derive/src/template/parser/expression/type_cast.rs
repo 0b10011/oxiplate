@@ -47,7 +47,7 @@ impl<'a> ToTokensWithState<'a> for TypeCast<'a> {
 
 impl<'a> From<TypeCast<'a>> for Expression<'a> {
     fn from(value: TypeCast<'a>) -> Self {
-        Expression::TypeCast(value)
+        Expression::TypeCast(Box::new(value))
     }
 }
 

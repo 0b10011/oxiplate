@@ -79,12 +79,12 @@ impl<'a> BasicParser<'a> for MethodCallParser<'a> {
     #[inline]
     fn convert(&self, (period, segment, arguments): Self::IntermediateOutput) -> Self::Output {
         Box::new(|expression: Expression<'a>| {
-            Expression::MethodCall(MethodCall {
+            Expression::MethodCall(Box::new(MethodCall {
                 expression: Box::new(expression),
                 period,
                 segment,
                 arguments,
-            })
+            }))
         })
     }
 }

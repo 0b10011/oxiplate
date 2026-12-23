@@ -75,11 +75,11 @@ impl<'a> BasicParser<'a> for TupleIndexingExpressionParser<'a> {
     #[inline]
     fn convert(&self, (period, index): Self::IntermediateOutput) -> Self::Output {
         Box::new(|expression: Expression<'a>| {
-            Expression::TupleIndex(TupleIndexingExpression {
+            Expression::TupleIndex(Box::new(TupleIndexingExpression {
                 expression: Box::new(expression),
                 period,
                 index,
-            })
+            }))
         })
     }
 }
