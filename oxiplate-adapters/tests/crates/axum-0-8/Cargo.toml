@@ -1,0 +1,17 @@
+[package]
+name = "oxiplate-adapters-test-axum-0-7"
+publish = false
+license.workspace = true
+edition.workspace = true
+
+[dev-dependencies]
+trybuild = "1.0.116, < 1.0.120"
+oxiplate = { path = "../../../../oxiplate" }
+axum = "0.8"
+http-body-util = "0.1.5"
+oxiplate-adapters = { version = "0.1.0", path = "../../..", features = ["axum_core_0_5"] }
+tower = "0.5.3"
+tokio = "1.54.1"
+
+[lints]
+workspace = true

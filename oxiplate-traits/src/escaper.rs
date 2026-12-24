@@ -8,6 +8,21 @@ where
     /// The default escaper for this escaper group.
     const DEFAULT: Self;
 
+    /// Content type of a rendered template that uses this escaper group.
+    /// May be used web servers in the `Content-Type` header.
+    ///
+    /// See: <https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Type>
+    /// See: <https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types>
+    /// See: <https://www.iana.org/assignments/media-types>
+    ///
+    /// Examples:
+    /// - `text/plain; charset=utf-8`
+    /// - `text/html; charset=utf-8`
+    /// - `text/markdown; charset=utf-8`
+    /// - `text/javascript; charset=utf-8`
+    /// - `application/xml`
+    const CONTENT_TYPE: &'static str;
+
     /// Builder to build an item
     /// that implements `IsEscaped`
     /// for a particular value.

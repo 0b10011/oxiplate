@@ -33,6 +33,8 @@ pub enum JsonEscaper {
 impl Escaper for JsonEscaper {
     const DEFAULT: Self = Self::substring;
 
+    const CONTENT_TYPE: &'static str = "application/json";
+
     type TextHandler<'a, T: 'a> = TextHandlerForJson<'a, T>;
 
     #[inline]

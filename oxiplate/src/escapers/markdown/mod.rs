@@ -31,6 +31,8 @@ pub enum MarkdownEscaper {
 impl Escaper for MarkdownEscaper {
     const DEFAULT: Self = Self::text;
 
+    const CONTENT_TYPE: &'static str = "text/markdown; charset=utf-8";
+
     type TextHandler<'a, T: 'a> = TextHandlerForMarkdown<'a, T>;
 
     #[inline]

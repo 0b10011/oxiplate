@@ -42,6 +42,8 @@ pub enum XmlEscaper {
 impl Escaper for XmlEscaper {
     const DEFAULT: Self = Self::text;
 
+    const CONTENT_TYPE: &'static str = "application/xml";
+
     type TextHandler<'a, T: 'a> = TextHandlerForXml<'a, T>;
 
     #[inline]
